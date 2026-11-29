@@ -72,6 +72,8 @@ class Gemini:
     def library() -> Any:
         os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
         os.environ["LITELLM_TELEMETRY"] = "False"
+        # The default mode loads any .env above the install directory into os.environ.
+        os.environ["LITELLM_MODE"] = "PRODUCTION"
         import litellm
 
         litellm.suppress_debug_info = True
