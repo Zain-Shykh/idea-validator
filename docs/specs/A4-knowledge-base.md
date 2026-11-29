@@ -134,3 +134,18 @@ A dry merge with Z9–Z11 identifies inherited documentation, README and
 pytest configuration conflicts. Z10 and Z11 also overlap setup. This
 check found no conflicting KB migration or snapshot paths. Keep both
 tracks' test configuration and evidence when the stacked changes land.
+
+Final default rerun `.venv/bin/python -m pytest -q` passed **1,878**
+with **16 deselected** in 411.53 seconds. A4 adds ten passing tests
+relative to the originally reported A3 default baseline. The packaged
+seed also succeeded from a separate disposable pgvector project and
+repeated with zero growth. The local image built with scoped cached
+wheels and model files after the normal BuildKit network hit PyPI
+timeouts. It verified the checksum and both models on a read-only,
+non-root, no-network run. GitHub Actions runs the normal Dockerfile
+matrix.
+
+[Draft PR #36](https://github.com/Zain-Shykh/idea-validator/pull/36)
+targets the open reviewed A3 branch. Review requested from Zain. The
+development overlay pins KB and its seed Job to `a1eb49b`, and the
+Scout Deployment and CronJobs to `c2ce34c`.
