@@ -22,6 +22,7 @@ pipeline {
                     sh '''
                         set +x
                         test "$(kubectl config current-context)" = idea-validator
+                        kubectl --context idea-validator --request-timeout=10s get namespace idea-validator -o name
                     '''
                 }
             }
