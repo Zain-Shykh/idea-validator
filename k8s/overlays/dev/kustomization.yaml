@@ -8,6 +8,8 @@ resources:
   - postgres.yaml
 # these files are outside the base, so the namespace is set here too
 namespace: idea-validator
+components:
+  - a1
 images:
   - name: ghcr.io/zain-shykh/idea-validator-orchestrator
     newTag: "4a33f4f"

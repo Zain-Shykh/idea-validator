@@ -1,0 +1,77 @@
+# A1 M2 profile
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile
+  labels: &labels
+    app: profile
+    module: M2
+    tier: backend
+    app.kubernetes.io/part-of: idea-validator
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: profile
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: profile
+          image: ghcr.io/zain-shykh/idea-validator-profile:set-by-overlay
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: app-config
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: profile
+  labels:
+    app: profile
+    app.kubernetes.io/part-of: idea-validator
+spec:
+  selector:
+    app: profile
+  ports:
+    - port: 8000
+      targetPort: 8000

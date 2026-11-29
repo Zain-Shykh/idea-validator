@@ -7,6 +7,13 @@ resources:
   - namespace.yaml
   - ingress.yaml
   - netpol-platform.yaml
+  - ui.yaml
+  - gateway.yaml
+  - profile.yaml
+  - scouts.yaml
+  - tools.yaml
+  - kb.yaml
+  - analyst.yaml
   - orchestrator.yaml
   - ideation.yaml
   - validators.yaml
