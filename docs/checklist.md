@@ -230,7 +230,7 @@ _Last updated 2026-11-30 (Z9 dataset drafted and assembled; no hand checks). A4 
 | [x] | DATA-4 | Dimension score schema | Zain | Z0 | `test_contracts.py::test_guide_example_validates` |
 | [x] | DATA-5 | Verdict schema (+missing, gate_details, flips) | Zain | Z0, Z2 | `test_contracts.py::test_guide_example_validates` |
 | [x] | DATA-6 | Trace record schema | Zain | Z0 | `test_contracts.py::test_guide_example_validates` |
-| [x] | DATA-7 | Fine-tuning JSONL format | Zain | Z9 | Z0: schema. Z9: `jobs/finetune/data/all.jsonl`, 360 rows (`test_build_dataset.py`, `test_committed_data.py`) |
+| [x] | DATA-7 | Fine-tuning JSONL format | Zain | Z9 | Z0: schema. Z9: `jobs/finetune/data/all.jsonl`, 402 rows (`test_build_dataset.py`, `test_committed_data.py`) |
 | [x] | DATA-8 | Rubric files: anchors 0–5 + example per level | Zain | Z3 | `rubrics/*.yaml`, `test_registry.py::test_repo_rubrics_are_complete` |
 | [ ] | DATA-9 | Storage model (app, kb, ops, Redis, files) | Both | A4, A7, Z3 | |
 
@@ -283,8 +283,8 @@ _Last updated 2026-11-30 (Z9 dataset drafted and assembled; no hand checks). A4 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [x] | FT-1 | Cheaper/faster/consistent goal stated | Zain | Z9 | Z9: `jobs/finetune/README.md`, spec Z9 A1 |
-| [x] | FT-2 | ≥ 300 examples, all dims, all levels | Zain | Z9 | Z9: 360 rows from the real KB, all dimensions and levels overall (`data/report.json`); gaps per dimension in spec Z9 C4 |
-| [~] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: 497 drafts by `gemini-flash-lite-latest` (Z9-21); no hand checks yet |
+| [x] | FT-2 | ≥ 300 examples, all dims, all levels | Zain | Z9 | Z9: 402 rows from the real KB, all dimensions and levels overall (`data/report.json`); gaps per dimension in spec Z9 C4 |
+| [~] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: 497 drafts by `gemini-flash-lite-latest` (Z9-21); Zain 202 rows (Z9-22), Ahmad 0 of 20 |
 | [~] | FT-4 | Split by idea; no labelled-set ideas in training | Zain | Z9 | Z9: split and leakage assertions (`test_split.py`); not run on real data |
 | [x] | FT-5 | JSONL messages format | Zain | Z9 | Z9: `all.jsonl` rows validate as `FineTuneExample` and equal the served prompt (`test_build_dataset.py`) |
 | [~] | FT-6 | LoRA/QLoRA 1B–3B on free GPU; settings recorded | Zain | Z9 | Z9: `train_config.yaml`, `train.ipynb` (stub libraries only); no GPU run, no loss curves |

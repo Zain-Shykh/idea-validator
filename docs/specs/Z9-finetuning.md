@@ -267,7 +267,7 @@ No model or training run to measure yet.
 
 **Data run (2026-11-29/30, branch `feat/z9-data`, KB `kb-61`):** 550 candidates from 100 ideas.
 497 drafts by `gemini-flash-lite-latest`: 95 rejected, most for an extra field in the reply; 53 not
-drafted (rate limit). 402 usable, 360 assembled. Every level 0–5 and every dimension is present
+drafted (rate limit). 402 usable; first 360 assembled, then all 402 (`--target 500`). Zain's decisions on 202 rows: see Z9-22. Every level 0–5 and every dimension is present
 overall, but **not per dimension**: demand_pain has only levels 0–2, competition only 3–5, learning
 no 5, differentiation almost no 5. The tuned model gets no examples of the missing cells.
 
