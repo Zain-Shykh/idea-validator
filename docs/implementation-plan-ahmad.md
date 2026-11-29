@@ -9,7 +9,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A2 | M5 Tool Layer | In review (draft) |
 | A3 | M4 Scouts | Draft PR #33. Calico Job acceptance pending. |
 | A4 | M6 KB + M6i ingestion | In review. Local S3 corpus and seed verified. Calico Jobs pending. |
-| A5 | Retrieval evaluation | Planned |
+| A5 | Retrieval evaluation | Provisional comparison scored. Independent human judgments and CI activation pending. |
 | A6 | M7 Niche & Trend Analyst | Planned |
 | A7 | M2 Profile/Session/Cache | Planned |
 | A8 | M1 Gateway | Planned |
@@ -95,7 +95,8 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 - Requirements: M6-6, EVAL-5, CI-4
 - Inputs: —
 - Handoff: —
-- Planned scope: Retrieval evaluation: ≥ 20 hand-written queries, recall@k / MRR for 4 retrieval variants, baseline, CI gate; ADR-002 numbers
+- Pilot: [24-query blinded sheet and four-method run](../eval/retrieval/README.md), pinned to A4.
+- Next: collect and adjudicate Ahmad and Zain's binary judgments, freeze baseline metrics, update ADR-002, and add the quality gate.
 
 ## A6 — M7 Niche & Trend Analyst
 
