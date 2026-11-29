@@ -9,7 +9,7 @@ An interactive **multi-agent system that helps a student choose a project**. It 
 
 Semester project for **CS4032 Software Construction and Development** (FAST-NUCES) by **Zain** and **Ahmad**.
 
-**Status:** shared contracts (Z0) and the seven AI-core services are built. The Verdict Engine (Z2, rules in [`config/verdict.yaml`](config/verdict.yaml)), AgentOps (Z3), the scorer (Z4, base model), the validators (Z5), the critic (Z6), ideation and the orchestrator's Discover, Validate, challenge and what-if workflows (Z7, Z8) are real. The Profile service, Knowledge Base, niche analyst, scouts, tool layer and gateway are not built yet, so runs only work against the fakes in the tests (setup in [`docs/setup.md`](docs/setup.md) §7). Progress: [`docs/checklist.md`](docs/checklist.md).
+**Status:** Z0–Z8 supply shared contracts and the seven AI-core services. A1 adds seven dev skeletons and a Validate demo through the real Orchestrator and Verdict Engine. The demo uses an empty evidence index and ephemeral Profile state. Later phases supply provider access, real data, auth and the full UI. [Project checklist](docs/checklist.md)
 
 ---
 
@@ -54,7 +54,7 @@ pip install -e libs/common      # shared contracts package
 cp .env.example .env            # add GEMINI_API_KEY, GITHUB_TOKEN, passwords
 
 # 2. Local development (Docker Compose)
-docker compose up --build       # today: orchestrator :8003, ideation..agentops :8008-8013 (UI :5173 and API :8001 after A1)
+scripts/smoke_a1.sh             # builds and checks the isolated Validate demo
 
 # 3. Kubernetes
 minikube start -p idea-validator --cni=calico --cpus=6 --memory=7g
@@ -67,7 +67,7 @@ test "$(kubectl config current-context)" = idea-validator &&
 test "$(kubectl config current-context)" = idea-validator &&
   kubectl --context idea-validator apply -k k8s/overlays/dev
 kubectl --context idea-validator get pods -n idea-validator
-# after A1: map idea-validator.local to the minikube IP and open http://idea-validator.local/
+# map idea-validator.local to the Minikube IP, then run the S2 steps in docs/setup.md §6
 ```
 
 Checks: `ruff check . && ruff format --check . && mypy libs services` · `python scripts/check_registry.py` (a changed rubric, prompt, budget or verdict rule needs a new version, then `--update`) · after a contract change `python -m common.contracts.export`, verified by `--check`.

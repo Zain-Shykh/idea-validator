@@ -66,7 +66,7 @@ pip install -e libs/common                      # shared contracts package
 ```
 Each new terminal: `source .venv/bin/activate`. VS Code: select `.venv/bin/python` as interpreter.
 
-UI dependencies (after A9 creates `services/ui/package.json`): `cd services/ui && npm ci`.
+Install the A1 UI with `npm --prefix services/ui ci`, then run `npm --prefix services/ui test`, `npm --prefix services/ui run typecheck` and `npm --prefix services/ui run build`.
 
 ## 4. Environment variables and keys
 
@@ -95,6 +95,39 @@ docker compose down                            # preserves volumes
 Use `docker compose up --build` for the service stack when its dependencies are
 available. See §7 for working paths and architecture §19 for host ports. Compose
 is for local development.
+
+### A1 Validate demo
+
+Run from the repository root with the Python 3.12 development environment.
+
+```bash
+scripts/smoke_a1.sh
+```
+
+The script creates a new Compose project, publishes only the built UI on a
+random loopback port, and starts the UI, gateway, Profile, KB, Scouts, Critic,
+Orchestrator, Verdict and Redis. It requests the built HTML, asset and runtime
+`config.js`, then sends the Validate request through the UI's same-origin
+`/api` proxy. The smoke checks HTTP 202, owned status HTTP 200 and an anonymous
+spoofed status request returning 404. It validates the returned card against
+`libs/common/schemas/core.Verdict.json` and checks the real downstream access
+logs and run-correlated M3 traces. The script removes its disposable project
+and volumes on exit.
+
+The default command builds from the tracked Dockerfiles. If those image tags
+have already been built locally, set `A1_SMOKE_IMAGE_TAG` to their common tag
+to reuse them without rebuilding. Keep all eight source images on that tag.
+The default Dev Compose UI is at `http://127.0.0.1:5173/` when started for
+manual use. The Vite development server also uses that port and proxies
+`/api` to the local gateway at :8001.
+
+The Compose and dev Kubernetes configurations opt into `GATEWAY_DEMO_MODE`
+and `PROFILE_DEMO_MODE`. The images default to disabled. The fixture stores
+ideas, approvals, run checkpoints and verdicts in memory. Gateway sessions
+use signed HttpOnly same-site cookies with a key held by the gateway process.
+Both services run one replica and reset on restart. Keep this fixture on a
+dedicated development host. A7 and A8 provide durable storage and production
+auth. A2 provides external calls. A9 supplies the full UI.
 
 ### Isolated integration tests
 
@@ -170,21 +203,50 @@ dedicated profile. The scorer import Job also needs
 Follow [the model-image setup](../jobs/finetune/model-image/README.md) if a
 local model image is needed.
 
-A0 applies the `nginx` Ingress for `idea-validator.local`. A1 supplies
-`ui:8080` (`app=ui,tier=frontend`) and `gateway:8000`
-(`app=gateway,tier=backend`), serving `/` and `/api` respectively. The
-gateway receives the original `/api` prefix. A1 labels the other internal
-pods `tier=backend`, exposes their API on 8000 and registers manifests in the
-base and image tags in the dev overlay. The A0 policies admit DNS, backend APIs,
-the stores, and the Ingress/UI paths. A2 adds Tools internet egress.
+### S2 Ingress and all-service smoke
 
-Ahmad owns the live A0 store rollout above on a suitable Calico host.
-After A1, Ahmad and Zain run S2 together. Map `idea-validator.local` to
-`minikube -p idea-validator ip`, then smoke-test
-`curl -fsS http://idea-validator.local/` and
-`curl -fsS http://idea-validator.local/api/health`, followed by the
-contract-valid run/card flow in `docs/work-distribution.md` §5.
-A2/A10 demonstrate egress enforcement from non-Tools and Tools pods.
+The A0 Ingress for `idea-validator.local` sends `/` to `ui:8080`
+(`app=ui,tier=frontend`) and the intact `/api` prefix to `gateway:8000`
+(`app=gateway,tier=backend`). Other internal services use port 8000 and
+`tier=backend`. The dev component enables the fixtures, pins the seven A1
+images, and sets M3 readiness to `profile,verdict` per D-017.
+
+Ahmad or Zain should run S2 on the dedicated Calico host. Complete the context
+and namespace checks, provision `db`, `redis`, `jwt` and `api-keys`, and
+make the rendered images available to the node. Use the seven Zain image
+revisions in `k8s/overlays/dev/kustomization.yaml`, the seven A1 source
+revisions in `k8s/overlays/dev/a1/kustomization.yaml`, and the pinned
+data-store, llama.cpp and scorer-model images. The scorer needs its
+`model-import` Job to complete before it is Ready. Build and load missing
+source images at the corresponding source revision. A0/A1 leave publisher
+and model release actions to the owners.
+
+```bash
+test "$(kubectl config current-context)" = idea-validator &&
+  kubectl --context idea-validator get namespace idea-validator &&
+  kubectl --context idea-validator apply -k k8s/overlays/dev
+kubectl --context idea-validator -n idea-validator wait --for=condition=complete job/model-import --timeout=300s
+kubectl --context idea-validator -n idea-validator wait --for=condition=Available deployment --all --timeout=300s
+kubectl --context idea-validator -n idea-validator get pods,pvc,ingress,networkpolicy
+curl --fail --resolve "idea-validator.local:80:$(minikube -p idea-validator ip)" http://idea-validator.local/api/health
+```
+
+Map `idea-validator.local` to the project Minikube IP on the test host, open
+the UI for a browser smoke, and verify the contract and service hops through
+the Ingress with the same driver used by Compose.
+
+```bash
+result=$(.venv/bin/python scripts/smoke_a1.py http http://idea-validator.local)
+printf '%s\n' "$result"
+run_id=$(printf '%s' "$result" | .venv/bin/python -c 'import json,sys; print(json.load(sys.stdin)["run_id"])')
+{
+  kubectl --context idea-validator -n idea-validator logs deployment/orchestrator
+  kubectl --context idea-validator -n idea-validator logs -l app=verdict --tail=-1
+} | .venv/bin/python scripts/smoke_a1.py trace "$run_id"
+```
+
+A2/A10 demonstrate egress enforcement with the real Tools path. See
+`docs/work-distribution.md` §5 for the complete S2 acceptance criteria.
 
 ## 7. Local LLM (Ollama)
 
@@ -206,12 +268,12 @@ python scripts/scorer_check.py --url http://127.0.0.1:8010            # ten fixt
 ```
 `--record eval/behaviour/cassettes/scorer_base.jsonl` (instead of `--url`, same variables) records the model's replies again. The hosted fallback needs `GEMINI_API_KEY` with `LLM_BACKEND=direct`, or M5; without it a failed local score abstains. In Compose, Ollama must listen where the container can reach it (`OLLAMA_HOST=0.0.0.0` exposes it to your network, so use a trusted one).
 
-**Validators (M9)** need M6 (`KB_URL`) and M10 (`SCORER_URL`). M6 is not built yet, so a running service answers 503 `KB_UNAVAILABLE`; tests use `common.fakes.FakeKB` and `FakeAnalyst`. Without M5 or `LLM_BACKEND=direct` the effort estimate is the middle of the code's band. With one CPU model keep `VALIDATORS_SCORER_CONCURRENCY=1`, and give each request up to 600 s.
+**Validators (M9)** need M6 (`KB_URL`) and M10 (`SCORER_URL`). The A1 M6 fixture returns an empty index. A4 supplies real evidence. Tests use `common.fakes.FakeKB` and `FakeAnalyst`. Without M5 or `LLM_BACKEND=direct` the effort estimate is the middle of the code's band. With one CPU model keep `VALIDATORS_SCORER_CONCURRENCY=1`, and give each request up to 600 s.
 ```bash
 pytest -q services/validators eval/behaviour       # no model needed
 ```
 
-**Critic (M12)** answers `/rail/input`, `/scan` and (with `config/budgets.yaml`) `/policy/approval` on its own. `/check` also needs M6 (`KB_URL`), which is not built yet, so it answers 503 `KB_UNAVAILABLE`; without a model (M5, or `LLM_BACKEND=direct`) claims that pass the code checks are `unverifiable`.
+**Critic (M12)** answers `/rail/input`, `/scan` and (with `config/budgets.yaml`) `/policy/approval` on its own. `/check` uses M6 (`KB_URL`), and the A1 empty index can only report missing evidence; without a model (M5, or `LLM_BACKEND=direct`) claims that pass the code checks are `unverifiable`.
 ```bash
 KB_URL=http://127.0.0.1:8005 LLM_BACKEND=direct uvicorn critic.main:app --app-dir services/critic/src --port 8012   # from the repo root
 pytest -q services/critic eval/behaviour           # no model needed
@@ -222,7 +284,7 @@ pytest -q services/critic eval/behaviour           # no model needed
 pytest -q services/ideation eval/behaviour         # no model, no M6 needed
 ```
 
-**Orchestrator (M3)** needs Redis, M2 (`PROFILE_URL`), M6 (`KB_URL`), M8, M9, M11 and M12; a Discover run also needs M7 (`ANALYST_URL`). M2, M6 and M7 are not built yet, so in Compose or the cluster `POST /runs` answers 503; the tests run both workflows against fakes. `POST /ideas/{id}/challenge` and `/whatif` need `X-User-Id` too. Compose and the manifest set `ORCH_READY_REQUIRES=verdict` (add `profile` when M2 runs). `POST /runs` and calls to `/runs/{id}` need the `X-User-Id` header. Run one replica.
+**Orchestrator (M3)** needs Redis, M2 (`PROFILE_URL`), M6 (`KB_URL`), M8, M9, M11 and M12; a Discover run also needs M7 (`ANALYST_URL`). A1 supplies dev stubs and the Validate demo above. The tests exercise both workflows against fakes. `POST /ideas/{id}/challenge` and `/whatif` need `X-User-Id` too. Set `ORCH_READY_REQUIRES=profile,verdict` for Compose when using M2. The A1 smoke and dev overlay already set it. `POST /runs` and calls to `/runs/{id}` need the `X-User-Id` header. Run one replica.
 ```bash
 pytest -q services/orchestrator eval/behaviour     # no model, no M2 needed
 docker compose up -d redis && pytest -q -m integration services/orchestrator

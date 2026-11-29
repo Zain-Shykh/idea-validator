@@ -492,6 +492,12 @@ Every agent/tool/LLM step publishes a compact event to the Redis Stream `run:{ru
 
 ### 7.1 Public API (M1 gateway, behind Ingress at `/api`)
 
+The A1 dev gateway exposes `/api/validate`, `/api/runs/{id}` and approval
+decline/approve using Z0 models. It derives trusted `X-User-Id` from its
+signed synthetic session, then calls M2 and M3 over HTTP. The browser uses
+runtime `/config.js` for the same-origin `/api` prefix. A1 profile/run
+state is ephemeral. A7–A9 supply production capabilities. See D-027.
+
 All requests/responses JSON (except SSE). Auth: `Authorization: Bearer <JWT>` on everything except `/auth/*`, `/health`, `/ready`. Errors use one shape (§21.3). Rate limits (Redis fixed window): 60 req/min per user, 10 run starts/min per user, 20 auth attempts/min per IP → `429` with `Retry-After`.
 
 | Method & path | Request | Response | Req ID |

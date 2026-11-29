@@ -9,17 +9,17 @@
 |-------|-----:|-----:|--------:|
 | Zain | 89 | 65 | 9 |
 | Ahmad | 77 | 3 | 14 |
-| Both | 54 | 0 | 30 |
-| **Total** | **220** | **68** | **53** |
+| Both | 54 | 0 | 31 |
+| **Total** | **220** | **68** | **54** |
 
-_Last updated: 2026-11-29 (A0 in review, live verification pending)._
+_Last updated 2026-11-29. A1 is in review with live S2 pending._
 
 ## Phase completion
 
 | Zain phase | Done | Ahmad phase | Done |
 |-----------|------|-------------|------|
 | Z0 contracts | [ ] | A0 platform bootstrap | [~] |
-| Z1 skeleton | [ ] | A1 skeleton | [ ] |
+| Z1 skeleton | [ ] | A1 skeleton | [~] |
 | Z2 verdict | [ ] | A2 tool layer | [ ] |
 | Z3 rubrics+agentops | [ ] | A3 scouts | [ ] |
 | Z4 scorer | [ ] | A4 kb+ingestion | [ ] |
@@ -41,9 +41,9 @@ _Last updated: 2026-11-29 (A0 in review, live verification pending)._
 | [ ] | GEN-3 | Data only via official APIs / allowed pages; robots.txt; no private data | Ahmad | A2, A3 | |
 | [ ] | GEN-4 | No keys/passwords committed; .env.example names only | Both | all | |
 | [ ] | GEN-5 | Uses GitHub, Actions, Jenkins, Docker, K8s, RAG, fine-tuning, AgenticOps | Both | all | |
-| [~] | GEN-6 | Whole system on Kubernetes, one container per module | Both | Z1, A1, A10 | Z1: Zain's 7 services, one image each, all Ready on minikube (spec Z1 C3); A1, A10 pending |
+| [~] | GEN-6 | Whole system on Kubernetes, one container per module | Both | Z1, A1, A10 | Seven A1 deployments and services render with Z1. Full live S2 is pending. |
 | [x] | GEN-7 | Schemas defined once (Pydantic), validated in/out, schema files in repo | Zain | Z0 | `libs/common/src/common/contracts/`, `libs/common/schemas/`, `test_contracts.py`, `test_export.py`; each service validates with these from Z1 |
-| [~] | GEN-8 | /health and /ready on every service | Both | Z1, A1 | Z0: `common.service.create_app` (`test_service.py`); Z1: Zain's 7 services (`services/*/tests`, compose + cluster smoke); A1 pending |
+| [~] | GEN-8 | /health and /ready on every service | Both | Z1, A1 | Common probes plus the UI image probes. Direct API tests and the isolated nine-service smoke passed. Full S2 is pending. |
 | [~] | GEN-9 | Settings via env/ConfigMaps; no hard-coded localhost | Both | all | Z0: settings from env, no URL defaults (`test_settings.py`, `test_package_has_no_localhost`) |
 
 ## User capabilities
@@ -217,7 +217,7 @@ _Last updated: 2026-11-29 (A0 in review, live verification pending)._
 | [~] | M14-1 | Protected main + PRs | Ahmad | A0 | Branch reports protected. Admin confirmation of the required checks and review settings is pending. |
 | [~] | M14-2 | GitHub Actions on every PR | Ahmad | A0 | `.github/workflows/pr-checks.yml` passes actionlint. Hosted run evidence is tracked in the A0 PR. |
 | [~] | M14-3 | Jenkins for delivery | Ahmad | A0, A10 | `ci/jenkins/Dockerfile` builds. The polling skeleton is in `Jenkinsfile`. Live delivery awaits Jenkins setup and A10. |
-| [ ] | M14-4 | One Docker image per module | Both | Z1, A1 | |
+| [~] | M14-4 | One Docker image per module | Both | Z1, A1 | A1 adds seven separate source images. Discovery now lists 14. See A1 PR for hosted builds. |
 | [ ] | M14-5 | Full K8s deployment with rollout and rollback | Ahmad | A10 | |
 
 ## Data contracts
@@ -252,7 +252,7 @@ _Last updated: 2026-11-29 (A0 in review, live verification pending)._
 | [x] | API-I4 | M11 POST /verdict, /whatif | Zain | Z2 | `test_api.py` |
 | [x] | API-I5 | M12 POST /check | Zain | Z6 | Z6: `services/critic/tests/unit/test_api.py` |
 | [x] | API-I6 | M13 POST /trace, GET /runs/{id}/trace | Zain | Z3 | `test_trace.py`, minikube smoke (spec Z3 C3) |
-| [~] | API-I7 | /health, /ready everywhere | Both | Z1, A1 | Z0: `/health`, `/ready` in `create_app`; services in Z1, A1 |
+| [~] | API-I7 | /health, /ready everywhere | Both | Z1, A1 | A1 endpoint probes verified in Python and the Compose smoke. Full S2 is pending. |
 
 ## Verdict rules
 
@@ -337,9 +337,9 @@ _Last updated: 2026-11-29 (A0 in review, live verification pending)._
 | [x] | LOC-2 | docker-compose.yml for dev | Ahmad | A0 | Root Compose validates. Six isolated integration tests and Postgres/Redis persistence passed. |
 | [ ] | LOC-3 | .env.example | Both | baseline | |
 | [ ] | LOC-4 | README starts the system with a short command list | Both | A10, Z12 | |
-| [~] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Z1: 7 images (`services/*/Dockerfile`); A1 pending |
-| [~] | DOCK-2 | Multi-stage, non-root, pinned, .dockerignore | Both | Z1, A1 | Z1: Zain's 7 images, uid 10001, base pinned by digest (`test_packaging.py`); A1 pending |
-| [~] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | `scripts/push_images.sh --dry-run` verifies SHA tags. Publication is pending. |
+| [~] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Fourteen Dockerfiles discovered. See A1 PR for the hosted build matrix. |
+| [~] | DOCK-2 | Multi-stage, non-root, pinned, .dockerignore | Both | Z1, A1 | All seven A1 Dockerfiles checked for pinned multi-stage images and non-root users. See A1 PR for builds. |
+| [~] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | Dev pins for the seven A1 images are in `k8s/overlays/dev/a1/`. Publication is pending. |
 | [~] | DOCK-4 | Scanned in CI | Ahmad | A0 | Pinned Trivy checks CRITICAL findings in the PR matrix. See A0 PR for hosted results. |
 | [~] | CI-1 | Lint + type checks | Ahmad | A0 | Ruff and mypy pass locally. GitHub enforcement is pending. |
 | [x] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | Default pytest: 1,801 passed locally. Enforcement tracked under GIT-1. |
@@ -351,15 +351,15 @@ _Last updated: 2026-11-29 (A0 in review, live verification pending)._
 | [ ] | JEN-2 | Failure stops pipeline, nothing deployed | Ahmad | A10 | |
 | [~] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | Tooling image builds. Jenkins Secret file and live connectivity check pending on delivery host. |
 | [~] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | `Jenkinsfile` declares pollSCM. Live poll evidence pending. |
-| [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Z1: `k8s/base/<svc>.yaml` for Zain's 7; A1 pending |
+| [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Fourteen service Deployments and Services render. A1 overlay passed strict schema checks. Full S2 is pending. |
 | [~] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | Dev store PVCs render and pass schema. Live binding and restart proof pending. |
 | [ ] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | |
 | [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2/Z3 ConfigMaps plus A0 Secret helper and references. Live provisioning pending. |
-| [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | Z1: probes and initial requests/limits on Zain's 7; measured values in Z11, A10 |
+| [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | A1 declares probes and initial requests/limits for all seven services. Live measurements are later-phase work. |
 | [ ] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | |
 | [~] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | Default deny and scoped DNS/internal policies render. Live proof and Tools exception pending A2. |
 | [ ] | K8S-8 | RollingUpdate maxUnavailable 0; rollback demonstrated | Ahmad | A10 | |
-| [~] | K8S-9 | Ingress single entry | Ahmad | A0 | Ingress schema passes. Live routing needs A1 UI/gateway Services. |
+| [~] | K8S-9 | Ingress single entry | Ahmad | A0 | A1 provides both backends and matching tiers. Compose checked the packaged UI proxy. The cluster Ingress check is pending. |
 | [ ] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | |
 | [~] | K8S-11 | Non-root, pinned image on every workload | Both | all | Z1: Zain's 7 (`test_packaging.py::test_manifest_workload_standards`); other workloads pending |
 | [~] | K8S-12 | Traces to stdout + trace volume; metrics; dashboard | Zain | Z3 | Z0 stdout JSON lines; Z3 PVC `traces`, metrics, `/summary`; dashboard page A9 |
@@ -385,7 +385,7 @@ _Last updated: 2026-11-29 (A0 in review, live verification pending)._
 | [ ] | AVOID-5 | No model/scout calls from browser; no localhost in images | Both | A9, all | |
 | [ ] | AVOID-6 | Retrieval tested by metrics; chunks keep card id | Ahmad | A4, A5 | |
 | [x] | AVOID-7 | No renamed copies; ideas respect hours | Zain | Z8 | `services/orchestrator/tests/unit/test_discover.py` (renamed copy, hours) |
-| [~] | AVOID-8 | Thin end-to-end on K8s early (walking skeleton) | Both | Z1, A0, A1 | Z1: thin version of Zain's services on K8s with a stub run end to end (spec Z1 C3); A0, A1 pending |
+| [~] | AVOID-8 | Thin end-to-end on K8s early (walking skeleton) | Both | Z1, A0, A1 | A1 Compose smoke reached real M3/M11 and returned a schema-valid card. Full Calico S2 is pending. |
 
 ## Screenshots (SUB-3)
 
