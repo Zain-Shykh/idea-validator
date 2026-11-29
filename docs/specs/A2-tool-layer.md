@@ -47,8 +47,8 @@ Destination policy never falls back to unrestricted fetch. No provider retries o
 
 - `tools/policy.py` validates the connector, exact host, paths and query keys before dialing. It rejects special DNS addresses, pins the dial to the selected IP, and uses the source hostname for Host and SNI. Redirects stay on that host and repeat policy checks.
 - `tools/fetch.py` uses HTTPS only with an eight-second per-attempt deadline and at most three page attempts, including redirects. Keep 4 MB maximum upstream bytes. Retry eligible 5xx responses with source pacing. Honor numeric cooldown and return typed 429 immediately for source throttle. YC robots decisions are cached for 24 hours. A confirmed 404 means no policy, while unavailable or invalid policy fails closed. Successful anonymous fetches cache for 15 minutes by connector, canonical URL/query, mode and byte limit. Cache hits recheck the final robots path and incur no pages or paid steps.
-- `tools/chat.py` fixes the Gemini recipient to Google's HTTPS API and allows configured aliases only. Gemini allows 15 calls/minute and two in flight. The budget ledger reserves input UTF-8 bytes plus framing and requested output at the bundled model rates. Successful calls settle from measured usage and LiteLLM's catalog-based USD estimate. The estimate is separate from actual billing.
-- Current caps are the minimum configured run limits of 20 pages, 40 steps, 60,000 tokens and USD 0.10, plus 8,000 tokens and USD 0.02 for a single LLM action. Ambiguous outcomes retain their reservation. A typed error preserves uncertainty. Successful temperature-zero responses cache for 15 minutes scoped to the run and full request. A cache hit returns zero new tokens and cost. A matching idempotency key replays the prior response or typed error without another provider invocation. Delivery records are bounded and expire after ten minutes.
+- `tools/chat.py` fixes the Gemini recipient to Google's HTTPS API and allows configured aliases only. Gemini allows 15 calls/minute and two in flight. The budget ledger reserves estimated input tokens (UTF-8 bytes including framing, divided by three and rounded up) plus requested output at the bundled model rates. Successful calls settle from measured usage and LiteLLM's catalog-based USD estimate. The estimate is separate from actual billing.
+- Current caps are the minimum configured run limits of 20 pages, 40 steps, 60,000 tokens and USD 0.10, plus 8,000 tokens and USD 0.02 for a single LLM action. Ambiguous outcomes retain their reservation. A typed error preserves uncertainty. Successful temperature-zero responses cache for 15 minutes scoped to the run and full request. A cache hit returns zero new tokens and cost. A matching idempotency key replays the prior response or saved typed error without another provider invocation. Local slot and rate-window rejections can retry the same key. Delivery records are bounded and expire after ten minutes.
 - Accounting is single-process for this phase. Tools uses one replica and Recreate updates. A restart resets the in-memory ledger and caches. It refuses new run IDs when its bounded ledger is full. Workflow-specific caps, approved increases and durable or replicated accounting need coordinated future work.
 - Raw Gemini response metadata is checked before LiteLLM defaults can mask missing token counts. Tools traces carry bounded result metadata only. Metrics account actual provider work without duplicating M13's caller-side accounting.
 
@@ -75,3 +75,23 @@ The independent review exercised DNS pinning, robots denial, live caller semanti
 ### Handoff
 
 A2 uses the open A1 base. Dry merges with Z9–Z11 identify common conflicts in pytest/type paths and shared progress docs. Z10/Z11 also overlap setup. Keep both tracks' test paths, A1 image pins and A2 Tools policy and configuration. A3 should use the approved route table in setup §7, preserve the initiating URL and final `Content-Location`, retain fetched time and safety flags, and build its own collection and scheduling decisions. Zain can opt into `LLM_BACKEND=gateway` through the same `common.llm` interface.
+
+### Review follow-up for PR #32
+
+The LLM byte limit is separate from the estimated token reservation.
+Regression tests use the versioned Ideator and Gap Analyst prompts,
+their real response schemas, and eight bounded quotes. They verify
+actual usage settles the reservation and an over-cap settlement stops
+further calls. A slot waits up to four seconds within the default M8
+timeout. Local concurrency and rate-window rejections remain retryable
+with the same key, while provider throttling still replays the saved
+outcome. JSON strings that are complete HTTP(S) URLs preserve query
+parameters and still go through the control-character and injection
+scans.
+
+Workflow/approval context, the 8,192-run ledger lifetime and the
+cross-owner injection ops-event contract remain follow-ups. Gemini and
+Calico still require their live environments.
+
+The dev overlay pins Tools to `b36ebbc`. Load that build locally before
+using the overlay on Minikube if the tag is unavailable in GHCR.
