@@ -1,4 +1,4 @@
-# A1 M4 scouts
+# M4 on-demand collection
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -39,6 +39,15 @@ spec:
           envFrom:
             - configMapRef:
                 name: app-config
+          env:
+            - name: SCOUTS_SOURCE_CONFIG
+              value: /etc/scouts/sources.yaml
+            - name: SCOUTS_PUBLISH_ENABLED
+              value: "false"
+          volumeMounts:
+            - name: scouts-policy
+              mountPath: /etc/scouts
+              readOnly: true
           readinessProbe:
             httpGet:
               path: /ready
@@ -64,6 +73,10 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+      volumes:
+        - name: scouts-policy
+          configMap:
+            name: scouts-policy
 ---
 apiVersion: v1
 kind: Service

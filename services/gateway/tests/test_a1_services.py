@@ -19,11 +19,9 @@ from gateway.main import build_app as build_gateway
 from kb.main import app as kb
 from profile_service.main import ProfileSettings
 from profile_service.main import build_app as build_profile
-from scouts.main import app as scouts
 from tools.main import app as tools
 
 IDEA = {"idea": {"title": "Room finder", "text": "Find available study rooms."}}
-SCOUT = {"queries": ["study rooms"], "sources": ["github"], "page_budget": 1, "run_id": "run_a1"}
 FETCH = {"url": "https://example.invalid", "connector": "test", "run_id": "run_a1"}
 CHAT = {
     "run_id": "run_a1",
@@ -95,7 +93,7 @@ class Peers:
         )
 
 
-@pytest.mark.parametrize("app", [analyst, kb, scouts, tools])
+@pytest.mark.parametrize("app", [analyst, kb, tools])
 def test_passive_services_are_healthy_and_ready(app: FastAPI) -> None:
     with TestClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
@@ -105,7 +103,6 @@ def test_passive_services_are_healthy_and_ready(app: FastAPI) -> None:
 @pytest.mark.parametrize(
     ("app", "path", "body", "expected"),
     [
-        (scouts, "/scout", SCOUT, {"fetched": 0, "ingested_card_ids": []}),
         (kb, "/search", {"query": "study rooms"}, {"results": [], "index_version": "a1-empty"}),
         (kb, "/evidence", {"ids": ["card_abc#c1"]}, {"items": [], "missing": ["card_abc#c1"]}),
         (tools, "/fetch", FETCH, None),
