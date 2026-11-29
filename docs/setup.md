@@ -305,14 +305,108 @@ The exact query-key policy lives in `config/sources.yaml`. See the
 [Algolia HN API](https://hn.algolia.com/api),
 [GitHub REST documentation](https://docs.github.com/en/rest/repos/repos)
 and the [YC OSS dataset documentation](https://github.com/yc-oss/api).
-Product Hunt GraphQL and Reddit OAuth need a separate public-only connector
-review during A3. The generic GET contract does not accept credentials or
+Product Hunt GraphQL and Reddit OAuth remain deferred. The generic GET contract does not accept credentials or
 GraphQL bodies.
 
 429 means slow or pause the connector, 451 means robots denied the path,
 503 `ROBOTS_UNAVAILABLE` means wait for policy, and 402 means stop spending
 on that run. Use smaller pages after 413. Typed 502/504 errors represent
 unusable or unavailable sources. Honor upstream cooldowns.
+
+### A3 Scouts and the A4 receiver
+
+`POST /scout` accepts the Z0 `ScoutRequest` (`queries`, `sources`,
+`page_budget`, `run_id`). It returns a Z0 `ScoutResponse` containing
+`fetched` (successful Tools page replies, including cache hits) and
+`ingested_card_ids` (acknowledged KB IDs only). Partial replies remain HTTP
+200. Use `X-Scout-Outcome`, `X-Scout-Collected`, `X-Scout-Receiver` and, when
+present, `X-Scout-Receiver-Status` to inspect collection and receiver status.
+Unknown sources or invalid input return 422. Without `TOOLS_URL`, readiness
+and collection return 503.
+
+| Source | A3 HTTPS URL and query | Scheduled limit and UTC time | Identity |
+|---|---|---|---|
+| Hacker News | `hn.algolia.com/api/v1/search_by_date`, `query,tags,page,hitsPerPage,numericFilters`; Stories on demand and Show HN on schedule | 6 pages × 30, every 6 hours | Algolia `objectID` |
+| GitHub | `api.github.com/search/repositories` and `/search/issues`, `q,sort,order,per_page,page`; public repos and non-PR issues | 6 combined requests × 25, daily at 02:20 | `repo:<id>` and `issue:<id>` |
+| YC OSS | `yc-oss.github.io/api/batches/<slug>.json`, no query; default slugs in `config/sources.yaml` | 4 batches × at most 300 records, Mondays at 03:40 | Dataset company `id` |
+
+The collector posts JSON-mode requests only to internal `TOOLS_URL/fetch`.
+It shares A2's run ID across calls, caps attempts at the lowest A2 page
+fallback of 20, and has a 100-second collection deadline. A 402 stops the
+run. A 451 stops that source. A 429 defers the source, except one retry
+within the attempt cap when Tools supplies a valid delay of at most two
+seconds. A2 upstream 429 responses can omit the hint. For those responses
+the collector uses a 60-second local defer. Independent sources continue.
+Five consecutive technical failures open a five-minute circuit within that
+process. Deployment and Job processes rely on Tools for their shared quotas.
+A2 owns provider retries, caching, robots checks and destination policy.
+
+Run a bounded live sample from the checkout with no provider keys or LLM:
+
+```bash
+PYTHONPATH=services/scouts/src:services/tools/src .venv/bin/python scripts/smoke_a3.py --live hackernews github yc
+```
+
+With only Tools running in the Compose project, this exports one HN page
+as RawItem JSONL to an operator-controlled temporary file:
+
+```bash
+docker compose up -d tools
+docker compose run --rm --no-deps scouts python -m scouts --source hn --pages 1 --emit-raw > /tmp/scout-hn.jsonl
+```
+
+Repeat with `--source github` or `--source yc --batch <slug>`. Omit
+`--emit-raw` for summary-only scheduled execution. For a bare image run,
+mount `config/sources.yaml` and set `SCOUTS_SOURCE_CONFIG` to its path.
+
+A4 receives shared `RawItem{source, external_id, url, payload, fetched_at}`.
+The payload stores `kind,title,text,provenance` and optionally
+`published_at,updated_at,website`. Provenance contains `requested_url`,
+`content_location` (validated Tools header, or null), and `injection_flags`.
+`fetched_at` comes from Tools and remains separate from upstream dates.
+Records need a supplied public URL and stable native ID. HN entries with
+no URL and YC entries with neither a profile URL nor a website are dropped.
+A4 should stage by `(source, external_id)` and keep provenance while deduping
+and building cards. Enable `SCOUTS_PUBLISH_ENABLED=true` with internal
+`KB_URL=http://kb:8000` in the Deployment and CronJobs only once KB accepts
+a JSON array of `RawItem` at `POST /ingest` and returns a durable
+`IngestResponse{added,duplicates,dropped,card_ids}`. Scout supplies
+`Idempotency-Key: scout:<run_id>` and does not retry the write. The current
+KB 501 produces no card IDs. Default CronJobs write summaries only. Their
+temporary collected records are discarded at process exit.
+
+#### A3 Calico Job acceptance
+
+Use the existing dedicated Calico profile and A0 namespace/Secrets.
+Build and load the A3 Scout image at the exact tag rendered by the dev
+overlay. The PR does not publish it. The Tools image must also be
+available at its rendered tag and Ready. With the dedicated profile
+running, the following builds and loads only Scouts. Apply the overlay
+after the remaining A0/A1/A2 images are available:
+
+```bash
+scout_image=$(kubectl kustomize k8s/overlays/dev | awk '$1 == "image:" && $2 ~ /idea-validator-scouts:/ {print $2; exit}')
+test -n "$scout_image" &&
+docker build -f services/scouts/Dockerfile -t "$scout_image" . &&
+minikube -p idea-validator image load "$scout_image"
+```
+
+Run the Job from the repository root:
+
+```bash
+test "$(kubectl config current-context)" = idea-validator &&
+kubectl --context idea-validator get namespace idea-validator &&
+kubectl --context idea-validator -n idea-validator rollout status deployment/tools --timeout=120s &&
+kubectl --context idea-validator -n idea-validator create job --from=cronjob/scout-hn scout-hn-a3-verify &&
+kubectl --context idea-validator -n idea-validator wait --for=condition=complete --timeout=120s job/scout-hn-a3-verify &&
+kubectl --context idea-validator -n idea-validator logs job/scout-hn-a3-verify
+```
+
+Expect an exit-zero Job, one or more successful HN Tools pages under
+normal source availability, and receiver disabled. Correlate the Job's
+summary and Tools traces. Apply this check to the other CronJobs as
+needed. The manifest gate and local image run leave live Calico acceptance
+pending.
 
 ### A2 cluster policy check
 
