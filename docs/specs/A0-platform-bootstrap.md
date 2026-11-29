@@ -9,7 +9,7 @@
 | Requirements | M14-1–4, GIT-1, LOC-1–4, DOCK-3/4, CI-1–6, JEN-3/4, K8S-2/4/7/9 |
 | Architecture | §16–19 |
 | Depends on | Fresh `main` at `f5bf4dee2a0655f4f62cc313bda10084d4d02e08` |
-| Issue / PR | #27 / draft A0 PR |
+| Issue / PR | #27 / #28 (draft) |
 
 ## Part A — Specification
 
@@ -93,7 +93,7 @@ Complete the local proof and link the PR checks. Record runtime and admin-depend
 
 ### C2. Deviations and fixes
 
-D-026 records the dev PVC strategy, A1 Ingress dependency and initial CI scope. The independent reviewer identified that the packaging suite expects both stores in the dev overlay. Commit `0af9938` restored the paths and kept the PVC and credential changes. Secret input validation completes before invoking apply.
+D-026 records the dev PVC strategy, A1 Ingress dependency and initial CI scope. The independent reviewer identified that the packaging suite expects both stores in the dev overlay. Commit `0af9938` restored the paths and kept the PVC and credential changes. Secret input validation completes before invoking apply. The first hosted run reported deprecated Node 20 action metadata, so the final revision pins the supported Node 24 releases.
 
 ### C3. Test report
 
@@ -111,7 +111,7 @@ D-026 records the dev PVC strategy, A1 Ingress dependency and initial CI scope. 
 | Independent | Mock kubectl and rendered NetworkPolicy selector/port checks | Wrong context, wrong namespace label and missing keys refused. Valid input used scoped server-side apply. No fixture secrets printed with shell tracing enabled. Policy edges match the intended DNS, ingress, backend and store paths. |
 | Local | `docker build --check -f ci/jenkins/Dockerfile .`; `docker build -f ci/jenkins/Dockerfile -t idea-validator-jenkins:a0-verify .` | Pass. One-shot CLI smoke as Jenkins user verified Docker 29.5.1, Buildx and kubectl 1.37.2. |
 | Local and independent | `scripts/push_images.sh --dry-run` | Seven GHCR tags with the checkout SHA. Mock Docker received no calls. Invalid owner rejected. |
-| GitHub Actions | Run linked from the A0 PR | Hosted builds and Trivy evidence tracked there. |
+| GitHub Actions | [Initial run](https://github.com/Zain-Shykh/idea-validator/actions/runs/46241717614) | Platform, discovery and all seven image builds and CRITICAL scans passed. The PR tracks the final action-pin rerun. |
 
 ### C4. Data-store runtime evidence
 
