@@ -8,11 +8,11 @@
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
 | Zain | 89 | 65 | 9 |
-| Ahmad | 77 | 11 | 18 |
+| Ahmad | 77 | 13 | 21 |
 | Both | 54 | 0 | 31 |
-| **Total** | **220** | **76** | **58** |
+| **Total** | **220** | **78** | **61** |
 
-_Last updated 2026-11-29. A2 is in review with Gemini and Calico pending._
+_Last updated 2026-11-29. A2 and A3 are in review. Live Gemini, Calico and durable Scout ingestion remain pending._
 
 ## Phase completion
 
@@ -107,7 +107,7 @@ _Last updated 2026-11-29. A2 is in review with Gemini and Calico pending._
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [x] | M4-1 | ≥ 3 sources | Ahmad | A3 | Three live Tools HTTP 200 replies yielded 30 HN, 25 GitHub and 238 YC RawItems. A4 owns ingestion. |
+| [~] | M4-1 | ≥ 3 sources | Ahmad | A3 | Three live Tools HTTP 200 replies yielded 30 HN, 25 GitHub and 238 YC RawItems. No records ingested yet. A4 owns ingestion. |
 | [~] | M4-2 | Scheduled (CronJob) and on demand | Ahmad | A3 | Real on-demand path, all three packaged Job commands and strict dev render verified. Live Calico Job pending. |
 | [x] | M4-3 | Per-source rate limits and failure handling | Ahmad | A3 | Scout tests cover page caps, 402 stop, 429 retry and defer, 451 denial and five-failure circuit. |
 | [~] | M4-4 | Internet only through M5 | Ahmad | A3, A2 | Real caller fixture traverses Scouts and Tools. CronJobs lack the Tools egress selector. Live Calico pending. |
