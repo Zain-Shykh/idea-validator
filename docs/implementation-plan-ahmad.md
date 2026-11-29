@@ -7,7 +7,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A0 | Platform bootstrap | In review (draft) |
 | A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | In review (draft) |
 | A2 | M5 Tool Layer | In review (draft) |
-| A3 | M4 Scouts | Planned |
+| A3 | M4 Scouts | In progress |
 | A4 | M6 KB + M6i ingestion | Planned |
 | A5 | Retrieval evaluation | Planned |
 | A6 | M7 Niche & Trend Analyst | Planned |
