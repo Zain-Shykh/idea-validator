@@ -7,7 +7,8 @@ COPY libs/common /tmp/common
 RUN pip --python /venv/bin/python install --no-cache-dir --no-deps /tmp/common
 COPY services/kb/src/kb/models.py /tmp/models.py
 RUN HF_HUB_DISABLE_TELEMETRY=1 PYTHONPATH=/tmp /venv/bin/python -c \
-    'from pathlib import Path; from models import OnnxModel; OnnxModel(Path("/opt/kb-models"), offline=False)'
+    'from pathlib import Path; from models import OnnxModel; OnnxModel(Path("/opt/kb-models"), offline=False)' \
+    && chmod -R a+rX /opt/kb-models
 
 FROM python:3.12-slim@sha256:2f17fc044b579bab302c2e8054d3a686e2cb9a83de48e70534b94cd8ebbe06a9
 RUN useradd --uid 10001 --create-home app
