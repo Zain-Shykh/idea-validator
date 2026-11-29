@@ -20,6 +20,7 @@ from tools.policy import Models, quiet_http
 from tools.state import TOKENS, Cache, Charge, Ledger, WindowRate, cache_metric
 
 HOST = "generativelanguage.googleapis.com"
+SLOT_WAIT_SECONDS = 4
 COST = Counter("ideaval_tools_cost_usd_total", "Known provider cost in USD", ["model"])
 
 
@@ -214,15 +215,20 @@ class Chat:
             raise ApiError(409, "REQUEST_IN_PROGRESS", "The same request is still running")
         self.pending.add(key)
         # Retain a fail-closed result even if the client cancels while the provider runs.
-        outcome: Outcome = (502, "USAGE_UNAVAILABLE", "Provider outcome is unavailable")
+        outcome: Outcome | None = (502, "USAGE_UNAVAILABLE", "Provider outcome is unavailable")
         try:
             outcome = await self.call(body, model, fingerprint)
             return outcome
         except ApiError as exc:
-            outcome = (exc.status_code, exc.code, exc.message)
+            outcome = (
+                None
+                if exc.code in {"PROVIDER_BUSY", "RATE_LIMITED"}
+                else (exc.status_code, exc.code, exc.message)
+            )
             raise
         finally:
-            self.deliveries.put(key, (fingerprint, outcome))
+            if outcome is not None:
+                self.deliveries.put(key, (fingerprint, outcome))
             self.pending.remove(key)
 
     async def call(self, body: LlmChatRequest, model: str, key: str) -> LlmChatResponse:
@@ -248,19 +254,28 @@ class Chat:
                         "cache_hit": True,
                     }
                 )
-        if self.slots.locked():
-            raise ApiError(429, "PROVIDER_BUSY", "Gemini concurrency limit reached")
+        # Keep byte-size validation separate from the token reservation. Settle against
+        # provider-reported tokens and cost, including the per-action cap.
+        estimated_input = (size + 2) // 3
         price = self.provider.price(model)
         hold = Charge(
-            steps=1, tokens=size + body.max_tokens,
-            cost=size * price.input + body.max_tokens * price.output,
-        )  # fmt: skip
-        self.rate.check(self.models.rpm)
-        self.ledger.reserve(body.run_id, hold, llm=True)
-        self.rate.record()
+            steps=1,
+            tokens=estimated_input + body.max_tokens,
+            cost=estimated_input * price.input + body.max_tokens * price.output,
+        )
         start = monotonic()
-        async with self.slots:
+        try:
+            async with asyncio.timeout(SLOT_WAIT_SECONDS):
+                await self.slots.acquire()
+        except TimeoutError:
+            raise ApiError(429, "PROVIDER_BUSY", "Gemini concurrency limit reached") from None
+        try:
+            self.rate.check(self.models.rpm)
+            self.ledger.reserve(body.run_id, hold, llm=True)
+            self.rate.record()
             result = await self.provider.complete(model, body)
+        finally:
+            self.slots.release()
         if (
             type(result.tokens_in) is not int or type(result.tokens_out) is not int
             or min(result.tokens_in, result.tokens_out) < 0

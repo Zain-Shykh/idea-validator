@@ -47,10 +47,19 @@ def sanitise(raw: str, mode: str) -> tuple[str, int]:
 
     def clean(text: str) -> str:
         nonlocal flags
-        parser = VisibleText()
-        parser.feed(text)
-        parser.close()
-        visible = "".join(parser.text)
+        # HTML entity decoding changes literal URL query parameters such as &copy.
+        visible = text
+        is_url = re.fullmatch(r"https?://[^\s<>]+", text, re.IGNORECASE) is not None
+        if is_url:
+            try:
+                is_url = bool(httpx.URL(text).host)
+            except (httpx.InvalidURL, ValueError):
+                is_url = False
+        if not is_url:
+            parser = VisibleText()
+            parser.feed(text)
+            parser.close()
+            visible = "".join(parser.text)
         stripped = "".join(
             c for c in visible if c in "\t\n\r" or unicodedata.category(c) not in {"Cf", "Cs", "Cc"}
         )
