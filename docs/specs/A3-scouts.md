@@ -32,3 +32,10 @@ Emit shared `RawItem` records containing source ID, public URL, fetch time and p
 ### Assumptions and failure handling
 
 Respect the A2 20-page fallback and the M3 120-second timeout. Continue other sources after recoverable errors. Close a source after five consecutive technical failures within a process. Report deferral without indefinite sleep. Preserve one run ID and never retry an ambiguous ingest write.
+
+## Part B — Plan
+
+1. Define bounded connector plans and shared RawItem normalization.
+2. Implement the Tools transport, collection budget and failure handling, and optional typed KB receiver.
+3. Use the same collector in the API and CLI. Register three CronJobs and verify their internal policy paths.
+4. Run the separate review, local gates, live source samples and the deployed-image CLI. Record actual evidence and open the PR.
