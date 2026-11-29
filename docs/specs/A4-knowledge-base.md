@@ -11,3 +11,10 @@ A4 turns A3 RawItems into durable evidence with the existing Z0 KB contracts. A5
 | M6-5 | Source coverage, age and freshness for known dates, last ingestion and monotonic corpus version |
 | M6i-3, ETH-6 | Measured three-source corpus, reproducible checksummed snapshot and duplicate-free seed rerun |
 | K8S-3 | Strict rendering and scoped seed and scheduled ingest verification |
+
+## Part B — Plan
+
+1. Implement isolated KB migration, transactional raw and card storage, and durable request replay.
+2. Implement CPU embeddings, hybrid SQL retrieval, reranking, filters, and typed read routes.
+3. Wire Scout publication and build resumable snapshot and seed commands.
+4. Exercise disposable Postgres and independent tests, measure real source yield, and report remaining cluster acceptance.
