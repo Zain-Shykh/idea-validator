@@ -127,12 +127,13 @@ def test_markdown_table_leaves_the_explanation_to_a_person(tmp_path: Path) -> No
     report = run(tmp_path, three(rows))
     text = ev.markdown(report)
     for title in (
-        "MAE vs human", "Within 1 point", "Valid-JSON rate", "Real-evidence-id rate",
+        "MAE vs checked labels", "Within 1 point", "Valid-JSON rate", "Real-evidence-id rate",
         "Latency p50", "API cost per score",
     ):  # fmt: skip
         assert f"| {title}" in text
     assert "| Metric | base | tuned | hosted |" in text
     assert "FAKE: made from fake data" in text and "Known bias" in text
+    assert "4 hand-checked test rows" in text and "AI-checked" not in text
     assert ev.TODO in text and rows[0].item_id in text
 
 

@@ -1,4 +1,4 @@
-"""Step 6: base vs fine-tuned vs hosted on the hand-checked test rows (FT-8, M10-4).
+"""Step 6: base vs fine-tuned vs hosted on the checked test rows (FT-8, M10-4).
 
     python jobs/finetune/evaluate.py --base-url http://127.0.0.1:8081 --tuned-url http://127.0.0.1:8082
 
@@ -81,7 +81,7 @@ class Row:
 
 
 def load_test_set(folder: Path) -> tuple[list[Row], dict[str, Any]]:
-    """``test.jsonl``, refused unless each label is the one a person put in ``checked.csv``."""
+    """``test.jsonl``, refused unless each label is the one in ``checked.csv`` (or ``ai_checked.csv``, Z9-23)."""
     path = folder / "test.jsonl"
     examples = read_jsonl(path, FineTuneExample)
     if not examples:
@@ -294,7 +294,7 @@ async def evaluate(
 
 
 _TABLE = (
-    ("MAE vs human", "mae", "{:.2f}"),
+    ("MAE vs checked labels", "mae", "{:.2f}"),
     ("MAE on rows all three scored", "mae_on_rows_all_models_scored", "{:.2f}"),
     ("Within 1 point", "within_1", "{:.0%}"),
     ("Valid-JSON rate", "valid_json_rate", "{:.0%}"),
@@ -315,8 +315,9 @@ def markdown(report: Mapping[str, Any]) -> str:
     if report["fake"]:
         lines += ["**FAKE: made from fake data or a fake model. Not a result.**", ""]
     lines += [
-        f"{test['rows']} hand-checked test rows (sha256 `{test['sha256'][:16]}`), "
-        f"{test['fixed_by_checker']} of them corrected by hand. "
+        f"{test['rows']} {'AI' if test.get('check_type') == 'ai' else 'hand'}-checked test rows "
+        f"(sha256 `{test['sha256'][:16]}`), "
+        f"{test['fixed_by_checker']} of them corrected by the checker. "
         f"Generated {report['generated_at']}.",
         "",
         "| Metric | " + " | ".join(models) + " |",
@@ -350,7 +351,7 @@ def markdown(report: Mapping[str, Any]) -> str:
             return ["", *(f"    {line}" for line in clean(text).split("\n")), ""]
 
         lines += [
-            f"Row `{case['item_id']}` ({case['dimension']}), {case['kind']}. Human score: "
+            f"Row `{case['item_id']}` ({case['dimension']}), {case['kind']}. Checked-label score: "
             f"{case['human_score']:g}.",
             "",
             "Prompt:",
