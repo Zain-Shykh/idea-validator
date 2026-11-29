@@ -8,7 +8,7 @@
 | Status | In review, draft pending live S2 |
 | Requirements | GEN-7/8, API-I7, DOCK-1–3, K8S-1/5, AVOID-8 |
 | Architecture | §§7, 17, 19, 21 and D-016/D-017 |
-| Issue | #29 |
+| Issue / PR | #29 / #30 |
 | Depends on | Z0 contracts, Z1–Z8 on main, open A0 #28 at `6bc56d4563ac736c10d6116b8aee83d5da7861d1` |
 
 ## Part A — Specification
@@ -89,7 +89,7 @@ All service images serve `GET /health` and `GET /ready`. Compose publishes the d
 
 ### C2. Deviations and findings
 
-D-027 records the supported fail-safe path through the current M3/M11 and the fixture identity boundary. The separate review exercised forged headers, two distinct synthetic users, HMAC tampering, the rendered policy selectors and a wrong-run trace. It found that the UI startup guard needed a character check before its line-oriented path check. The fix rejects multiline input before writing runtime JavaScript.
+D-027 records the supported fail-safe path through the current M3/M11 and the fixture identity boundary. The separate review exercised forged headers, two distinct synthetic users, HMAC tampering, the rendered policy selectors and a wrong-run trace. It found that the UI startup guard needed a character check before its line-oriented path check. The fix rejects multiline input before writing runtime JavaScript. The initial hosted run found five CRITICAL findings in the UI runtime packages. A1 moved to the pinned Nginx 1.30.8 Alpine image with patched Brotli and retained UID/GID 101.
 
 ### C3. Verification
 
@@ -101,8 +101,8 @@ D-027 records the supported fail-safe path through the current M3/M11 and the fi
 | Local | `.venv/bin/python scripts/check_registry.py`, `.venv/bin/python -m common.contracts.export --check` | 17 entries, schemas current. |
 | Local | `npm --prefix services/ui test`, `npm --prefix services/ui run typecheck`, `npm --prefix services/ui run build` | Three tests passed, typecheck and Vite build passed. |
 | Local and independent | Quiet root and smoke Compose configuration, `KUBECONFORM=.venv/a0-tools/kubeconform scripts/validate_manifests.sh`, `.venv/bin/python scripts/image_matrix.py --tsv` | Both configs valid. Strict kubeconform accepted 53 resources, zero invalid/errors/skipped. Fourteen source images discovered. |
-| Local Compose | `A1_SMOKE_IMAGE_TAG=a1-local-smoke-v1 scripts/smoke_a1.sh` | Nine services healthy. Real packaged UI HTTP and downstream evidence below. |
-| Hosted | A1 PR `pr-checks` | See PR for the CI run and full image matrix. |
+| Local Compose | `A1_SMOKE_IMAGE_TAG=a1-local-smoke-v2 scripts/smoke_a1.sh` | Nine services healthy. Real packaged UI HTTP and downstream evidence below. |
+| Hosted | [Initial A1 run](https://github.com/Zain-Shykh/idea-validator/actions/runs/46244124346) | 16 of 18 jobs passed, including 1,822 Python tests. The UI image scan and its required aggregate failed on the original runtime image. See PR #30 for the patched revision run. |
 | Cluster | `minikube -p idea-validator status` | Project profile absent, exit 85. Live S2 is pending. |
 
 ### C4. Compose smoke evidence
@@ -114,13 +114,13 @@ isolated wheelhouse populated by host Python. The source, base images, build
 context and entry points matched the tracked recipes. The tracked recipes
 are used in CI.
 
-Project `idea-validator-a1-8e7b8ca922` ran UI, gateway, Profile, KB, Scouts,
+Project `idea-validator-a1-99ae569283` ran UI, gateway, Profile, KB, Scouts,
 Critic, Orchestrator, Verdict and Redis, with one ephemeral loopback UI port.
 The HTTP driver fetched the built HTML, asset and runtime config, then sent
 `POST /api/validate` through that UI's Nginx without rewriting `/api`. It
 received 202, then 200 from the owned status endpoint and 404 from a separate
 client presenting a forged identity header. Run
-`run_01M8K7J8TMRF55K3W2ZRGBPKZ6` completed with
+`run_01M8K7ZHQT2BPPSBHDX0A3P550` completed with
 `INSUFFICIENT_EVIDENCE` and six dimensions. The raw card passed the exported
 `core.Verdict.json` schema and the Pydantic model. M3 and M11 access logs
 showed `POST /runs` 202 and `POST /verdict` 200. The same run's trace recorded

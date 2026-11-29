@@ -42,7 +42,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | Date | Progress |
 |---|---|
 | 2026-11-29 | Branched from the verified A0 head and traced the S2 path through the current orchestrator. |
-| 2026-11-29 | Seven service packages, isolated Compose smoke and local checks passed. Full S2 needs the dedicated Calico host. See the spec test report. |
+| 2026-11-29 | Seven service packages, isolated Compose smoke and local checks passed. Patched the UI image after the initial hosted Trivy failure and repeated the Compose smoke. Full S2 needs the dedicated Calico host. See the spec test report. |
 
 
 - Requirements: GEN-8, DOCK-1..3, K8S-1/5
