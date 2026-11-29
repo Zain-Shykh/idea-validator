@@ -250,6 +250,81 @@ A2/A10 demonstrate egress enforcement with the real Tools path. See
 
 ## 7. Local LLM (Ollama)
 
+### A2 Tools gateway
+
+The server reads `config/sources.yaml`, `config/llm-models.yaml` and
+`config/budgets.yaml`. Compose mounts them at `/etc/tools` and listens at
+`127.0.0.1:8005`. The Kubernetes Tools pod gets the same files from its
+ConfigMap and only `GEMINI_API_KEY` from the existing `api-keys` Secret.
+Fetch remains available when that key is absent. The provider route returns
+`503 PROVIDER_UNCONFIGURED`.
+
+Put the key in your ignored local `.env` when you have permission to use the
+provider, then start only Tools. Use these variables with the existing
+caller start command. Containers use `http://tools:8000`.
+
+```bash
+docker compose up -d --build tools
+export LLM_BACKEND=gateway
+export TOOLS_URL=http://127.0.0.1:8005
+```
+
+For one authorized live Gemini check, run this against the local Tools
+service. The server injects credentials and the command prints only usage
+and accounting fields.
+
+```bash
+curl --fail-with-body --max-time 55 -sS "$TOOLS_URL/llm/chat" \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: a2-live-once' \
+  --data '{"run_id":"run_a2_live","agent":"smoke","model_alias":"agent-cheap","messages":[{"role":"user","content":"Reply with OK only."}],"max_tokens":64}' |
+  .venv/bin/python -c 'import json,sys; d=json.load(sys.stdin); print({k:d[k] for k in ("model","tokens_in","tokens_out","cost_usd","cache_hit")})'
+```
+
+Expected HTTP 200 with measured tokens, known positive USD cost and
+`cache_hit: false`. Use a fresh run identifier for a distinct authorized
+check. Use the ASGI tests in `services/tools/tests/test_tools_a2.py` for
+repeatable no-cost verification.
+
+### A2 source integration for A3
+
+Call internal `POST /fetch` with `url`, `connector`, `run_id`,
+`mode: "json"` (or `"text"`) and an explicit `max_bytes`. Use a stable run
+ID when fetching multiple pages. Store the requested source URL and the
+resolved `Content-Location` in the connector's provenance. `content` is
+UTF-8 text or a JSON string to parse separately. Preserve `fetched_at` and
+`injection_flags`. Treat any remaining remote text strictly as data.
+
+| Connector | Public HTTPS routes | Policy |
+|---|---|---|
+| `hackernews` | `hacker-news.firebaseio.com/v0/{item/<id>,topstories,newstories,beststories,askstories,showstories,jobstories,maxitem}.json`; `hn.algolia.com/api/v1/{search,search_by_date,items/<id>}` | 30 requests/min per host. Machine API routes and no auth. |
+| `github` | `api.github.com/search/{repositories,issues}`; `/repos/<owner>/<repo>[/issues[/<id>]]` | 9/min and a shared 60/hour. Anonymous public REST reads. |
+| `yc` | `yc-oss.github.io/api/meta.json`, `/api/{companies,batches,industries,tags}/<slug>.json`, `/api/changes/latest.json` | 12/min. The published static data needs a robots decision. Use batches when all companies exceed the 4 MB maximum. |
+
+The exact query-key policy lives in `config/sources.yaml`. See the
+[official HN Firebase API](https://github.com/HackerNews/API), the
+[Algolia HN API](https://hn.algolia.com/api),
+[GitHub REST documentation](https://docs.github.com/en/rest/repos/repos)
+and the [YC OSS dataset documentation](https://github.com/yc-oss/api).
+Product Hunt GraphQL and Reddit OAuth need a separate public-only connector
+review during A3. The generic GET contract does not accept credentials or
+GraphQL bodies.
+
+429 means slow or pause the connector, 451 means robots denied the path,
+503 `ROBOTS_UNAVAILABLE` means wait for policy, and 402 means stop spending
+on that run. Use smaller pages after 413. Typed 502/504 errors represent
+unusable or unavailable sources. Honor upstream cooldowns.
+
+### A2 cluster policy check
+
+On the dedicated Calico profile, apply the dev overlay after provisioning
+the A0 namespace and Secrets and making the pinned Tools and KB images
+available. Confirm both Deployments are Ready. From the project checkout
+run `scripts/netpol_test.sh`. It verifies context and namespace and then
+makes one bounded HTTPS request per pod to the approved Firebase API.
+Expected output is Tools HTTP 200 and KB DNS success with an HTTPS
+connection denial. A missing profile, unresolved DNS or an unavailable
+public source prevents a policy result.
+
 Free, offline model for development (`LLM_BACKEND=direct` with alias `local-dev`, or `SCORER_BACKEND=ollama`).
 
 ```bash

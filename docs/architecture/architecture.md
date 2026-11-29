@@ -888,11 +888,10 @@ flowchart LR
     S --> OUT["{content, injection_flags, from_cache}<br/>+ trace record"]
 ```
 
-- **Allow-list (M5-2):** `config/sources.yaml` — `hacker-news.firebaseio.com`, `hn.algolia.com`, `api.github.com`, `yc-oss.github.io`, `api.producthunt.com`, `oauth.reddit.com`, `generativelanguage.googleapis.com` (LLM proxy only). Anything else → 403.
-- **User-Agent (ETH-2):** `IdeaValidatorBot/1.0 (+https://github.com/Zain-Shykh/idea-validator)`.
-- **Sanitiser (M5-6):** removes markup, scripts, styles, zero-width / Unicode tag characters, and wraps or removes lines matching instruction patterns (`ignore (all|previous) instructions`, `you are now`, `system prompt`, role markers like `assistant:`, `<|im_start|>`, "do not tell the user"). Flags are counted, stored on the card (`injection_flags`) and exported as `ideaval_injections_blocked_total{stage="m5"}`.
-- **LLM proxy (`POST /llm/chat`):** LiteLLM with model aliases from `config/llm-models.yaml`; per-provider concurrency + RPM limiter (Gemini free tier); response cache for `temperature = 0`; token/cost accounting returned to the caller and traced; enforces the run's token/cost budget (AO-2 "enforced in orchestrator **and** tool layer").
-- API keys (GitHub token, Gemini key, optional PH/Reddit) are mounted **only** into the `tools` pod.
+- Source rules in `config/sources.yaml` admit only the public HTTPS HN, GitHub and YC GET routes and query keys. Gemini is reachable only through the configured provider adapter. Product Hunt GraphQL and Reddit OAuth are reserved for A3 connector review.
+- M5 checks DNS answers and pins the HTTP connection to an approved public IP while validating HTTPS against the source hostname. It checks redirects against the same-host allow-list and robots rules. The stable User-Agent is `IdeaValidatorBot/1.0`.
+- The sanitizer preserves JSON shape and useful public text while dropping markup and instruction lines. The response retains provenance in `Content-Location` and reports flags. See setup §7 for the exact connector rules and cache policy.
+- LiteLLM resolves aliases from `config/llm-models.yaml`. Tools validates provider usage and charges its run ledger using the bundled pricing catalog. It returns a typed error if accounting is unavailable. The shared caller continues to report measured usage. See D-028.
 
 ### 10.2 Scouts (M4)
 One image, one entrypoint: `python -m scouts --source hn|github|yc|producthunt|reddit [--since …]`. Each source module: `discover()` (list ids/pages via M5), `normalise()` → `RawItem`, per-source page budget and rate (from `config/sources.yaml`), failure handling (per-item try/except, source-level circuit breaker after 5 consecutive failures, partial results kept, error counted in `ingestion_runs`). Scheduled via CronJobs (`scout-hn` every 6 h, `scout-github` daily, `scout-yc` weekly); on demand via the `scouts` Deployment `POST /scout` (deep search, U4).

@@ -8,11 +8,11 @@
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
 | Zain | 89 | 65 | 9 |
-| Ahmad | 77 | 3 | 14 |
+| Ahmad | 77 | 11 | 18 |
 | Both | 54 | 0 | 31 |
-| **Total** | **220** | **68** | **54** |
+| **Total** | **220** | **76** | **58** |
 
-_Last updated 2026-11-29. A1 is in review with live S2 pending._
+_Last updated 2026-11-29. A2 is in review with Gemini and Calico pending._
 
 ## Phase completion
 
@@ -20,7 +20,7 @@ _Last updated 2026-11-29. A1 is in review with live S2 pending._
 |-----------|------|-------------|------|
 | Z0 contracts | [ ] | A0 platform bootstrap | [~] |
 | Z1 skeleton | [ ] | A1 skeleton | [~] |
-| Z2 verdict | [ ] | A2 tool layer | [ ] |
+| Z2 verdict | [ ] | A2 tool layer | [~] |
 | Z3 rubrics+agentops | [ ] | A3 scouts | [ ] |
 | Z4 scorer | [ ] | A4 kb+ingestion | [ ] |
 | Z5 validators | [ ] | A5 retrieval eval | [ ] |
@@ -116,14 +116,14 @@ _Last updated 2026-11-29. A1 is in review with live S2 pending._
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M5-1 | Connectors | Ahmad | A2 | |
-| [ ] | M5-2 | Domain allow-list | Ahmad | A2 | |
-| [ ] | M5-3 | Rate limits | Ahmad | A2 | |
-| [ ] | M5-4 | robots.txt | Ahmad | A2 | |
-| [ ] | M5-5 | Cache | Ahmad | A2 | |
-| [ ] | M5-6 | Sanitiser stripping instructions aimed at models | Ahmad | A2 | |
-| [ ] | M5-7 | NetworkPolicy: only M5 reaches the internet | Ahmad | A2, A10 | |
-| [ ] | M5-8 | POST /fetch | Ahmad | A2 | |
+| [~] | M5-1 | Connectors | Ahmad | A2 | A2 public HN, GitHub and YC routes configured. Optional GraphQL and OAuth deferred to A3. |
+| [x] | M5-2 | Domain allow-list | Ahmad | A2 | Allow-list, DNS pinning, private address refusal and redirect fixtures in test_tools_a2.py. |
+| [x] | M5-3 | Rate limits | Ahmad | A2 | Per-host rate and GitHub hourly limits, provider RPM and concurrency. Rate fixtures passed. |
+| [x] | M5-4 | robots.txt | Ahmad | A2 | YC robots policy, deny/unavailable handling and redirect-cache recheck passed in fixtures. |
+| [x] | M5-5 | Cache | Ahmad | A2 | Separate fetch and zero-temperature LLM caches, cache identity and zero-work accounting tested. |
+| [x] | M5-6 | Sanitiser stripping instructions aimed at models | Ahmad | A2 | Preserves legitimate structured source text while removing markup and instruction patterns. Fixture verified. |
+| [~] | M5-7 | NetworkPolicy: only M5 reaches the internet | Ahmad | A2, A10 | Scoped Tools egress validated in rendered YAML. Live Calico proof pending. |
+| [x] | M5-8 | POST /fetch | Ahmad | A2 | Live approved Firebase returned 200 via M5. Contract and failure behavior covered by fixtures. |
 
 ## M6 Knowledge Base / M6i Ingestion
 
@@ -246,7 +246,7 @@ _Last updated 2026-11-29. A1 is in review with live S2 pending._
 | [~] | API-P6 | POST /ideas/{id}/challenge, /whatif | Both | A8, Z8 | Z8: M3 side (`test_challenge.py`, `test_whatif.py`); gateway A8 |
 | [ ] | API-P7 | GET /ideas, /ideas/{id}/versions, /compare | Ahmad | A7, A8 | |
 | [~] | API-P8 | GET /metrics | Both | Z0, A8 | Z0: `/metrics` in `create_app`; gateway in A8 |
-| [ ] | API-I1 | M5 POST /fetch | Ahmad | A2 | |
+| [x] | API-I1 | M5 POST /fetch | Ahmad | A2 | Typed POST /fetch with source policy, sanitisation and Content-Location. |
 | [ ] | API-I2 | M6 POST /search | Ahmad | A4 | |
 | [x] | API-I3 | M10 POST /score | Zain | Z4 | Z4: `POST /score`, spec Z4 C3 |
 | [x] | API-I4 | M11 POST /verdict, /whatif | Zain | Z2 | `test_api.py` |
@@ -296,7 +296,7 @@ _Last updated 2026-11-29. A1 is in review with live S2 pending._
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [~] | AO-1 | Tracing under one run id + replay command | Zain | Z3, Z7, Z10 | Z0 client; Z3 storage; Z7: M3 traces every step and decision under the run id; replay Z10 |
-| [~] | AO-2 | Budgets (tokens, pages, steps, cost) in orchestrator and tool layer | Both | Z7, A2 | Z3 caps; Z7 orchestrator enforcement (`test_budget.py`); tool layer A2 |
+| [~] | AO-2 | Budgets (tokens, pages, steps, cost) in orchestrator and tool layer | Both | Z7, A2 | Z7 enforcement plus A2 page/step/token/cost reservations. Workflow and approval context remain a cross-owner follow-up. |
 | [~] | AO-3 | Prompt and rubric registry; verdict records versions | Zain | Z3 | Z3: registry + version check; versions on verdicts since Z2; "new evaluation" per bump needs Z10 |
 | [ ] | AO-4 | Evaluation harness (agreement, confusion matrix, behaviour) as K8s Job + nightly Jenkins | Both | Z10, A10 | |
 | [ ] | AO-5 | Drift reports after each ingestion | Zain | Z10 | |
@@ -317,11 +317,11 @@ _Last updated 2026-11-29. A1 is in review with live S2 pending._
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | ETH-1 | Official APIs first; terms + robots.txt read | Ahmad | A2, A3 | |
-| [ ] | ETH-2 | Per-domain rate limits, clear User-Agent, caching, back-off | Ahmad | A2 | |
+| [~] | ETH-1 | Official APIs first; terms + robots.txt read | Ahmad | A2, A3 | A2 public API/dataset rules in config/sources.yaml. A3 connector-specific review pending. |
+| [x] | ETH-2 | Per-domain rate limits, clear User-Agent, caching, back-off | Ahmad | A2 | Source pacing, cooldown, bounded retries and cache tested with fixed User-Agent. |
 | [ ] | ETH-3 | No logins, no private data | Ahmad | A3 | |
 | [ ] | ETH-4 | Every card keeps source + URL; verdict card links them | Both | A4, A9 | |
-| [~] | ETH-5 | Fetched text is data, never obeyed | Both | A2, Z6 | Z6: M12 scan, M9 filter and evidence-as-data judge prompt; M5 sanitiser is A2 |
+| [~] | ETH-5 | Fetched text is data, never obeyed | Both | A2, Z6 | Z6 scan plus A2 sanitizer and injection metrics. Connector/corpus provenance work follows. |
 | [ ] | ETH-6 | Card data snapshot | Ahmad | A4 | |
 
 ## Platform
@@ -357,10 +357,10 @@ _Last updated 2026-11-29. A1 is in review with live S2 pending._
 | [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2/Z3 ConfigMaps plus A0 Secret helper and references. Live provisioning pending. |
 | [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | A1 declares probes and initial requests/limits for all seven services. Live measurements are later-phase work. |
 | [ ] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | |
-| [~] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | Default deny and scoped DNS/internal policies render. Live proof and Tools exception pending A2. |
+| [~] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | A0 default deny and A2 Tools-only HTTPS exception validated structurally. Live check pending. |
 | [ ] | K8S-8 | RollingUpdate maxUnavailable 0; rollback demonstrated | Ahmad | A10 | |
 | [~] | K8S-9 | Ingress single entry | Ahmad | A0 | A1 provides both backends and matching tiers. Compose checked the packaged UI proxy. The cluster Ingress check is pending. |
-| [ ] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | |
+| [~] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | Context-checked scripts/netpol_test.sh added. Pending a dedicated Calico host. |
 | [~] | K8S-11 | Non-root, pinned image on every workload | Both | all | Z1: Zain's 7 (`test_packaging.py::test_manifest_workload_standards`); other workloads pending |
 | [~] | K8S-12 | Traces to stdout + trace volume; metrics; dashboard | Zain | Z3 | Z0 stdout JSON lines; Z3 PVC `traces`, metrics, `/summary`; dashboard page A9 |
 
