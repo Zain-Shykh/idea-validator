@@ -7,18 +7,18 @@
 
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
-| Zain | 89 | 54 | 12 |
-| Ahmad | 77 | 0 | 0 |
-| Both | 54 | 0 | 25 |
-| **Total** | **220** | **54** | **37** |
+| Zain | 89 | 65 | 9 |
+| Ahmad | 77 | 3 | 14 |
+| Both | 54 | 0 | 30 |
+| **Total** | **220** | **68** | **53** |
 
-_Last updated: 2026-11-27 (Z0–Z7 in review; summary recounted from the rows)._
+_Last updated: 2026-11-29 (A0 in review, live verification pending)._
 
 ## Phase completion
 
 | Zain phase | Done | Ahmad phase | Done |
 |-----------|------|-------------|------|
-| Z0 contracts | [ ] | A0 platform bootstrap | [ ] |
+| Z0 contracts | [ ] | A0 platform bootstrap | [~] |
 | Z1 skeleton | [ ] | A1 skeleton | [ ] |
 | Z2 verdict | [ ] | A2 tool layer | [ ] |
 | Z3 rubrics+agentops | [ ] | A3 scouts | [ ] |
@@ -214,9 +214,9 @@ _Last updated: 2026-11-27 (Z0–Z7 in review; summary recounted from the rows)._
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M14-1 | Protected main + PRs | Ahmad | A0 | |
-| [ ] | M14-2 | GitHub Actions on every PR | Ahmad | A0 | |
-| [ ] | M14-3 | Jenkins for delivery | Ahmad | A0, A10 | |
+| [~] | M14-1 | Protected main + PRs | Ahmad | A0 | Branch reports protected. Admin confirmation of the required checks and review settings is pending. |
+| [~] | M14-2 | GitHub Actions on every PR | Ahmad | A0 | `.github/workflows/pr-checks.yml` passes actionlint. Hosted run evidence is tracked in the A0 PR. |
+| [~] | M14-3 | Jenkins for delivery | Ahmad | A0, A10 | `ci/jenkins/Dockerfile` builds. The polling skeleton is in `Jenkinsfile`. Live delivery awaits Jenkins setup and A10. |
 | [ ] | M14-4 | One Docker image per module | Both | Z1, A1 | |
 | [ ] | M14-5 | Full K8s deployment with rollout and rollback | Ahmad | A10 | |
 
@@ -328,38 +328,38 @@ _Last updated: 2026-11-27 (Z0–Z7 in review; summary recounted from the rows)._
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | |
+| [~] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | `docs/setup.md` §12 names the three checks. Admin verification and enforcement pending. |
 | [ ] | GIT-2 | One issue per task, linked to PR | Both | all | |
 | [ ] | GIT-3 | Conventional commits | Both | all | |
 | [ ] | GIT-4 | Deliberate merge conflict resolved in a PR | Both | A10, Z11 | |
 | [ ] | GIT-5 | Repo layout per Guide §4.1 | Both | baseline | |
-| [ ] | LOC-1 | Local K8s enforcing NetworkPolicy (minikube + Calico) | Ahmad | A0 | |
-| [ ] | LOC-2 | docker-compose.yml for dev | Ahmad | A0 | |
+| [~] | LOC-1 | Local K8s enforcing NetworkPolicy (minikube + Calico) | Ahmad | A0 | Dedicated Minikube/Calico commands in `docs/setup.md` §6. Live proof pending on a suitable host. |
+| [x] | LOC-2 | docker-compose.yml for dev | Ahmad | A0 | Root Compose validates. Six isolated integration tests and Postgres/Redis persistence passed. |
 | [ ] | LOC-3 | .env.example | Both | baseline | |
 | [ ] | LOC-4 | README starts the system with a short command list | Both | A10, Z12 | |
 | [~] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Z1: 7 images (`services/*/Dockerfile`); A1 pending |
 | [~] | DOCK-2 | Multi-stage, non-root, pinned, .dockerignore | Both | Z1, A1 | Z1: Zain's 7 images, uid 10001, base pinned by digest (`test_packaging.py`); A1 pending |
-| [ ] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | |
-| [ ] | DOCK-4 | Scanned in CI | Ahmad | A0 | |
-| [ ] | CI-1 | Lint + type checks | Ahmad | A0 | |
-| [ ] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | |
+| [~] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | `scripts/push_images.sh --dry-run` verifies SHA tags. Publication is pending. |
+| [~] | DOCK-4 | Scanned in CI | Ahmad | A0 | Pinned Trivy checks CRITICAL findings in the PR matrix. See A0 PR for hosted results. |
+| [~] | CI-1 | Lint + type checks | Ahmad | A0 | Ruff and mypy pass locally. GitHub enforcement is pending. |
+| [x] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | Default pytest: 1,801 passed locally. Enforcement tracked under GIT-1. |
 | [ ] | CI-3 | UI component tests | Ahmad | A9 | |
 | [ ] | CI-4 | Retrieval quality gate | Ahmad | A5 | |
-| [ ] | CI-5 | Docker build + image scan | Ahmad | A0 | |
-| [ ] | CI-6 | K8s manifest validation | Ahmad | A0 | |
+| [~] | CI-5 | Docker build + image scan | Ahmad | A0 | Image discovery and workflow lint pass locally. See A0 PR for hosted results. |
+| [x] | CI-6 | K8s manifest validation | Ahmad | A0 | Strict kubeconform: 39 valid. Invalid Service fixture rejected. |
 | [ ] | JEN-1 | Jenkinsfile: checkout, build+tag SHA, push, deploy, smoke, nightly eval vs baseline | Ahmad | A10 | |
 | [ ] | JEN-2 | Failure stops pipeline, nothing deployed | Ahmad | A10 | |
-| [ ] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | |
-| [ ] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | |
+| [~] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | Tooling image builds. Jenkins Secret file and live connectivity check pending on delivery host. |
+| [~] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | `Jenkinsfile` declares pollSCM. Live poll evidence pending. |
 | [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Z1: `k8s/base/<svc>.yaml` for Zain's 7; A1 pending |
-| [ ] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | |
+| [~] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | Dev store PVCs render and pass schema. Live binding and restart proof pending. |
 | [ ] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | |
-| [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2 verdict-config; Z3 budgets, rubrics, prompts ConfigMaps; Secrets and the rest A0 |
+| [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2/Z3 ConfigMaps plus A0 Secret helper and references. Live provisioning pending. |
 | [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | Z1: probes and initial requests/limits on Zain's 7; measured values in Z11, A10 |
 | [ ] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | |
-| [ ] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | |
+| [~] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | Default deny and scoped DNS/internal policies render. Live proof and Tools exception pending A2. |
 | [ ] | K8S-8 | RollingUpdate maxUnavailable 0; rollback demonstrated | Ahmad | A10 | |
-| [ ] | K8S-9 | Ingress single entry | Ahmad | A0 | |
+| [~] | K8S-9 | Ingress single entry | Ahmad | A0 | Ingress schema passes. Live routing needs A1 UI/gateway Services. |
 | [ ] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | |
 | [~] | K8S-11 | Non-root, pinned image on every workload | Both | all | Z1: Zain's 7 (`test_packaging.py::test_manifest_workload_standards`); other workloads pending |
 | [~] | K8S-12 | Traces to stdout + trace volume; metrics; dashboard | Zain | Z3 | Z0 stdout JSON lines; Z3 PVC `traces`, metrics, `/summary`; dashboard page A9 |

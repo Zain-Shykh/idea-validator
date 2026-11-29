@@ -1,10 +1,12 @@
-# Minimal base created in Z1; Ahmad takes this file over in A0.
+# Shared base maintained by Ahmad.
 # Each module adds its own resource line.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: idea-validator
 resources:
   - namespace.yaml
+  - ingress.yaml
+  - netpol-platform.yaml
   - orchestrator.yaml
   - ideation.yaml
   - validators.yaml

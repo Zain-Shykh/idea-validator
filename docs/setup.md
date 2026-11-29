@@ -13,9 +13,9 @@
 7. [Local LLM (Ollama)](#7-local-llm-ollama)
 8. [Cleanup, teardown and disk space](#8-cleanup-teardown-and-disk-space)
 9. [Claude Code (optional)](#9-claude-code-optional)
-10. [Jenkins (after A0)](#10-jenkins-after-a0)
+10. [Jenkins and GHCR](#10-jenkins-and-ghcr)
 11. [Fine-tuning environment (Colab/Kaggle)](#11-fine-tuning-environment-colabkaggle)
-12. [Verify your setup](#12-verify-your-setup)
+12. [Verify your setup and PR checks](#12-verify-your-setup-and-pr-checks)
 13. [Troubleshooting](#13-troubleshooting)
 
 ---
@@ -75,32 +75,56 @@ cp .env.example .env        # .env is git-ignored — never commit it
 # edit .env: GEMINI_API_KEY, GITHUB_TOKEN, passwords, JWT secret
 ```
 - Generate secrets: `python -c "import secrets; print(secrets.token_urlsafe(32))"` for `JWT_SECRET`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`.
-- Kubernetes secrets are created from `.env` by `scripts/create_secrets.sh` (*after A0*).
+- Section 6 provisions Kubernetes Secrets from `.env`. Use nonempty `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, and `JWT_SECRET`. Optional provider keys go only into the `api-keys` Secret.
 
 ## 5. Local development with Docker Compose
 
-*After A0 / Z1 / A1* (root `docker-compose.yml` includes each service's `compose.yaml`):
+The root Compose file owns PostgreSQL 16 with pgvector and Redis 7. Services use
+`postgres:5432` and `redis:6379` inside Compose. Local ports bind to loopback and
+can be overridden by `POSTGRES_HOST_PORT` and `REDIS_HOST_PORT`. Both stores
+have health checks and named volumes. Redis uses AOF persistence. Postgres makes
+the vector extension available, and A4 enables it through the KB migrations.
 
 ```bash
-docker compose up -d postgres redis             # data stores only (for integration tests)
-docker compose up --build                       # everything
-docker compose ps                               # health status
-curl -s localhost:8011/health                   # e.g. verdict service
-docker compose down                             # stop (add -v to drop volumes)
+docker compose config --quiet
+docker compose up -d --wait postgres redis
+docker compose ps
+docker compose down                            # preserves volumes
 ```
-If a host port is taken (for example a local Postgres on 5432), set `POSTGRES_HOST_PORT` / `REDIS_HOST_PORT`. Tag images with the commit: `IMAGE_TAG=$(git rev-parse --short HEAD) docker compose up --build`. Integration tests read `REDIS_HOST_PORT` and `REDIS_PASSWORD` from the shell: `pytest -m integration`.
 
-Host ports: see `docs/architecture/architecture.md` §19 (gateway 8001 … agentops 8013, UI 5173). Compose is for development only; the deployment target is Kubernetes.
+Use `docker compose up --build` for the service stack when its dependencies are
+available. See §7 for working paths and architecture §19 for host ports. Compose
+is for local development.
 
-AgentOps integration tests use a throwaway database whose name ends in `_test`; they create and **drop** it:
+### Isolated integration tests
+
+AgentOps creates and drops the database named by `AGENTOPS_TEST_DATABASE_URL`.
+Use a disposable project, free host ports and a name ending in `_test`. The
+orchestrator fixture uses `REDIS_HOST_PORT` and `REDIS_PASSWORD` from the same
+shell. The example creates credentials in memory and removes only the volumes
+allocated to its randomly named project.
+
 ```bash
-AGENTOPS_TEST_DATABASE_URL=postgresql+psycopg://ideaval:localdev@127.0.0.1:5432/ops_test \
-  pytest -m integration services/agentops          # use your POSTGRES_PASSWORD and host port
+(
+  set +x
+  set -euo pipefail
+  project="idea-validator-it-$(openssl rand -hex 5)"
+  export POSTGRES_USER=ideaval POSTGRES_HOST_PORT=15432 REDIS_HOST_PORT=16379
+  export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+  export REDIS_PASSWORD="$(openssl rand -hex 24)"
+  export AGENTOPS_TEST_DATABASE_URL="postgresql+psycopg://ideaval:${POSTGRES_PASSWORD}@127.0.0.1:${POSTGRES_HOST_PORT}/ops_test"
+  compose=(docker compose --env-file /dev/null -p "$project")
+  trap '"${compose[@]}" down --volumes' EXIT
+  "${compose[@]}" up -d --wait --wait-timeout 90 postgres redis
+  .venv/bin/python -m pytest -q -m integration
+)
 ```
 
 ## 6. Kubernetes (minikube + Calico)
 
-The cluster's network plugin **must enforce NetworkPolicy** (LOC-1), so we use **Calico**. Use a **dedicated profile** so other minikube clusters on your machine are untouched.
+Use a dedicated profile on a host with adequate CPU, RAM and disk (see §1).
+Calico enforces the namespace NetworkPolicies. The Ingress and metrics-server
+addons enable the route and resource measurements.
 
 ```bash
 minikube start -p idea-validator --driver=docker --container-runtime=containerd \
@@ -108,35 +132,59 @@ minikube start -p idea-validator --driver=docker --container-runtime=containerd 
 minikube -p idea-validator addons enable ingress
 minikube -p idea-validator addons enable metrics-server
 kubectl config use-context idea-validator
-kubectl get pods -A                              # calico-*, ingress-nginx-*, metrics-server-* Running
 ```
-Lower `--cpus/--memory` if your machine is smaller (minimum ~4 CPU / 6 GB for the full system).
 
-Daily use:
+Confirm the context, then create the labeled namespace and provision credentials.
+
 ```bash
-minikube -p idea-validator start                 # resume (keeps settings)
-minikube -p idea-validator stop                  # free RAM when not working
-minikube -p idea-validator ip                    # ingress address (add to /etc/hosts as idea-validator.local)
+test "$(kubectl config current-context)" = idea-validator &&
+  kubectl --context idea-validator apply -f k8s/base/namespace.yaml &&
+  scripts/create_secrets.sh idea-validator .env
 ```
-Until A0 provides secrets, create the database password once (agentops and the temporary dev Postgres read it; it is not stored in git):
+
+The helper requires the named current context and the labeled namespace. It
+applies the `db`, `redis`, `jwt` and `api-keys` Secrets without printing their
+contents. Kubernetes consumers load passwords as environment variables. Plan
+credential rotation separately for existing database volumes and restart
+affected consumers when updating environment-backed Secrets.
+
 ```bash
-kubectl create namespace idea-validator --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n idea-validator create secret generic db --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+scripts/validate_manifests.sh
+test "$(kubectl config current-context)" = idea-validator &&
+  kubectl --context idea-validator apply -k k8s/overlays/dev
+kubectl --context idea-validator -n idea-validator get pods,pvc,ingress,networkpolicy
+kubectl --context idea-validator -n idea-validator rollout status deployment/postgres --timeout=120s
+kubectl --context idea-validator -n idea-validator rollout status deployment/redis --timeout=120s
 ```
-The temporary Postgres has no volume: if its pod is replaced, restart agentops (`kubectl -n idea-validator rollout restart deploy/agentops`) so `db-migrate` creates the tables again.
 
-Deploy (*after A0/Z1*): `kubectl apply -k k8s/overlays/dev` · status: `kubectl get pods -n idea-validator`.
+The dev overlay uses single-replica Deployments with retained PVCs and
+`Recreate` updates. If migrating an old Z1 profile, take a backup of any
+Postgres data you want to keep before applying the new workload. Its original
+`emptyDir` is replaced by a fresh 5 GiB claim. Redis uses a 1 GiB claim.
 
-Images are named `ghcr.io/zain-shykh/idea-validator-<svc>:<sha>` (public GHCR, after A0). Until they are pushed, build and load them, then set the same tag in `k8s/overlays/dev/kustomization.yaml` (`newTag`):
-```bash
-TAG=$(git rev-parse --short HEAD)
-SVCS="orchestrator ideation validators scorer verdict critic agentops"
-for s in $SVCS; do docker build -f services/$s/Dockerfile -t ghcr.io/zain-shykh/idea-validator-$s:$TAG . ; done
-docker save $(for s in $SVCS; do echo ghcr.io/zain-shykh/idea-validator-$s:$TAG; done) | minikube -p idea-validator image load -
-```
-The scorer pod also needs the model image `ghcr.io/zain-shykh/idea-validator-scorer-model:base-v1` in the node, or it waits in `Init`. It is not on GHCR yet: build and load it as in [`jobs/finetune/model-image/README.md`](../jobs/finetune/model-image/README.md) (**needs ≥ 7 GB free**).
+Source images use `ghcr.io/zain-shykh/idea-validator-<name>:<sha7>`.
+Use `scripts/push_images.sh --dry-run` for exact tags. Select those tags in
+the dev overlay after publication or build and load matching images into the
+dedicated profile. The scorer import Job also needs
+`ghcr.io/zain-shykh/idea-validator-scorer-model:base-v1`.
+Follow [the model-image setup](../jobs/finetune/model-image/README.md) if a
+local model image is needed.
 
-Add `--keep-context` to `minikube start` and `--context idea-validator` to `kubectl` if you do not want to switch your current context.
+A0 applies the `nginx` Ingress for `idea-validator.local`. A1 supplies
+`ui:8080` (`app=ui,tier=frontend`) and `gateway:8000`
+(`app=gateway,tier=backend`), serving `/` and `/api` respectively. The
+gateway receives the original `/api` prefix. A1 labels the other internal
+pods `tier=backend`, exposes their API on 8000 and registers manifests in the
+base and image tags in the dev overlay. The A0 policies admit DNS, backend APIs,
+the stores, and the Ingress/UI paths. A2 adds Tools internet egress.
+
+Ahmad owns the live A0 store rollout above on a suitable Calico host.
+After A1, Ahmad and Zain run S2 together. Map `idea-validator.local` to
+`minikube -p idea-validator ip`, then smoke-test
+`curl -fsS http://idea-validator.local/` and
+`curl -fsS http://idea-validator.local/api/health`, followed by the
+contract-valid run/card flow in `docs/work-distribution.md` §5.
+A2/A10 demonstrate egress enforcement from non-Tools and Tools pods.
 
 ## 7. Local LLM (Ollama)
 
@@ -214,33 +262,89 @@ LLM never decides the verdict; every score cites evidence ids; no secrets; use .
 ```
 Requires the `claude` CLI (`npm i -g @anthropic-ai/claude-code`) and `jq` for log viewing (`sudo apt install jq`).
 
-## 10. Jenkins (after A0)
+## 10. Jenkins and GHCR
 
-Jenkins runs in Docker on the machine that hosts the cluster (JEN-3); a GitHub webhook cannot reach a laptop, so it **polls SCM every 2 minutes** (JEN-4). Outline (exact files come in A0):
+On the dedicated delivery host, build the tooling image and join it to the
+Docker network used by the project cluster. Find that network with
+`docker inspect idea-validator --format '{{range $name, $network := .NetworkSettings.Networks}}{{println $name}}{{end}}'`.
+Configure the job as a Pipeline script from SCM using this repo, branch
+`*/main`, and script path `Jenkinsfile`. This file registers
+`pollSCM('H/2 * * * *')` when the first build runs.
 
 ```bash
-docker run -d --name jenkins --network minikube -p 8080:8080 -p 50000:50000 \
-  -v jenkins_home:/var/jenkins_home -v /var/run/docker.sock:/var/run/docker.sock \
-  idea-validator-jenkins:lts          # image built from ci/jenkins/Dockerfile (Jenkins LTS + docker CLI + kubectl)
-docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+docker build -f ci/jenkins/Dockerfile -t idea-validator-jenkins:a0 .
+# Set PROJECT_NETWORK to the network used by the dedicated cluster.
+docker run -d --name idea-validator-jenkins --network "$PROJECT_NETWORK" \
+  --group-add "$(stat -c '%g' /var/run/docker.sock)" -p 127.0.0.1:8080:8080 \
+  -v idea-validator-jenkins-home:/var/jenkins_home \
+  -v /var/run/docker.sock:/var/run/docker.sock idea-validator-jenkins:a0
 ```
-Then: install suggested plugins → add credentials `kubeconfig` (Secret file: `minikube -p idea-validator kubectl -- config view --flatten --minify`, with the server address reachable from the `minikube` Docker network) and `ghcr-token` (username + PAT with `write:packages`) → create a Pipeline job from SCM (this repo, `Jenkinsfile`, poll `H/2 * * * *`).
+
+Complete the Jenkins setup wizard locally and install Pipeline, Git and
+Credentials Binding. Give the dedicated worker access to the project
+Docker daemon. Configure the Jenkins Secret file credential `kubeconfig`
+from a project-context export, written privately outside the checkout.
+
+```bash
+(
+  umask 077
+  kubectl --context idea-validator config view --minify --flatten --raw > "$HOME/idea-validator-jenkins.kubeconfig"
+)
+```
+
+Ensure the exported server address is reachable over the project Docker
+network and matches the API server certificate. A loopback address in a host
+export needs the dedicated control-plane endpoint and a matching TLS name.
+Upload the file through Jenkins Credentials. The skeleton checks the
+project namespace read-only with this credential and previews the SHA tags.
+
+```bash
+scripts/push_images.sh --dry-run
+```
+
+An authorized delivery operator can use `scripts/push_images.sh --push` after
+authenticating to GHCR via `docker login ghcr.io --username "$GHCR_USERNAME" --password-stdin`, supplying the
+token over stdin with tracing disabled. A10 binds
+the Jenkins username/token credential as `ghcr-token` with scoped
+`write:packages` access, uses an isolated Docker credential directory, calls
+the helper, and adds deploy, smoke, rollback
+and nightly evaluation. Z10 supplies `jobs/evaluation/Dockerfile` and
+`scripts/check_eval.sh`. Image discovery will include that Dockerfile when
+tracked. Keep the scorer GGUF image in Zain’s model-release flow.
 
 ## 11. Fine-tuning environment (Colab/Kaggle)
 
 Not installed locally (no GPU, saves disk). Open `jobs/finetune/train.ipynb` (*after Z9*) in Google Colab or Kaggle with a free **T4 GPU**; the notebook installs Unsloth/PEFT/TRL itself. Upload `jobs/finetune/data/train.jsonl` and `test.jsonl`; download the GGUF and attach it to a GitHub Release / build the `scorer-model` image (commands in the notebook and `jobs/finetune/README` section of the spec).
 
-## 12. Verify your setup
+## 12. Verify your setup and PR checks
+
+From the repository root, run the same gates as the `pull_request` workflow.
 
 ```bash
-git --version && gh auth status
-source .venv/bin/activate && python -c "import fastapi, pydantic, litellm, fastembed; print('python deps ok')"
-docker run --rm hello-world >/dev/null && echo "docker ok"
-minikube -p idea-validator status && kubectl get nodes
-kubectl get pods -n kube-system | grep calico      # Calico running = NetworkPolicy enforced
-kubeconform -v
-curl -s localhost:11434/api/tags >/dev/null && echo "ollama ok"
+.venv/bin/python -m pytest -q
+.venv/bin/python -m ruff check .
+.venv/bin/python -m ruff format --check .
+.venv/bin/python -m mypy libs services
+.venv/bin/python scripts/check_registry.py
+.venv/bin/python -m common.contracts.export --check
+docker compose config --quiet
+scripts/validate_manifests.sh   # kubectl 1.37.2, kubeconform 0.8.0, pinned 1.37 schemas
+.venv/bin/python scripts/image_matrix.py --tsv
 ```
+
+In **Settings → Branches / Rulesets**, a repo admin should require PRs and
+one approving review from the other member, conversation resolution and
+these stable `pr-checks` job names on `main`:
+
+- `Python checks`
+- `Platform manifests`
+- `Image build and scan`
+
+The image result depends on discovery and every matrix build and CRITICAL
+Trivy scan. Individual matrix job names vary by source image. Verify the exact
+contexts offered by GitHub after a run and demonstrate that a failed check
+blocks merge. A5 adds the retrieval quality gate and A9 adds UI lint, types
+and component tests when their inputs exist.
 
 ## 13. Troubleshooting
 

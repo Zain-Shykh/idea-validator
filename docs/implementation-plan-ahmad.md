@@ -1,0 +1,111 @@
+# Ahmad’s implementation plan
+
+Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.md) §7.
+
+| Phase | Objective | Status |
+|---|---|---|
+| A0 | Platform bootstrap | In review (draft) |
+| A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | Planned |
+| A2 | M5 Tool Layer | Planned |
+| A3 | M4 Scouts | Planned |
+| A4 | M6 KB + M6i ingestion | Planned |
+| A5 | Retrieval evaluation | Planned |
+| A6 | M7 Niche & Trend Analyst | Planned |
+| A7 | M2 Profile/Session/Cache | Planned |
+| A8 | M1 Gateway | Planned |
+| A9 | M1 UI (React + Vite + TS) | Planned |
+| A10 | M14 delivery hardening | Planned |
+| A11 | Report + submission (shared) | Planned |
+
+## A0 — Platform bootstrap
+
+- Requirements: GIT-1, CI-1..6, JEN-3/4, LOC-1/2, K8S-7 (skeleton)
+- Inputs: nothing
+- Handoff: cluster + CI for everyone (S2)
+- Planned scope: Platform bootstrap: minikube + Calico profile, namespace, Kustomize base, default-deny NetworkPolicies skeleton, root `docker-compose.yml` (Postgres-pgvector + Redis), GitHub Actions `pr-checks` (lint/type/test/build matrix/Trivy/kubeconform), required checks on `main`, Jenkins container + Jenkinsfile skeleton, GHCR push script
+- Status: In review (draft, admin and live platform evidence pending)
+- Spec: [A0 platform bootstrap](specs/A0-platform-bootstrap.md)
+- Branch: `feat/a0-platform-bootstrap`
+- Acceptance: PR gates, isolated data-store tests, schema validation, scoped cluster smoke, and delivery setup evidence.
+
+| Date | Progress |
+|---|---|
+| 2026-11-29 | Started from fresh origin/main at `f5bf4dee2a0655f4f62cc313bda10084d4d02e08`. |
+| 2026-11-29 | Completed local baseline, six isolated store integration tests, manifest/schema tests, Jenkins image build, and draft handoff in issue [#27](https://github.com/Zain-Shykh/idea-validator/issues/27). See spec Part C. |
+
+## A1 — Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst)
+
+- Requirements: GEN-8, DOCK-1..3, K8S-1/5
+- Inputs: Z0 contracts
+- Handoff: S2
+- Planned scope: Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst): `/health`, `/ready`, stub endpoints, Dockerfiles, manifests
+
+## A2 — M5 Tool Layer
+
+- Requirements: M5-1..8, ETH-1/2/5, AO-2, K8S-7/10
+- Inputs: —
+- Handoff: Zain switches to `LLM_BACKEND=gateway`
+- Planned scope: M5 Tool Layer: `/fetch` (allow-list, robots, rate limit, cache, sanitiser, budgets) + `/llm/chat` (LiteLLM, aliases, limiter, cache, cost) + `tools-internet-egress` NetworkPolicy + `netpol_test.sh`
+
+## A3 — M4 Scouts
+
+- Requirements: M4-1..4, ETH-1..4
+- Inputs: —
+- Handoff: deep search for M3
+- Planned scope: M4 Scouts: HN, GitHub, YC connectors (+ optional PH/Reddit), per-source limits + failure handling, CronJobs, on-demand `/scout`
+
+## A4 — M6 KB + M6i ingestion
+
+- Requirements: M6-1..5/7, M6i-1..4, ETH-6, DATA-1/3
+- Inputs: —
+- Handoff: **S3 real evidence** (Z5, Z6, Z9)
+- Planned scope: M6 KB + M6i ingestion: `kb` schema + Alembic, dedupe/chunk/embed/index, idempotent upserts, ≥ 1,500 cards from ≥ 3 sources, snapshot + seed Job, `/search` hybrid + rerank + filters, `/evidence`, `/stats`
+
+## A5 — Retrieval evaluation
+
+- Requirements: M6-6, EVAL-5, CI-4
+- Inputs: —
+- Handoff: —
+- Planned scope: Retrieval evaluation: ≥ 20 hand-written queries, recall@k / MRR for 4 retrieval variants, baseline, CI gate; ADR-002 numbers
+
+## A6 — M7 Niche & Trend Analyst
+
+- Requirements: M7-1..4
+- Inputs: —
+- Handoff: real niches/gaps for Z8
+- Planned scope: M7 Niche & Trend Analyst: clustering, naming, monthly series, rising/flat/saturated, gaps with evidence, `/niches/match`, recompute CronJob
+
+## A7 — M2 Profile/Session/Cache
+
+- Requirements: M2-1..6, DATA-2/9, U1, U9
+- Inputs: contracts `profile.py` (Ahmad)
+- Handoff: real store for M3 (S4)
+- Planned scope: M2 Profile/Session/Cache: `app` DB + Alembic, layered routes/services/repositories, users/profiles/ideas/versions/runs/verdicts/approvals/conversations, verdict cache API, compare
+
+## A8 — M1 Gateway
+
+- Requirements: M1-2..5/7/8, API-P1..8, K8S-6
+- Inputs: `FakeOrchestrator` until Z7
+- Handoff: S4
+- Planned scope: M1 Gateway: register/login (argon2 + JWT), rate limits, validation, proxy to M2/M3, SSE from Redis Streams, `/metrics`, `/ops/summary`, HPA
+
+## A9 — M1 UI (React + Vite + TS)
+
+- Requirements: U1–U10 (UI side), M1-1/2/6, CI-3
+- Inputs: SSE fixture until Z7
+- Handoff: screenshots SS-8..15
+- Planned scope: M1 UI (React + Vite + TS): login, profile, Discover, Validate chat + clarify, live agent feed + spend, approval prompt, verdict card (gates, six scores + evidence links, weights, confidence, stability, BORDERLINE flips), challenge, what-if → v2, history + compare, INSUFFICIENT EVIDENCE view, Ops dashboard; runtime `config.js`; component tests
+
+## A10 — M14 delivery hardening
+
+- Requirements: M14-1..5, JEN-1..4, K8S-1..12, DOCK-4
+- Inputs: Z10 eval Job
+- Handoff: SS-1..7
+- Planned scope: M14 delivery hardening: full Jenkinsfile (build+tag SHA, push, deploy, smoke, nightly eval), rollout + rollback demo, HPA demo, NetworkPolicy test evidence, requests/limits from `kubectl top`, green + failing runs, Trivy clean
+
+## A11 — Report + submission (shared)
+
+- Requirements: SUB-*
+- Inputs: —
+- Handoff: —
+- Planned scope: Report + submission (shared)
