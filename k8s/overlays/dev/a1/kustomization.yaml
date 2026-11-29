@@ -1,0 +1,42 @@
+# A1 demo configuration and source revisions. Keep base fixture modes off.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+configMapGenerator:
+  - name: app-config
+    behavior: merge
+    literals:
+      - UI_API_BASE_URL=/api
+      - GATEWAY_DEMO_MODE=true
+      - PROFILE_DEMO_MODE=true
+patches:
+  - target:
+      kind: Deployment
+      name: orchestrator
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: orchestrator
+      spec:
+        template:
+          spec:
+            containers:
+              - name: orchestrator
+                env:
+                  - name: ORCH_READY_REQUIRES
+                    value: profile,verdict
+images:
+  - name: ghcr.io/zain-shykh/idea-validator-ui
+    newTag: "ec2d951"
+  - name: ghcr.io/zain-shykh/idea-validator-gateway
+    newTag: "58453da"
+  - name: ghcr.io/zain-shykh/idea-validator-profile
+    newTag: "58453da"
+  - name: ghcr.io/zain-shykh/idea-validator-scouts
+    newTag: "58453da"
+  - name: ghcr.io/zain-shykh/idea-validator-tools
+    newTag: "58453da"
+  - name: ghcr.io/zain-shykh/idea-validator-kb
+    newTag: "58453da"
+  - name: ghcr.io/zain-shykh/idea-validator-analyst
+    newTag: "58453da"

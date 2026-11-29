@@ -10,6 +10,7 @@ ignore = ["ASYNC109"]  # per-request httpx timeouts are passed as arguments on p
 [tool.ruff.lint.isort]
 known-first-party = [
     "common", "orchestrator", "ideation", "validators", "scorer", "verdict", "critic", "agentops",
+    "analyst", "gateway", "kb", "profile_service", "scouts", "tools",
 ]
 
 [tool.ruff.lint.flake8-bugbear]
@@ -18,7 +19,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header"]
 [tool.mypy]
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
-mypy_path = "libs/common/src:services/orchestrator/src:services/ideation/src:services/validators/src:services/scorer/src:services/verdict/src:services/critic/src:services/agentops/src"
+mypy_path = "libs/common/src:services/orchestrator/src:services/ideation/src:services/validators/src:services/scorer/src:services/verdict/src:services/critic/src:services/agentops/src:services/analyst/src:services/gateway/src:services/kb/src:services/profile/src:services/scouts/src:services/tools/src"
 explicit_package_bases = true
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
@@ -45,6 +46,12 @@ pythonpath = [
     "services/verdict/src",
     "services/critic/src",
     "services/agentops/src",
+    "services/analyst/src",
+    "services/gateway/src",
+    "services/kb/src",
+    "services/profile/src",
+    "services/scouts/src",
+    "services/tools/src",
     "services/verdict/tests/unit",  # test builders (verdict_factories)
     "services/agentops/tests/unit",  # test builders (trace_factories)
     "services/scorer/tests/unit",  # test builders (scorer_factories)
