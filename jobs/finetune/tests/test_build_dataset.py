@@ -25,8 +25,9 @@ from build_dataset import (
     sample,
     select,
 )
-from common.contracts.core import Dimension
+from common.contracts.core import Dimension, IdeaCard
 from common.contracts.kb import SearchRequest
+from common.fakes.kb import FakeKB
 from dataset import (
     Candidate,
     DataError,
@@ -105,9 +106,14 @@ async def test_labelled_idea_is_not_sampled() -> None:
     assert rows
 
 
-async def test_no_ideas_is_an_error() -> None:
-    from common.fakes.kb import FakeKB
+async def test_headline_only_card_is_not_an_idea() -> None:
+    first = IdeaCard.model_validate_json(CARDS[0].read_text().splitlines()[0])
+    cards = [first.model_copy(update={"text": "Forthcoming security updates"})]
+    with pytest.raises(DataError, match="no ideas"):
+        await sample(FakeKB(cards), analyst=None, topics=[first.name], fake=True, today=TODAY)
 
+
+async def test_no_ideas_is_an_error() -> None:
     with pytest.raises(DataError, match="no ideas"):
         await sample(FakeKB(), analyst=None, fake=True, today=TODAY)
 
