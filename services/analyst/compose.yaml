@@ -9,3 +9,10 @@ services:
       - "127.0.0.1:8007:8000"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-ideaval}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+      ANALYST_DATABASE: ${KB_DB:-kb}
+    depends_on:
+      kb-migrate:
+        condition: service_completed_successfully

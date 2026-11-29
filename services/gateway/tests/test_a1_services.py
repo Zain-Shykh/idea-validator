@@ -8,7 +8,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from analyst.main import app as analyst
+from analyst.main import build_app as build_analyst
+from analyst.store import Settings as AnalystSettings
 from common import context
 from common.contracts.core import RunStatus
 from common.contracts.gateway import RunAccepted
@@ -95,6 +96,7 @@ class Peers:
 
 
 kb = build_kb(KbSettings(fixture=True))
+analyst = build_analyst(AnalystSettings(fixture=True))
 
 
 @pytest.mark.parametrize("app", [analyst, kb, tools])
