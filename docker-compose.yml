@@ -4,6 +4,13 @@
 name: idea-validator
 
 include:
+  - services/ui/compose.yaml
+  - services/gateway/compose.yaml
+  - services/profile/compose.yaml
+  - services/scouts/compose.yaml
+  - services/tools/compose.yaml
+  - services/kb/compose.yaml
+  - services/analyst/compose.yaml
   - services/orchestrator/compose.yaml
   - services/ideation/compose.yaml
   - services/validators/compose.yaml
