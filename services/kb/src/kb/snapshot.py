@@ -13,7 +13,14 @@ from sqlalchemy.engine import URL
 
 from common.contracts.kb import RawItem
 from kb.migrate import upgrade
-from kb.models import EMBEDDING_CHARS, EMBEDDING_MODEL, RERANK_MODEL, OnnxModel
+from kb.models import (
+    EMBEDDING_CHARS,
+    EMBEDDING_MODEL,
+    EMBEDDING_REVISION,
+    RERANK_MODEL,
+    RERANK_REVISION,
+    OnnxModel,
+)
 from kb.settings import Settings
 from kb.store import WRITE_LOCK, Store, digest, execute, stable_json
 
@@ -84,7 +91,9 @@ def export(file: Path, url: URL) -> None:
                 "format": FORMAT,
                 "embedding": EMBEDDING_MODEL,
                 "embedding_chars": EMBEDDING_CHARS,
+                "embedding_revision": EMBEDDING_REVISION,
                 "reranker": RERANK_MODEL,
+                "reranker_revision": RERANK_REVISION,
                 "source_counts": counts,
                 "version": Store.index_version(conn),
             }
@@ -121,6 +130,11 @@ def seed(file: Path, url: URL) -> None:
                 EMBEDDING_CHARS,
             ):
                 raise ValueError("Incompatible KB snapshot")
+            if (meta["embedding_revision"], meta["reranker_revision"]) != (
+                EMBEDDING_REVISION,
+                RERANK_REVISION,
+            ):
+                raise ValueError("Incompatible KB snapshot model revisions")
             execute(conn, "SELECT pg_advisory_xact_lock(:lock)", {"lock": WRITE_LOCK})
             key = f"seed:{expected}"
             receipt = execute(
