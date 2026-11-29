@@ -11,6 +11,7 @@ RERANK_REVISION = "a09144355adeed5f58c8ed011d209bf8ee5a1fec"
 MODEL_CONFIG = ("config.json", "tokenizer.json", "special_tokens_map.json", "tokenizer_config.json")
 BATCH_SIZE = 16
 EMBEDDING_CHARS = 480
+RERANK_CHARS = 256
 
 
 class Model(Protocol):
@@ -66,7 +67,14 @@ class OnnxModel:
         return [item.tolist() for item in result]
 
     def rerank(self, query: str, texts: list[str]) -> list[float]:
-        return [float(score) for score in self.ranker.rerank(query, texts, batch_size=BATCH_SIZE)]
+        return [
+            float(score)
+            for score in self.ranker.rerank(
+                query[:RERANK_CHARS],
+                [text[:RERANK_CHARS] for text in texts],
+                batch_size=BATCH_SIZE,
+            )
+        ]
 
 
 def vector(values: list[float]) -> str:

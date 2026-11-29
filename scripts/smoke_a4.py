@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+from time import monotonic
 
 from common.contracts.core import IdeaCard
 from common.contracts.kb import (
@@ -27,11 +28,13 @@ async def check(url: str) -> None:
     try:
         stats = await client.request("kb", "GET", "/stats", response_model=KbStats)
         for source, query in QUERIES.items():
+            started = monotonic()
             result = await client.request(
                 "kb", "POST", "/search",
                 body=SearchRequest(query=query, k=5, filters=SearchFilters(sources=[source])),
                 response_model=SearchResponse,
             )  # fmt: skip
+            elapsed = round(monotonic() - started, 2)
             if not result.results or result.index_version != stats.kb_version:
                 raise RuntimeError(f"Missing results or moving index for {source}")
             ids = [item.evidence_id for item in result.results]
@@ -51,6 +54,7 @@ async def check(url: str) -> None:
             print(
                 json.dumps(
                     {
+                        "seconds": elapsed,
                         "source": source,
                         "query": query,
                         "evidence_ids": ids,
