@@ -411,7 +411,7 @@ flowchart LR
 
 ## Z9 — M10t Fine-tuning pipeline + model comparison
 
-- **Status:** Blocked (hand checks, Colab/Kaggle training and cluster steps are open; owner runbook in spec C6) · **Spec:** `docs/specs/Z9-finetuning.md` · **Branch:** `feat/z9-finetuning`
+- **Status:** Blocked (model comparison and cluster steps are open; hand checks not done; owner runbook in spec C6) · **Spec:** `docs/specs/Z9-finetuning.md` · **Branch:** `feat/z9-finetuning`
 - **Requirements:** M10t-1, M10t-2, FT-1..8, M10-1, M10-4, M10-5, DATA-7, SUB-2e, SS-18
 - **Depends on:** Z5 (features/evidence code), **S3** (real KB with ≥ 1,500 cards). Ahmad checks ≥ 20 labels (shared task). **Unblocks:** S6.
 
@@ -432,7 +432,7 @@ flowchart LR
 - [x] `all.jsonl` ≥ 300 examples in the DATA-7 format; all six dimensions and all levels 0–5 present (report counts). — *402 rows, `jobs/finetune/data/report.json`; drafted labels, not hand-checked*
 - [ ] ≥ 60 examples marked `checked_by` (with both names present); checked examples are the test set. — *not met: 62 rows are AI-checked, no human checks (Z9-23, D-032)*
 - [x] Split test proves no idea leakage and no labelled-set ideas in training. — *passes on the real split (`test_committed_data.py`)*
-- [ ] Training settings and loss curves committed; notebook runs top-to-bottom on a free T4. — *settings committed; no GPU run, no curves*
+- [x] Training settings and loss curves committed; notebook runs top-to-bottom on a free T4. — *`eval/results/finetune-train-log.json`; Colab T4, 2 epochs (Z9-24). A clone cell was added in the browser, as the notebook's first cell describes*
 - [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *size check passes; no GGUF asset or image*
 - [ ] Comparison table with all six metrics for the three models committed; one "did not help" case written up. — *blocked: test set, tuned model, Gemini key*
 - [ ] Scorer in the cluster serves the fine-tuned model; fallback still works. — *component renders; no tuned model; fallback tested in code only*
@@ -450,6 +450,7 @@ flowchart LR
 | 2026-11-28 01:31 | PR | Draft PR [#21](https://github.com/Zain-Shykh/idea-validator/pull/21) against `feat/z8-ideation-discover`; no acceptance criterion below is met yet |
 | 2026-11-30 00:05 | Data | Branch `feat/z9-data` (`main` merged). Runbook C6 steps 4–6 on the real KB: 550 candidates, 497 drafts with `agent-cheap` (Z9-21), 402 usable, 360 assembled. Next: hand checks (steps 7–8) |
 | 2026-11-30 02:00 | Checks | 202 accepts recorded as Zain's were reverted (no row had been read). AI check instead (Z9-23): 71 rows, 62 kept; split 293 / 38 / 62. Next: Colab training (runbook C6 step 10) |
+| 2026-11-30 02:15 | Training | Colab T4 (driven through the browser). 3 epochs overfit, lowered to 2 (Z9-24). Merged and quantised to GGUF Q4_K_M (llama.cpp f6d944f6). Next: release asset, comparison, cluster |
 | 2026-11-30 00:40 | Checks | Zain's decisions on 202 rows committed (Z9-22); dataset reassembled to 402 rows; `split.py` stops with "Ahmad checked 0, needs 20" |
 
 ---

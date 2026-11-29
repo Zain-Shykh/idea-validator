@@ -5,8 +5,8 @@ cheaper, faster, more consistent scorer that follows our rubric format and evide
 smarter one.
 
 > **Status:** the dataset and split exist ([`data/`](data/README.md)). **The test labels are
-> AI-checked, not hand-checked** (Z9-23). No weights or results exist yet. The notebook has never run
-> on a GPU. See the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
+> AI-checked, not hand-checked** (Z9-23). The model is trained (log in `eval/results/`); it is not yet released, compared
+> or served. See the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
 
 ## Pipeline
 

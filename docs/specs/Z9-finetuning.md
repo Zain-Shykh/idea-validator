@@ -282,6 +282,13 @@ Split with `split.py --ai-checked`: 293 train, 38 validation, 62 test rows (68 /
   needed a fix or rejection, so expect similar defects there. Common ones: reasons that credit the
   evidence with things it does not say, and scores that ignore a computed feature.
 
+**Training (2026-11-30):** free Colab Tesla T4, 293 train and 38 validation rows, none over 2048
+tokens, 74 steps in 482 s, 2 epochs (Z9-24). Validation loss fell at every check, 1.130 → 0.852.
+Loss is measured against unchecked teacher drafts; it says nothing about scoring quality.
+Log: `eval/results/finetune-train-log.json`. Export: llama.cpp
+`f6d944f6d5d3fd08e21414811d592a68d1f2c558`, `scorer-lora-v1-q4_k_m.gguf`, 986048032 bytes, sha256
+`d7e3d1bfcb35269e5f1e64cda148f28dd7ab39efbb5d1bfc2acadefe61f07d21` (not in git, not yet released).
+
 ### Acceptance criteria
 A4 rows 1–11 (code) pass. **O1–O7 are not met:**
 | # | Blocked by |

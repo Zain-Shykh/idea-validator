@@ -7,12 +7,12 @@
 
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
-| Zain | 89 | 70 | 12 |
+| Zain | 89 | 72 | 10 |
 | Ahmad | 77 | 30 | 20 |
 | Both | 54 | 0 | 33 |
-| **Total** | **220** | **100** | **65** |
+| **Total** | **220** | **102** | **63** |
 
-_Last updated 2026-11-30 (Z9 dataset split; test labels AI-checked, not hand-checked). A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
+_Last updated 2026-11-30 (Z9 model trained; test labels AI-checked, comparison not run). A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
 
 ## Phase completion
 
@@ -178,7 +178,7 @@ _Last updated 2026-11-30 (Z9 dataset split; test labels AI-checked, not hand-che
 | [x] | M10-3 | Schema validation, retry once, hosted fallback logged | Zain | Z4 | Z4: `eval/behaviour/test_scorer_cassettes.py` (live hosted call not verified: no key, M5 not built) |
 | [~] | M10-4 | Comparison base vs fine-tuned vs hosted | Zain | Z9 | Z9: `evaluate.py`; no results |
 | [~] | M10-5 | No weights in git; requests/limits measured | Zain | Z9, Z11 | Z4: base model measured (spec Z4 C4). Z9: no-weights check (`test_packaging.py`); tuned weights not published; final limits Z11 |
-| [~] | M10t-1 | Data, scripts, documented commands in repo | Zain | Z9 | Z9: scripts and documented commands in `jobs/finetune/`; data not produced |
+| [x] | M10t-1 | Data, scripts, documented commands in repo | Zain | Z9 | Z9: data, split and scripts in `jobs/finetune/`; documented commands. Test labels are AI-checked (Z9-23) |
 
 ## M11 Verdict Engine
 
@@ -287,8 +287,8 @@ _Last updated 2026-11-30 (Z9 dataset split; test labels AI-checked, not hand-che
 | [~] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: 497 drafts by `gemini-flash-lite-latest` (Z9-21); 62 rows **AI-checked, not hand-checked** (Z9-23, D-032). The hand-check requirement is not met |
 | [x] | FT-4 | Split by idea; no labelled-set ideas in training | Zain | Z9 | Z9: real split 293 train / 38 val / 62 test by idea; leakage assertions pass on the committed files (`test_committed_data.py`) |
 | [x] | FT-5 | JSONL messages format | Zain | Z9 | Z9: `all.jsonl` rows validate as `FineTuneExample` and equal the served prompt (`test_build_dataset.py`) |
-| [~] | FT-6 | LoRA/QLoRA 1B–3B on free GPU; settings recorded | Zain | Z9 | Z9: `train_config.yaml`, `train.ipynb` (stub libraries only); no GPU run, no loss curves |
-| [~] | FT-7 | Merge, GGUF, served behind /score; validate/retry/fallback | Zain | Z4, Z9 | Z4: GGUF served behind `/score` with validate/retry/fallback. Z9: export steps and `k8s-lora` component; no tuned model yet |
+| [x] | FT-6 | LoRA/QLoRA 1B–3B on free GPU; settings recorded | Zain | Z9 | Z9: real QLoRA run on a free Colab T4, 2 epochs (Z9-24); settings and loss curves in `eval/results/finetune-train-log.json`; validation loss 1.130 → 0.852 (38 unchecked drafts) |
+| [~] | FT-7 | Merge, GGUF, served behind /score; validate/retry/fallback | Zain | Z4, Z9 | Z4: GGUF served behind `/score` with validate/retry/fallback. Z9: tuned model merged and quantised to Q4_K_M; not yet published or served |
 | [~] | FT-8 | Comparison table (MAE, within-1, valid JSON, real ids, latency, cost) + failure case | Zain | Z9 | Z9: `evaluate.py` (`test_evaluate.py`); no comparison run, no failure case |
 
 ## AgenticOps
