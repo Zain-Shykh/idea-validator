@@ -15,7 +15,7 @@ test("uses runtime same-origin prefix and preserves the Validate body", async (t
 });
 
 test("requires a safe same-origin path", () => {
-  for (const invalid of ["", "https://example.net", "//example.net", "/../api", "/api\nnext"]) {
+  for (const invalid of ["", "https://example.net", "//example.net", "/../api", "/api\nnext", "/api\n"]) {
     assert.throws(() => gateway(invalid), /same-origin/);
   }
 });
