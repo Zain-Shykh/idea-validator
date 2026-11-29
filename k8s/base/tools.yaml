@@ -1,4 +1,4 @@
-# A1 M5 tools
+# M5 controlled egress
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -11,10 +11,7 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxUnavailable: 0
-      maxSurge: 1
+    type: Recreate
   selector:
     matchLabels:
       app: tools
@@ -39,6 +36,19 @@ spec:
           envFrom:
             - configMapRef:
                 name: app-config
+          env:
+            - name: TOOLS_CONFIG_DIR
+              value: /etc/tools
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: api-keys
+                  key: GEMINI_API_KEY
+                  optional: true
+          volumeMounts:
+            - name: tools-policy
+              mountPath: /etc/tools
+              readOnly: true
           readinessProbe:
             httpGet:
               path: /ready
@@ -64,6 +74,10 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+      volumes:
+        - name: tools-policy
+          configMap:
+            name: tools-policy
 ---
 apiVersion: v1
 kind: Service

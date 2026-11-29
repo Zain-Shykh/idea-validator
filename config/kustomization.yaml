@@ -10,3 +10,8 @@ configMapGenerator:
   - name: budgets
     files:
       - budgets.yaml
+  - name: tools-policy
+    files:
+      - sources.yaml
+      - llm-models.yaml
+      - budgets.yaml
