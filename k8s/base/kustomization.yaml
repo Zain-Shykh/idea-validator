@@ -16,6 +16,7 @@ resources:
   - netpol-tools-egress.yaml
   - kb.yaml
   - analyst.yaml
+  - analyst-recompute.yaml
   - orchestrator.yaml
   - ideation.yaml
   - validators.yaml

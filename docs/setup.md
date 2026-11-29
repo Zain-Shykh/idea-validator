@@ -672,3 +672,52 @@ For A5 to reproduce the integration queries on the seeded corpus:
 ```bash
 PYTHONPATH=services/orchestrator/src .venv/bin/python scripts/smoke_a4.py --url http://127.0.0.1:8006
 ```
+
+### A6 Analyst and Discover
+
+Seed the A4 KB first. Analyst reads that same PostgreSQL database and
+writes only its derived snapshot in the `analyst` schema. Build Analyst,
+start it and run the first recompute explicitly before waiting on readiness:
+
+```bash
+docker compose -p idea-validator-z9-evidence up --build -d analyst
+docker compose -p idea-validator-z9-evidence exec -T analyst python -m analyst.store
+curl --fail --silent http://127.0.0.1:8007/ready
+```
+
+Set `ANALYST_URL=http://analyst:8000` in the Orchestrator and Validators
+on the project network and retain the real KB URL. M8 receives the
+resulting typed niche and gap evidence via Discover. A local host
+process can use port 8007. `ANALYST_DATABASE_URL` overrides the PostgreSQL
+parts for host development. A1 Compose retains `ANALYST_FIXTURE=true`.
+
+To reproduce the seeded verification in this Codespace:
+
+```bash
+docker compose --env-file .venv/a4-runtime/db.env -p idea-validator-a4-resume up -d --wait postgres
+source .venv/a4-runtime/client.env
+export ANALYST_DATABASE_URL="${KB_TEST_DATABASE_URL%/*}/a4_seed_test"
+export KB_DATABASE_URL="$ANALYST_DATABASE_URL" KB_MODEL_DIR="$PWD/.venv/a4-models"
+export PYTHONPATH=services/analyst/src:services/kb/src:services/orchestrator/src HF_HUB_OFFLINE=1
+.venv/bin/python -m analyst.store --as-of 2026-11-29
+.venv/bin/python scripts/smoke_a6.py
+```
+
+After loading the pinned Analyst image, applying the development overlay
+and completing the A4 seed on the dedicated Calico cluster, verify the
+packaged job and ready path:
+
+```bash
+test "$(kubectl config current-context)" = idea-validator &&
+kubectl --context idea-validator get namespace idea-validator &&
+kubectl --context idea-validator apply -k k8s/overlays/dev &&
+kubectl --context idea-validator -n idea-validator create job --from=cronjob/analyst-recompute analyst-a6-verify &&
+kubectl --context idea-validator -n idea-validator wait --for=condition=complete --timeout=240s job/analyst-a6-verify &&
+kubectl --context idea-validator -n idea-validator logs job/analyst-a6-verify &&
+kubectl --context idea-validator -n idea-validator rollout status deployment/analyst --timeout=90s
+```
+
+The CronJob runs every fifteen minutes. A changed KB index is unavailable
+to Analyst until recompute publishes the corresponding complete snapshot.
+For immediate refresh after an ingestion use the same CLI or the internal
+`POST /recompute` route.

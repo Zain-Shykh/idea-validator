@@ -907,7 +907,7 @@ A3 provides shared `RawItem` export and a disabled-by-default typed KB receiver 
 3. **Trend label (M7-3):** OLS slope over the last 12 months normalised by mean monthly volume: `rising` if slope > +5 %/month; `saturated` if size ≥ 75th percentile and slope ≤ +2 %/month; else `flat`.
 4. **Gaps (M7-4):** complaint-type chunks (Ask HN, GitHub feature-request issues, Reddit) are assigned to niches; a gap is a complaint cluster with low similarity to every product card summary in that niche. `gap.score = complaint_count × (1 − max_product_similarity)`. Gaps carry `evidence_ids` and feed M8 (ideation) and M9 (differentiation feature `gap_coverage`).
 5. **Profile match (`/niches/match`):** cosine(interests + skills text, niche centroid) × trend boost (rising 1.2, flat 1.0, saturated 0.8), plus niche-wish filter.
-6. Recompute after every ingestion (CronJob `analyst-recompute`, also triggered by M6i).
+6. A6 polls every fifteen minutes via `analyst-recompute` and supports an explicit refresh. Analyst publishes a versioned snapshot atomically and withholds stale results. See D-031.
 
 ---
 
