@@ -236,7 +236,7 @@ class Collector:
         if len(request.queries) > 8 or any(len(query) > 500 for query in request.queries):
             raise ApiError(422, "INVALID_QUERY", "Scout accepts at most eight short queries")
         supplied = list(dict.fromkeys(request.sources))
-        available = {source: source for source in SOURCES}
+        available: dict[str, Source] = {source: source for source in SOURCES}
         if set(supplied) - available.keys():
             raise ApiError(422, "UNSUPPORTED_SOURCE", "Use hackernews, github or yc")
         selected = [available[source] for source in supplied]
