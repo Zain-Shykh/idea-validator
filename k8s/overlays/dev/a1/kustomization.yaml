@@ -27,7 +27,7 @@ patches:
                     value: profile,verdict
 images:
   - name: ghcr.io/zain-shykh/idea-validator-ui
-    newTag: "58453da"
+    newTag: "ec2d951"
   - name: ghcr.io/zain-shykh/idea-validator-gateway
     newTag: "58453da"
   - name: ghcr.io/zain-shykh/idea-validator-profile
