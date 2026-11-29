@@ -1,0 +1,119 @@
+{
+    "discover": [
+        "ideate",
+        "result: no matching niche"
+    ],
+    "example_citations": [
+        {
+            "id": "card_84e6352d#c0",
+            "source": "github",
+            "url": "https://github.com/evoila/meho/issues/7283"
+        },
+        {
+            "id": "card_d2e638d1#c0",
+            "source": "github",
+            "url": "https://github.com/ltowarek/dust-mite/issues/375"
+        },
+        {
+            "id": "card_d46083a5#c0",
+            "source": "github",
+            "url": "https://github.com/evoila/meho/issues/7285"
+        }
+    ],
+    "example_gap": {
+        "evidence_ids": [
+            "card_84e6352d#c0",
+            "card_d2e638d1#c0",
+            "card_d46083a5#c0"
+        ],
+        "gap_id": "gap_9bb679873366bca5",
+        "niche_id": "niche_a5118cf7a24ce7b0",
+        "score": 0.85917998,
+        "statement": "Reported issue: Initiative: operations declare their attributes, and one rule table gives the risk level"
+    },
+    "example_match": {
+        "match_score": 0.29393877,
+        "name": "owner / request / issue",
+        "niche_id": "niche_a5118cf7a24ce7b0",
+        "size": 81,
+        "trend_label": "rising",
+        "trend_slope": 0.41958042
+    },
+    "example_niche": {
+        "match_score": null,
+        "name": "owner / request / issue",
+        "niche_id": "niche_a5118cf7a24ce7b0",
+        "size": 81,
+        "trend_label": "rising",
+        "trend_slope": 0.41958042
+    },
+    "example_series": {
+        "niche_id": "niche_a5118cf7a24ce7b0",
+        "series": [
+            {
+                "launches": 0,
+                "mentions": 0,
+                "month": "2025-11"
+            },
+            {
+                "launches": 0,
+                "mentions": 0,
+                "month": "2025-12"
+            },
+            {
+                "launches": 0,
+                "mentions": 0,
+                "month": "2026-01"
+            },
+            {
+                "launches": 0,
+                "mentions": 0,
+                "month": "2026-02"
+            },
+            {
+                "launches": 0,
+                "mentions": 0,
+                "month": "2026-03"
+            },
+            {
+                "launches": 0,
+                "mentions": 0,
+                "month": "2026-04"
+            },
+            {
+                "launches": 0,
+                "mentions": 0,
+                "month": "2026-05"
+            },
+            {
+                "launches": 0,
+                "mentions": 0,
+                "month": "2026-06"
+            },
+            {
+                "launches": 0,
+                "mentions": 0,
+                "month": "2026-07"
+            },
+            {
+                "launches": 0,
+                "mentions": 2,
+                "month": "2026-08"
+            },
+            {
+                "launches": 0,
+                "mentions": 4,
+                "month": "2026-09"
+            },
+            {
+                "launches": 0,
+                "mentions": 10,
+                "month": "2026-10"
+            }
+        ]
+    },
+    "gaps": 75,
+    "niches": 35,
+    "niches_with_gaps": 8,
+    "resolved_citations": 85
+}

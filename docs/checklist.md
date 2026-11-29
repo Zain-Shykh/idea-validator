@@ -8,9 +8,9 @@
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
 | Zain | 89 | 65 | 9 |
-| Ahmad | 77 | 26 | 20 |
+| Ahmad | 77 | 30 | 20 |
 | Both | 54 | 0 | 32 |
-| **Total** | **220** | **91** | **61** |
+| **Total** | **220** | **95** | **61** |
 
 _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
 
@@ -24,7 +24,7 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | Z3 rubrics+agentops | [ ] | A3 scouts | [~] |
 | Z4 scorer | [ ] | A4 kb+ingestion | [ ] |
 | Z5 validators | [ ] | A5 retrieval eval | [ ] |
-| Z6 critic | [ ] | A6 niche analyst | [ ] |
+| Z6 critic | [ ] | A6 niche analyst | [~] |
 | Z7 orchestrator validate | [ ] | A7 profile/cache | [ ] |
 | Z8 ideation+discover | [ ] | A8 gateway | [ ] |
 | Z9 fine-tuning | [ ] | A9 ui | [ ] |
@@ -145,10 +145,10 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M7-1 | Named niches (clustering) | Ahmad | A6 | |
-| [ ] | M7-2 | Monthly time series | Ahmad | A6 | |
-| [ ] | M7-3 | Rising / flat / saturated | Ahmad | A6 | |
-| [ ] | M7-4 | Gaps list feeding M8 and M9 | Ahmad | A6 | |
+| [x] | M7-1 | Named niches (clustering) | Ahmad | A6 | Seeded deterministic recompute produced 35 niches. |
+| [x] | M7-2 | Monthly time series | Ahmad | A6 | Twelve complete upstream-date months checked through M3 Peers. |
+| [x] | M7-3 | Rising / flat / saturated | Ahmad | A6 | Threshold and sparse-history fixtures passed. |
+| [x] | M7-4 | Gaps list feeding M8 and M9 | Ahmad | A6 | 75 candidate gaps and 85 resolved KB citations; actual Discover step checked. |
 
 ## M8 Idea Generator
 
