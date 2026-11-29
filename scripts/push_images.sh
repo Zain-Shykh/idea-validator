@@ -22,7 +22,11 @@ if [[ "$mode" == --push && -n "$(git status --porcelain)" ]]; then
     exit 1
 fi
 sha=$(git rev-parse --short=7 HEAD)
-images=$(python3 scripts/image_matrix.py --tsv)
+python=python3
+if [[ -x .venv/bin/python ]]; then
+    python=.venv/bin/python
+fi
+images=$("$python" scripts/image_matrix.py --tsv)
 tags=()
 while IFS=$'\t' read -r name dockerfile context; do
     tag="ghcr.io/$owner/idea-validator-$name:$sha"

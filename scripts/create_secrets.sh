@@ -28,8 +28,7 @@ fi
 
 # Send manifests over stdin. Do not echo Secret values, annotate them client-side, or
 # forward kubectl errors, which can include object contents.
-if .venv/bin/python - "$env_file" "$namespace" <<'PY' | kubectl --context "$context" \
-    --namespace "$namespace" apply --server-side --field-manager=idea-validator-a0 -f - >/dev/null 2>&1
+manifest=$(.venv/bin/python - "$env_file" "$namespace" <<'PY'
 import json
 import sys
 from base64 import b64encode
@@ -63,7 +62,9 @@ for name, keys in groups.items():
     })
 json.dump({"apiVersion": "v1", "kind": "List", "items": items}, sys.stdout)
 PY
-then
+)
+if printf '%s' "$manifest" | kubectl --context "$context" --namespace "$namespace" \
+    apply --server-side --field-manager=idea-validator-a0 -f - >/dev/null 2>&1; then
     printf 'Applied db, redis, jwt and api-keys in namespace idea-validator.\n'
 else
     printf 'Secret provisioning failed. Check input and Secret permissions in the project namespace.\n' >&2
