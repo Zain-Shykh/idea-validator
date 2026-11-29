@@ -14,7 +14,8 @@ from pydantic import SecretStr
 
 from common.contracts.kb import RawItem
 from common.contracts.scouts import ScoutRequest, ScoutResponse
-from kb.main import app as kb_stub
+from kb.main import build_app as build_kb
+from kb.settings import Settings as KbSettings
 from orchestrator.services.downstream import Peers
 from orchestrator.settings import OrchestratorSettings
 from scouts.collect import Collector, Settings
@@ -271,7 +272,7 @@ async def test_fifth_consecutive_failure_opens_circuit() -> None:
 @pytest.mark.parametrize("acknowledged", [False, True])
 async def test_exact_a4_contract_and_real_501_do_not_claim_ingestion(acknowledged: bool) -> None:
     captured = []
-    actual = httpx.ASGITransport(kb_stub)
+    actual = httpx.ASGITransport(build_kb(KbSettings(fixture=True)))
 
     async def receive(req):
         assert req.url.host == "kb" and req.url.path == "/ingest"

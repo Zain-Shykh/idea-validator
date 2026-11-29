@@ -47,6 +47,7 @@ class Settings(ServiceSettings):
     kb_url: str | None = Field(default=None, validation_alias="KB_URL")
     source_config: Path = Path("config/sources.yaml")
     publish_enabled: bool = False
+    publish_timeout_s: float = Field(default=40, gt=0, le=1800)
 
 
 def endpoint(value: str | None) -> str | None:
@@ -154,7 +155,7 @@ class Collector:
         )  # fmt: skip
         self.receiver = (
             ServiceClient(
-                kb_url, timeout=httpx.Timeout(8, connect=3),
+                kb_url, timeout=httpx.Timeout(settings.publish_timeout_s, connect=3),
                 transport=receiver_transport or httpx.AsyncHTTPTransport(trust_env=False),
             )
             if kb_url else None
@@ -258,7 +259,8 @@ class Collector:
         seen: set[tuple[str, str]] = set()
         budget = min(request.page_budget, MAX_PAGES)
         try:
-            async with asyncio.timeout(DEADLINE_SECONDS):
+            collection_deadline = 70 if self.receiver and not scheduled else DEADLINE_SECONDS
+            async with asyncio.timeout(collection_deadline):
                 while cursors and report.attempts < budget:
                     source, pages = cursors.popleft()
                     limit = self.policy.limits(source)

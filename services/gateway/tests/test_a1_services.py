@@ -16,7 +16,8 @@ from common.contracts.orchestrator import StartRunRequest
 from common.contracts.profile import Idea
 from gateway.main import COOKIE, GatewaySettings
 from gateway.main import build_app as build_gateway
-from kb.main import app as kb
+from kb.main import build_app as build_kb
+from kb.settings import Settings as KbSettings
 from profile_service.main import ProfileSettings
 from profile_service.main import build_app as build_profile
 from tools.main import app as tools
@@ -91,6 +92,9 @@ class Peers:
             ),
             transport=httpx.MockTransport(self),
         )
+
+
+kb = build_kb(KbSettings(fixture=True))
 
 
 @pytest.mark.parametrize("app", [analyst, kb, tools])

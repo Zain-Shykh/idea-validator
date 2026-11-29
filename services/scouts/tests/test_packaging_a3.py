@@ -35,7 +35,7 @@ def test_scheduled_scouts_share_image_without_joining_service(
         "Forbid",
     )
     job = spec["jobTemplate"]["spec"]
-    assert job["activeDeadlineSeconds"] < 120
+    assert job["activeDeadlineSeconds"] == 1920
     deployment = next(resource for resource in SCOUTS if resource["kind"] == "Deployment")
     service = next(resource for resource in SCOUTS if resource["kind"] == "Service")
     labels = job["template"]["metadata"]["labels"]
@@ -60,6 +60,6 @@ def test_example_environment_keeps_platform_defaults() -> None:
     ):
         assert optional not in values
     scouts = ScoutSettings(_env_file=".env.example")
-    assert scouts.tools_url == "http://tools:8000" and scouts.publish_enabled is False
+    assert scouts.tools_url == "http://tools:8000" and scouts.publish_enabled is True
     assert scouts.source_config.is_file()
     assert (ToolsSettings(_env_file=".env.example").config_dir / "sources.yaml").is_file()

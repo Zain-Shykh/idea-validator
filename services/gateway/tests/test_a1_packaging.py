@@ -50,6 +50,12 @@ def test_a1_compose_kubernetes_and_image_agree(name: str) -> None:
 
     dev = yaml.safe_load((ROOT / "k8s/overlays/dev/kustomization.yaml").read_text())
     assert "a1" in dev["components"]
-    a1 = yaml.safe_load((ROOT / "k8s/overlays/dev/a1/kustomization.yaml").read_text())
-    pin = next(image for image in a1["images"] if image["name"] == container["image"].split(":")[0])
+    images = [
+        image
+        for component in ("a1", "kb-image")
+        for image in yaml.safe_load(
+            (ROOT / f"k8s/overlays/dev/{component}/kustomization.yaml").read_text()
+        )["images"]
+    ]
+    pin = next(image for image in images if image["name"] == container["image"].split(":")[0])
     assert re.fullmatch(r"[0-9a-f]{7,40}", pin["newTag"])

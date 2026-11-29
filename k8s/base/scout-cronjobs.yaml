@@ -15,7 +15,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 0
-      activeDeadlineSeconds: 115
+      activeDeadlineSeconds: 1920
       template:
         metadata:
           labels:
@@ -45,7 +45,9 @@ spec:
                 - name: SCOUTS_SOURCE_CONFIG
                   value: /etc/scouts/sources.yaml
                 - name: SCOUTS_PUBLISH_ENABLED
-                  value: "false"
+                  value: "true"
+                - name: SCOUTS_PUBLISH_TIMEOUT_S
+                  value: "1800"
               volumeMounts:
                 - name: scouts-policy
                   mountPath: /etc/scouts
@@ -84,7 +86,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 0
-      activeDeadlineSeconds: 115
+      activeDeadlineSeconds: 1920
       template:
         metadata:
           labels:
@@ -114,7 +116,9 @@ spec:
                 - name: SCOUTS_SOURCE_CONFIG
                   value: /etc/scouts/sources.yaml
                 - name: SCOUTS_PUBLISH_ENABLED
-                  value: "false"
+                  value: "true"
+                - name: SCOUTS_PUBLISH_TIMEOUT_S
+                  value: "1800"
               volumeMounts:
                 - name: scouts-policy
                   mountPath: /etc/scouts
@@ -153,7 +157,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 0
-      activeDeadlineSeconds: 115
+      activeDeadlineSeconds: 1920
       template:
         metadata:
           labels:
@@ -183,7 +187,9 @@ spec:
                 - name: SCOUTS_SOURCE_CONFIG
                   value: /etc/scouts/sources.yaml
                 - name: SCOUTS_PUBLISH_ENABLED
-                  value: "false"
+                  value: "true"
+                - name: SCOUTS_PUBLISH_TIMEOUT_S
+                  value: "1800"
               volumeMounts:
                 - name: scouts-policy
                   mountPath: /etc/scouts
