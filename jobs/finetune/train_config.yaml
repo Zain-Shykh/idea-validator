@@ -13,12 +13,12 @@ lora:
 
 training:
   learning_rate: 2.0e-4
-  epochs: 3
+  epochs: 2 # 3 overfit on the first real run (Z9-24)
   # 2 x 4 = an effective batch of 8, which fits a 16 GB T4
   per_device_batch_size: 2
   gradient_accumulation_steps: 4
   logging_steps: 5
-  eval_steps: 10 # validation loss; about 100 optimiser steps are expected
+  eval_steps: 10 # validation loss; 74 optimiser steps are expected
   optimizer: adamw_8bit
   fp16: true # a T4 has no bf16
   seed: 3407
