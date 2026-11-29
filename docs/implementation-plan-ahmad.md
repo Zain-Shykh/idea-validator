@@ -8,7 +8,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | In review (draft) |
 | A2 | M5 Tool Layer | In review (draft) |
 | A3 | M4 Scouts | Draft PR #33. Calico Job acceptance pending. |
-| A4 | M6 KB + M6i ingestion | Planned |
+| A4 | M6 KB + M6i ingestion | In review. Local S3 corpus and seed verified. Calico Jobs pending. |
 | A5 | Retrieval evaluation | Planned |
 | A6 | M7 Niche & Trend Analyst | Planned |
 | A7 | M2 Profile/Session/Cache | Planned |
@@ -81,9 +81,14 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 ## A4 — M6 KB + M6i ingestion
 
 - Requirements: M6-1..5/7, M6i-1..4, ETH-6, DATA-1/3
-- Inputs: —
-- Handoff: **S3 real evidence** (Z5, Z6, Z9)
+- Inputs: reviewed A3 Tools/Scout contract and three-source staged collection.
+- Handoff: [S3 evidence and seed instructions](setup.md#a4-knowledge-base-and-z9-evidence). Z5, Z6 and Z9 can use real KB with the seeded snapshot. A5 owns retrieval judgments and the gate.
 - Planned scope: M6 KB + M6i ingestion: `kb` schema + Alembic, dedupe/chunk/embed/index, idempotent upserts, ≥ 1,500 cards from ≥ 3 sources, snapshot + seed Job, `/search` hybrid + rerank + filters, `/evidence`, `/stats`
+
+| Date | A4 progress |
+|---|---|
+| 2026-11-29 | Spec and plan committed. Recovered nine A4 files and eighteen staging files after interruption. |
+| 2026-11-29 | Migrated disposable pgvector, verified Scout ingestion and current clients, indexed 1,648 searchable cards from three sources, and verified clean/repeat seed. |
 
 ## A5 — Retrieval evaluation
 

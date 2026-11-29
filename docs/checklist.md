@@ -8,11 +8,11 @@
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
 | Zain | 89 | 65 | 9 |
-| Ahmad | 77 | 13 | 21 |
-| Both | 54 | 0 | 31 |
-| **Total** | **220** | **78** | **61** |
+| Ahmad | 77 | 26 | 20 |
+| Both | 54 | 0 | 32 |
+| **Total** | **220** | **91** | **61** |
 
-_Last updated 2026-11-29. A2 and A3 are in review. Live Gemini, Calico and durable Scout ingestion remain pending._
+_Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
 
 ## Phase completion
 
@@ -107,7 +107,7 @@ _Last updated 2026-11-29. A2 and A3 are in review. Live Gemini, Calico and durab
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [~] | M4-1 | ≥ 3 sources | Ahmad | A3 | Three live Tools HTTP 200 replies yielded 30 HN, 25 GitHub and 238 YC RawItems. No records ingested yet. A4 owns ingestion. |
+| [x] | M4-1 | ≥ 3 sources | Ahmad | A3 | A4 seeded and searched normalized evidence from HN, GitHub and YC. |
 | [~] | M4-2 | Scheduled (CronJob) and on demand | Ahmad | A3 | Real on-demand path, all three packaged Job commands and strict dev render verified. Live Calico Job pending. |
 | [x] | M4-3 | Per-source rate limits and failure handling | Ahmad | A3 | Scout tests cover page caps, 402 stop, 429 retry and defer, 451 denial and five-failure circuit. |
 | [~] | M4-4 | Internet only through M5 | Ahmad | A3, A2 | Real caller fixture traverses Scouts and Tools. CronJobs lack the Tools egress selector. Live Calico pending. |
@@ -129,17 +129,17 @@ _Last updated 2026-11-29. A2 and A3 are in review. Live Gemini, Calico and durab
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M6-1 | Searchable memory; source of every evidence | Ahmad | A4 | |
-| [ ] | M6-2 | Hybrid search with reranking | Ahmad | A4 | |
-| [ ] | M6-3 | Filters by date, source, niche | Ahmad | A4 | |
-| [ ] | M6-4 | Card ids for citations | Ahmad | A4 | |
-| [ ] | M6-5 | Freshness and coverage tracking | Ahmad | A4 | |
+| [x] | M6-1 | Searchable memory; source of every evidence | Ahmad | A4 | Disposable pgvector and seeded corpus. Provenance and citation tests. |
+| [x] | M6-2 | Hybrid search with reranking | Ahmad | A4 | Keyword and cosine top 50, reciprocal-rank fusion and CPU MiniLM reranker. |
+| [x] | M6-3 | Filters by date, source, niche | Ahmad | A4 | Combined date/source/niche filter tested against pgvector. |
+| [x] | M6-4 | Card ids for citations | Ahmad | A4 | Stable card and chunk IDs verified on seed and replay. |
+| [x] | M6-5 | Freshness and coverage tracking | Ahmad | A4 | Source and niche counts, known-date freshness, actual last ingestion and index version. |
 | [ ] | M6-6 | Retrieval quality on ≥ 20 hand-written queries | Ahmad | A5 | |
-| [ ] | M6-7 | POST /search | Ahmad | A4 | |
-| [ ] | M6i-1 | Dedupe, chunk, embed, index | Ahmad | A4 | |
-| [ ] | M6i-2 | Repeatable without duplicates | Ahmad | A4 | |
-| [ ] | M6i-3 | ≥ 1,500 cards from ≥ 3 sources | Ahmad | A4 | |
-| [ ] | M6i-4 | ingestion_runs recorded | Ahmad | A4 | |
+| [x] | M6-7 | POST /search | Ahmad | A4 | Typed real M3 search client and 0–1 similarity. |
+| [x] | M6i-1 | Dedupe, chunk, embed, index | Ahmad | A4 | 1,648 unique cards and 2,296 real embedded chunks. |
+| [x] | M6i-2 | Repeatable without duplicates | Ahmad | A4 | Transactional replay/conflict tests and zero growth on snapshot repeat seed. |
+| [x] | M6i-3 | ≥ 1,500 cards from ≥ 3 sources | Ahmad | A4 | Local corpus has 658 HN, 376 GitHub and 614 YC cards. |
+| [x] | M6i-4 | ingestion_runs recorded | Ahmad | A4 | Committed ingestion_runs receipts verified across app restart. |
 
 ## M7 Niche and Trend Analyst
 
@@ -247,7 +247,7 @@ _Last updated 2026-11-29. A2 and A3 are in review. Live Gemini, Calico and durab
 | [ ] | API-P7 | GET /ideas, /ideas/{id}/versions, /compare | Ahmad | A7, A8 | |
 | [~] | API-P8 | GET /metrics | Both | Z0, A8 | Z0: `/metrics` in `create_app`; gateway in A8 |
 | [x] | API-I1 | M5 POST /fetch | Ahmad | A2 | Typed POST /fetch with source policy, sanitisation and Content-Location. |
-| [ ] | API-I2 | M6 POST /search | Ahmad | A4 | |
+| [x] | API-I2 | M6 POST /search | Ahmad | A4 | Real M3 and M9 client coverage against pgvector. |
 | [x] | API-I3 | M10 POST /score | Zain | Z4 | Z4: `POST /score`, spec Z4 C3 |
 | [x] | API-I4 | M11 POST /verdict, /whatif | Zain | Z2 | `test_api.py` |
 | [x] | API-I5 | M12 POST /check | Zain | Z6 | Z6: `services/critic/tests/unit/test_api.py` |
@@ -322,7 +322,7 @@ _Last updated 2026-11-29. A2 and A3 are in review. Live Gemini, Calico and durab
 | [x] | ETH-3 | No logins, no private data | Ahmad | A3 | Anonymous public routes only and repo and PR filters covered in Scout tests. No keys used during live smoke. |
 | [ ] | ETH-4 | Every card keeps source + URL; verdict card links them | Both | A4, A9 | |
 | [~] | ETH-5 | Fetched text is data, never obeyed | Both | A2, Z6 | Z6 scan plus A2 sanitizer and injection metrics. Connector/corpus provenance work follows. |
-| [ ] | ETH-6 | Card data snapshot | Ahmad | A4 | |
+| [x] | ETH-6 | Card data snapshot | Ahmad | A4 | Checksummed cards-20261129.jsonl.gz clean and repeat seed verified. |
 
 ## Platform
 
@@ -353,7 +353,7 @@ _Last updated 2026-11-29. A2 and A3 are in review. Live Gemini, Calico and durab
 | [~] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | `Jenkinsfile` declares pollSCM. Live poll evidence pending. |
 | [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Fourteen service Deployments and Services render. A1 overlay passed strict schema checks. Full S2 is pending. |
 | [~] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | Dev store PVCs render and pass schema. Live binding and restart proof pending. |
-| [ ] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | |
+| [~] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | A4 seed and publishing Scout Jobs pass strict schema. Live Calico remains pending. |
 | [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2/Z3 ConfigMaps plus A0 Secret helper and references. Live provisioning pending. |
 | [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | A1 declares probes and initial requests/limits for all seven services. Live measurements are later-phase work. |
 | [ ] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | |

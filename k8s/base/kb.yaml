@@ -1,4 +1,4 @@
-# A1 M6 kb
+# M6 Knowledge Base. Models are loaded locally from the image.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -30,6 +30,35 @@ spec:
         runAsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        - name: db-migrate
+          image: ghcr.io/zain-shykh/idea-validator-kb:set-by-overlay
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "kb.migrate"]
+          env: &db-env
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: POSTGRES_USER
+              value: ideaval
+            - name: KB_DATABASE
+              value: kb
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db
+                  key: POSTGRES_PASSWORD
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          securityContext: &container-security
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
       containers:
         - name: kb
           image: ghcr.io/zain-shykh/idea-validator-kb:set-by-overlay
@@ -39,6 +68,14 @@ spec:
           envFrom:
             - configMapRef:
                 name: app-config
+          env: *db-env
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
           readinessProbe:
             httpGet:
               path: /ready
@@ -54,16 +91,12 @@ spec:
             timeoutSeconds: 3
           resources:
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 250m
+              memory: 512Mi
             limits:
-              cpu: 500m
-              memory: 384Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: [ALL]
+              cpu: "2"
+              memory: 2Gi
+          securityContext: *container-security
 ---
 apiVersion: v1
 kind: Service

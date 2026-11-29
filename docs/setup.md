@@ -589,3 +589,86 @@ and component tests when their inputs exist.
 | Gemini `429` | free-tier rate limit: wait, rely on caching/cassettes, or use `local-dev` alias |
 | Disk full | §8 routine cleanup; check `docker system df` |
 | `ollama` not reachable from containers | run `ollama serve` with `OLLAMA_HOST=0.0.0.0` and use `host.docker.internal` |
+
+### A4 Knowledge Base and Z9 evidence
+
+Use a **new local Compose project** with unused Postgres and KB ports.
+Build the A4 KB image with the committed snapshot, then start KB and load
+the snapshot. The migration service creates and upgrades the dedicated
+`kb` database. Starting KB alone does not start Scouts or Tools.
+
+```bash
+docker compose -p idea-validator-z9-evidence up --build -d --wait kb
+docker compose -p idea-validator-z9-evidence run --rm --no-deps kb \
+  python -m kb.snapshot seed /snapshot/cards-20261129.jsonl.gz
+curl --fail --silent http://127.0.0.1:8006/stats
+curl --fail --silent http://127.0.0.1:8006/search \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"database backup verification", "k":5, "rerank":true}'
+```
+
+The project expects the default KB host port 8006 and optional
+`POSTGRES_HOST_PORT` override for Postgres. Give M3, M9, M12 and
+M8 `KB_URL=http://kb:8000` on the same Compose network or in Kubernetes.
+Host processes use `KB_URL=http://127.0.0.1:8006`. Keep fixture environment
+`KB_FIXTURE=false` (the default). FakeKB remains a test fixture.
+For a real Scout-to-KB write, start Tools and Scouts in the same project
+with `TOOLS_URL=http://tools:8000`, `KB_URL=http://kb:8000` and
+`SCOUTS_PUBLISH_ENABLED=true`. The A1 smoke override sets
+`KB_FIXTURE=true` and independently disables Scout publication.
+
+For host maintenance, activate the project's DB environment without
+printing credentials. Use `KB_DATABASE_URL` or the same `POSTGRES_*`
+and `KB_DATABASE` settings as the app. With the model cache under
+`.venv/a4-models`, use these commands in a disposable project database:
+
+```bash
+export PYTHONPATH=services/kb/src
+export KB_MODEL_DIR="$PWD/.venv/a4-models"
+.venv/bin/python -m kb.migrate
+.venv/bin/python -m kb.snapshot stage .venv/a4-stage --limit 32
+.venv/bin/python -m kb.snapshot stage .venv/a4-stage
+.venv/bin/python -m kb.snapshot export data/snapshots/cards-20261129.jsonl.gz
+.venv/bin/python -m kb.snapshot seed data/snapshots/cards-20261129.jsonl.gz
+```
+
+Use a fresh database for seeding. The embedded checksum sidecar is
+validated before SQL writes. A repeat seed with the same checksum reports
+zero growth, and seed refuses to replace a nonempty index. Snapshot
+`idea-validator-kb-v1` contains normalized cards, source provenance,
+excerpts, and precomputed 384-dimensional vectors. Raw API responses
+and staging checkpoints stay local. Scout batch replay records live in
+the source database and aren't copied to a new seeded database.
+
+On the dedicated Calico cluster with enough capacity, load the A4 KB and
+Scout images at the dev overlay tags and provision A0 Secrets. Apply the
+dev overlay on a fresh KB database and seed before the first scheduled or
+on-demand Scout write. Run and inspect the opt-in Job:
+
+```bash
+test "$(kubectl config current-context)" = idea-validator &&
+kubectl --context idea-validator get namespace idea-validator &&
+kubectl --context idea-validator apply -k k8s/overlays/dev &&
+kubectl --context idea-validator -n idea-validator rollout status deployment/kb --timeout=180s &&
+kubectl --context idea-validator apply -k k8s/overlays/dev/seed &&
+kubectl --context idea-validator -n idea-validator wait --for=condition=complete --timeout=30m job/kb-seed &&
+kubectl --context idea-validator -n idea-validator logs job/kb-seed
+```
+
+For scheduled ingestion, repeat the context and namespace checks:
+```bash
+test "$(kubectl config current-context)" = idea-validator &&
+kubectl --context idea-validator get namespace idea-validator &&
+kubectl --context idea-validator -n idea-validator create job --from=cronjob/scout-hn scout-hn-a4-verify &&
+kubectl --context idea-validator -n idea-validator wait --for=condition=complete --timeout=32m job/scout-hn-a4-verify &&
+kubectl --context idea-validator -n idea-validator logs job/scout-hn-a4-verify
+```
+Inspect its acknowledged IDs and KB stats. The existing three schedules publish directly
+to KB and retain A2's Tools-only external routing. Use
+`kubectl --context idea-validator -n idea-validator port-forward svc/kb 8006:8000`
+to rerun the search and citation checks.
+
+For A5 to reproduce the integration queries on the seeded corpus:
+```bash
+PYTHONPATH=services/orchestrator/src .venv/bin/python scripts/smoke_a4.py --url http://127.0.0.1:8006
+```

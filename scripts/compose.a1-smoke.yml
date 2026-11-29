@@ -16,8 +16,13 @@ services:
       PROFILE_DEMO_MODE: "true"
   kb:
     ports: !reset []
+    depends_on: !reset {}
+    environment:
+      KB_FIXTURE: "true"
   scouts:
     ports: !reset []
+    environment:
+      SCOUTS_PUBLISH_ENABLED: "false"
   orchestrator:
     ports: !reset []
     environment:

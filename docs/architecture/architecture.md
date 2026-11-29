@@ -842,7 +842,7 @@ flowchart LR
 ```
 
 - **Idempotent (M6i-2):** card id = `card_` + `sha1(canonical_url)[:8]`; upserts keyed by id; chunks keyed by `card_id#cN` and replaced when `content_hash` changes; re-running the same input adds 0 rows.
-- **Snapshot (ETH-6):** after each successful ingestion, `cards-*.jsonl.gz` is exported; the `seed` Job loads it so a fresh cluster has ≥ 1,500 cards without touching the internet.
+- **Snapshot (ETH-6):** operator export writes a checksummed `cards-*.jsonl.gz` with normalized provenance and vectors. The opt-in seed Job loads it so a fresh cluster has ≥ 1,500 cards without touching the internet.
 - **Volume target (M6i-3):** YC ≥ 1,000 + HN Show HN ≥ 500 + GitHub ≥ 300 → ≥ 1,800 cards from 3 sources.
 - On-demand ingestion (`POST /ingest` on M6) runs the same library code inline for small batches (deep search), so new evidence is searchable within the run.
 
@@ -860,7 +860,7 @@ flowchart LR
     F --> R["cross-encoder rerank<br/>(MiniLM-L6, ONNX) -> top-k"]
     R --> OUT["EvidenceItem[]<br/>evidence_id = card_x#cN, quote, source, url"]
 ```
-Filters are SQL `WHERE` clauses applied inside both CTEs (`published_at BETWEEN`, `source = ANY`, `niche_id = ANY`). Every result carries its `evidence_id`, so citations never lose the card id (AVOID-6).
+Filters are SQL `WHERE` clauses applied inside both CTEs (`published_at BETWEEN`, `source = ANY`, `niche_id = ANY`). Every result carries its `evidence_id`, so citations never lose the card id (AVOID-6). A4 ranks by RRF and optionally by cross-encoder, with the exposed score remaining clipped cosine similarity for M9 callers. Redis retrieval caching remains pending. See D-030.
 
 ### 9.3 Freshness, coverage and retrieval quality
 - `GET /stats`: cards per source/niche, median card age, % cards < 90 days per source, niches with < 10 cards (coverage holes), last ingestion per source (M6-5).
