@@ -5,7 +5,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | Phase | Objective | Status |
 |---|---|---|
 | A0 | Platform bootstrap | In review (draft) |
-| A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | Planned |
+| A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | In progress |
 | A2 | M5 Tool Layer | Planned |
 | A3 | M4 Scouts | Planned |
 | A4 | M6 KB + M6i ingestion | Planned |
@@ -34,6 +34,15 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | 2026-11-29 | Completed local baseline, six isolated store integration tests, manifest/schema tests, Jenkins image build, and draft handoff in issue [#27](https://github.com/Zain-Shykh/idea-validator/issues/27). See spec Part C. |
 
 ## A1 — Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst)
+
+- Status in progress
+- Branch `feat/a1-walking-skeleton` based on open A0 #28 at `6bc56d4`
+- [Specification](specs/A1-walking-skeleton.md)
+
+| Date | Progress |
+|---|---|
+| 2026-11-29 | Branched from the verified A0 head and traced the S2 path through the current orchestrator. |
+
 
 - Requirements: GEN-8, DOCK-1..3, K8S-1/5
 - Inputs: Z0 contracts
