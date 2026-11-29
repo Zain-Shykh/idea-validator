@@ -46,10 +46,8 @@ spec:
           envFrom:
             - configMapRef:
                 name: app-config
-            # REDIS_PASSWORD, once scripts/create_secrets.sh (A0) creates the secret
             - secretRef:
                 name: redis
-                optional: true
           volumeMounts:
             - name: rubrics
               mountPath: /etc/rubrics

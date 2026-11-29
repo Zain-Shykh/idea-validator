@@ -1,11 +1,9 @@
-# Minimal dev overlay created in Z1; Ahmad takes this file over in A0.
+# The dev overlay pins workload image revisions.
 # newTag is the short git SHA of the images to run (never "latest"); see docs/setup.md §6.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../base
-  - redis.yaml
-  - postgres.yaml
 # these files are outside the base, so the namespace is set here too
 namespace: idea-validator
 images:
