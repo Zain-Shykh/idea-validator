@@ -4,7 +4,7 @@
 |---|---|
 | Owner | Ahmad |
 | Branch | `feat/a3-scouts` |
-| Status | In progress |
+| Status | Draft PR #33. Live Calico Job acceptance pending. |
 | Base | Open A2 #32 at `796737d791136b9c6b16f92a2fc94998ddbbcebd` |
 | Requirements | M4-1–4, ETH-1–4, K8S-3, U4 |
 | Architecture | §§7.2, 9.1, 10.2, 17 |
@@ -45,6 +45,7 @@ Respect the A2 20-page fallback and the M3 120-second timeout. Continue other so
 | Check | Evidence |
 |---|---|
 | Separate reviewer | 57 passed in the initial focused Scout, Tools and gateway suite. One real CLI invocation per source hit one fixture POST /fetch with 1 normalized record apiece. Review prompted the updated image pin, HTTPS same-host final-location validation and rejection of unsanitized Tools responses. |
+| Default suite | `.venv/bin/python -m pytest -q` passed 1,868 tests with six deselected in 259.92 seconds, up 15 passing tests from A2. |
 | Focused rerun | `.venv/bin/python -m pytest -q services/scouts/tests services/tools/tests services/gateway/tests eval/behaviour/test_packaging.py` passed 116 tests. |
 | Route and failure behavior | `test_real_caller_scouts_tools_chain_and_402_global_stop` exercises M3 Peers → Scout ASGI → Tools ASGI → source fixture. The exported schema validates, one page succeeds, and after Tools returns 402 the third source is untouched. `test_partial_source_failure_keeps_other_source` covers 451, 502 and 504. `test_retry_after_is_bounded_and_deferred` and `test_fifth_consecutive_failure_opens_circuit` cover retries and stop behavior. |
 | A4 receiver | `test_exact_a4_contract_and_real_501_do_not_claim_ingestion` verifies the typed wire request and idempotency header, the real KB stub's 501 with no card IDs, and IDs from an acknowledging in-process fixture. No real record was ingested. |
@@ -92,3 +93,11 @@ Set `SCOUT_SOURCES=hackernews,github,yc` in M3 when YC is desired. No
 shared contract or Zain-owned runtime code changed. A2 does not relay
 all upstream Retry-After headers and M3 does not read the Scout diagnostic
 headers. These are explicit integration limitations.
+
+The final PR comparison is A3-only against the A2 head. A dry Git merge
+against the current Z11 stack reports conflicts in `docs/ai-usage-log.md`,
+`docs/architecture/deviations.md`, `docs/checklist.md`, `docs/decisions.md`,
+`docs/setup.md`, `docs/implementation-plan-zain.md`, and
+`pyproject.toml`. The last two are inherited from the parent stack.
+Preserve both tracks' evidence when reconciling. `.env.example` and
+`k8s/base/kustomization.yaml` auto-merge in this comparison.

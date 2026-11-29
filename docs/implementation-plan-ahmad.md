@@ -73,6 +73,11 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 - Delivered: HN, GitHub and YC through Tools, shared on-demand collector and three CronJobs.
 - Handoff: A4 ships a durable KB `POST /ingest` for shared RawItem records. Default publishing remains disabled. See the [A3 test report](specs/A3-scouts.md) and [setup](setup.md#a3-scouts-and-the-a4-receiver).
 
+| Date | A3 progress |
+|---|---|
+| 2026-11-29 | Spec and plan committed against A2. |
+| 2026-11-29 | All three connectors implemented. Independent test pass, built Job commands, manifest gate and bounded live fetches verified. Draft [PR #33](https://github.com/Zain-Shykh/idea-validator/pull/33) links [issue #34](https://github.com/Zain-Shykh/idea-validator/issues/34); Calico acceptance pending. |
+
 ## A4 — M6 KB + M6i ingestion
 
 - Requirements: M6-1..5/7, M6i-1..4, ETH-6, DATA-1/3
