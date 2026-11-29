@@ -90,6 +90,21 @@ async def main() -> None:
             context.cp.niche_wish = "zzunknownzz"
             assert await discover_niches(context) == DiscoverStep.RESULT
             assert context.cp.note == "No ideas: no matching niche"
+            qualifying_niches = {item.niche_id for item in gaps.gaps}
+            for candidate in listing.niches:
+                if candidate.niche_id in qualifying_niches:
+                    continue
+                terms = candidate.name.split(" / ")
+                context.cp.profile = profile.model_copy(update={"skills": terms})
+                context.cp.niche_wish = " ".join(terms)
+                step = await discover_niches(context)
+                if (
+                    step == DiscoverStep.RESULT
+                    and context.cp.note == "No ideas: no gap with usable evidence"
+                ):
+                    break
+            else:
+                raise AssertionError("Expected a matching niche without qualified evidence")
             print(
                 json.dumps(
                     {
@@ -97,7 +112,7 @@ async def main() -> None:
                         "gaps": len(gaps.gaps),
                         "niches_with_gaps": len({g.niche_id for g in gaps.gaps}),
                         "resolved_citations": len(ids),
-                        "discover": ["ideate", "result: no matching niche"],
+                        "discover": ["ideate", "result: no matching niche", context.cp.note],
                         "example_niche": niche.model_dump(),
                         "example_match": next(
                             item.model_dump()

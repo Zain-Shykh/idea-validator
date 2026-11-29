@@ -710,6 +710,7 @@ packaged job and ready path:
 ```bash
 test "$(kubectl config current-context)" = idea-validator &&
 kubectl --context idea-validator get namespace idea-validator &&
+kubectl --context idea-validator apply -k k8s/overlays/dev &&
 kubectl --context idea-validator -n idea-validator create job --from=cronjob/analyst-recompute analyst-a6-verify &&
 kubectl --context idea-validator -n idea-validator wait --for=condition=complete --timeout=240s job/analyst-a6-verify &&
 kubectl --context idea-validator -n idea-validator logs job/analyst-a6-verify &&

@@ -69,3 +69,21 @@ The A6 Postgres rollback test passed separately. Independent review
 ran 19 Analyst/A1 route tests and found the dependency-independent
 issues addressed above. Live Calico remains pending because the dedicated
 profile is absent.
+
+The exact scheduled command ran successfully in a read-only, non-root
+Analyst image on the scoped Postgres network:
+`docker run --rm --read-only --network idea-validator-a4-resume_default --env-file .venv/a4-runtime/db.env -e POSTGRES_HOST=postgres -e ANALYST_DATABASE=a4_seed_test --entrypoint python idea-validator-analyst:a6-final -m analyst.store --as-of 2026-11-29`.
+The image was built from the Analyst Dockerfile using cached wheels for
+dependency installation. Its recompute matched the host digest. Ruff,
+mypy (142 files), registry, contract export, both Compose renders and
+strict manifest validation (61 resources) passed. Source image discovery
+is unchanged at 14.
+
+The seeded Discover smoke also selected a matching niche without usable
+gap evidence and verified the existing RESULT path. The [draft PR #40](https://github.com/Zain-Shykh/idea-validator/pull/40)
+requests Zain's review against the verified A4 branch.
+
+The single full default run, `.venv/bin/python -m pytest -q`, passed
+**1,885 tests, with 17 deselected**, in 335.68 seconds. The final focused
+run also includes the two additional exact threshold boundary fixtures
+written after full-suite collection.
