@@ -32,3 +32,10 @@ Retain the Z0 response schemas. Neither request identifies workflow, so use the 
 ### Failure behavior
 
 Destination policy never falls back to unrestricted fetch. No provider retries on ambiguous failures. The common gateway client's repeated HTTP delivery uses the same idempotency key. Cache and accounting run in a single service process for A2. Live egress proof needs the project Calico host.
+
+## Part B — Plan
+
+1. Define connector and model policy in config, implement the fetch boundary, and test real request shapes.
+2. Add model routing, accounting, idempotency and provider fixtures through the actual shared client.
+3. Mount Tools config and the Gemini Secret, add focused egress policy and bounded Calico check.
+4. Run independent review, regression tests, schema and hosted image checks. Record external and cluster limits, then open a stacked draft if live acceptance remains pending.
