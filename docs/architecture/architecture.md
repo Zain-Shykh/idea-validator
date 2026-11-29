@@ -1200,7 +1200,7 @@ flowchart TB
             d13["critic"]
             d14["agentops"]
         end
-        subgraph STS["StatefulSets + PVCs"]
+        subgraph STS["Persistent data stores and PVCs"]
             s1[("postgres (pgvector) PVC 5Gi")]
             s2[("redis PVC 1Gi")]
             p1[("PVC traces 1Gi")]
@@ -1241,6 +1241,8 @@ Initial resource plan (to be **replaced with measurements** from `kubectl top po
 
 Cluster: `minikube start -p idea-validator --cni=calico --cpus=6 --memory=7g --disk-size=30g` + addons `ingress`, `metrics-server`.
 
+In the A0 dev overlay, Postgres/pgvector and Redis use single-replica Deployments with `Recreate` and retained 5 GiB/1 GiB PVCs. The stateless workloads use the rolling-update standard above.
+
 ### 17.3 NetworkPolicy design (K8S-7, M5-7)
 
 ```mermaid
@@ -1263,7 +1265,7 @@ flowchart LR
     ALL["all pods"] -->|"allow DNS 53 to kube-system"| DNS["kube-dns"]
 ```
 
-Policies: `default-deny-all`, `allow-dns-egress`, `allow-ingress-controller` (→ ui, gateway), `ui-egress-gateway-only`, `allow-intra-namespace` (pods with label `tier=backend` ↔ each other and data stores), `tools-internet-egress` (pods `app=tools`). **Test (K8S-10):** `scripts/netpol_test.sh` runs `curl -m 5 https://api.github.com` from a `kb` pod (expect timeout) and from the `tools` pod (expect 200) and saves output to `docs/evidence/`.
+A0 policy resources are defined in `k8s/base/netpol-platform.yaml`. `default-deny-all` applies to ingress and egress. DNS permits TCP and UDP 53 to CoreDNS. Backend pods reach backend APIs on 8000 and the dedicated Postgres and Redis ports. UI needs `app=ui,tier=frontend` and reaches the gateway on 8000, plus DNS. The ingress controller reaches UI on 8080 and gateway on 8000. The `idea-validator.local` Ingress forwards `/api` intact to the A1 gateway, and `/` to the A1 UI. A2 owns the Tools internet exception and the live `scripts/netpol_test.sh` proof (K8S-10).
 
 ### 17.4 Configuration and secrets mapping
 | ConfigMap / Secret | Source | Consumers |
@@ -1275,8 +1277,8 @@ Policies: `default-deny-all`, `allow-dns-egress`, `allow-ingress-controller` (�
 | `rubrics` | `rubrics/*.yaml` | validators, scorer, agentops, orchestrator |
 | `prompts` | `prompts/*.md` | ideation, critic, validators, agentops, orchestrator |
 | `app-config` | literals (service URLs, log level, `LLM_BACKEND=gateway`) | all |
-| Secret `api-keys` | created by Jenkins/`scripts/create_secrets.sh` from `.env` | tools only |
-| Secret `db` / `jwt` / `redis` | same | profile, kb, analyst, agentops, gateway, orchestrator |
+| Secret `api-keys` | `scripts/create_secrets.sh` from `.env` | tools only (A2) |
+| Secret `db` / `jwt` / `redis` | same | A0: Postgres, AgentOps, Redis and Orchestrator. A1 and later: profile, KB, analyst and gateway as needed. |
 
 ---
 
@@ -1304,7 +1306,7 @@ flowchart LR
 ```
 
 - Docker build matrix discovers `services/*/Dockerfile` and `jobs/*/Dockerfile` automatically, so adding a service needs no workflow edit. Build context is the repo root (`docker build -f services/<svc>/Dockerfile .`) so images can install `libs/common`.
-- Jenkins runs in Docker (`jenkins/jenkins:lts-jdk21` + docker CLI + kubectl), joined to the `minikube` Docker network, kubeconfig and GHCR token as Jenkins credentials (JEN-3). Failure in any stage stops the pipeline (JEN-2); a failed `rollout status` triggers `rollout undo`.
+- A0 provides the Jenkins tooling image, SCM polling, a Secret file credential check for the dedicated cluster, and a SHA-tag preview. A10 adds GHCR credentials, deployment, rollback and nightly evaluation. See `docs/setup.md` §10.
 - Deliberate failing runs (SS-3, SS-4) are produced on throwaway branches and documented.
 
 ---

@@ -4,7 +4,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 
 | Phase | Objective | Status |
 |---|---|---|
-| A0 | Platform bootstrap | In progress |
+| A0 | Platform bootstrap | In review (draft) |
 | A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | Planned |
 | A2 | M5 Tool Layer | Planned |
 | A3 | M4 Scouts | Planned |
@@ -23,7 +23,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 - Inputs: nothing
 - Handoff: cluster + CI for everyone (S2)
 - Planned scope: Platform bootstrap: minikube + Calico profile, namespace, Kustomize base, default-deny NetworkPolicies skeleton, root `docker-compose.yml` (Postgres-pgvector + Redis), GitHub Actions `pr-checks` (lint/type/test/build matrix/Trivy/kubeconform), required checks on `main`, Jenkins container + Jenkinsfile skeleton, GHCR push script
-- Status: In progress
+- Status: In review (draft, admin and live platform evidence pending)
 - Spec: [A0 platform bootstrap](specs/A0-platform-bootstrap.md)
 - Branch: `feat/a0-platform-bootstrap`
 - Acceptance: PR gates, isolated data-store tests, schema validation, scoped cluster smoke, and delivery setup evidence.
@@ -31,6 +31,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | Date | Progress |
 |---|---|
 | 2026-11-29 | Started from fresh origin/main at `f5bf4dee2a0655f4f62cc313bda10084d4d02e08`. |
+| 2026-11-29 | Completed local baseline, six isolated store integration tests, manifest/schema tests, Jenkins image build, and draft handoff in issue [#27](https://github.com/Zain-Shykh/idea-validator/issues/27). See spec Part C. |
 
 ## A1 — Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst)
 

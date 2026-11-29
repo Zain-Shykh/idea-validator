@@ -59,11 +59,15 @@ docker compose up --build       # today: orchestrator :8003, ideation..agentops 
 # 3. Kubernetes
 minikube start -p idea-validator --cni=calico --cpus=6 --memory=7g
 minikube -p idea-validator addons enable ingress && minikube -p idea-validator addons enable metrics-server
-# scripts/create_secrets.sh     # from .env (after A0)
+kubectl config use-context idea-validator
+test "$(kubectl config current-context)" = idea-validator &&
+  kubectl --context idea-validator apply -f k8s/base/namespace.yaml &&
+  scripts/create_secrets.sh idea-validator .env
 # until images are on GHCR, build and load them first: docs/setup.md §6
-kubectl apply -k k8s/overlays/dev
-kubectl get pods -n idea-validator
-# open http://$(minikube -p idea-validator ip)/   (after A0/A1: Ingress and UI)
+test "$(kubectl config current-context)" = idea-validator &&
+  kubectl --context idea-validator apply -k k8s/overlays/dev
+kubectl --context idea-validator get pods -n idea-validator
+# after A1: map idea-validator.local to the minikube IP and open http://idea-validator.local/
 ```
 
 Checks: `ruff check . && ruff format --check . && mypy libs services` · `python scripts/check_registry.py` (a changed rubric, prompt, budget or verdict rule needs a new version, then `--update`) · after a contract change `python -m common.contracts.export`, verified by `--check`.
@@ -94,7 +98,7 @@ data/snapshots/  card data snapshot                 scripts/            helper s
 | [`docs/decisions/`](docs/decisions/) | Design decision records |
 | [`docs/decisions.md`](docs/decisions.md) | Running log of implementation decisions |
 | [`docs/work-distribution.md`](docs/work-distribution.md) | Who owns what, parallel tracks, sync points |
-| [`docs/implementation-plan-zain.md`](docs/implementation-plan-zain.md) | Zain's phases (Ahmad's: `docs/implementation-plan-ahmad.md`) |
+| [Zain’s implementation plan](docs/implementation-plan-zain.md) and [Ahmad’s implementation plan](docs/implementation-plan-ahmad.md) | Phase scope and progress |
 | [`docs/workflow.md`](docs/workflow.md) | Spec-driven workflow, branches, PRs, headless sessions |
 | [`docs/specs/`](docs/specs/) | One spec + plan + test report per phase |
 | [`docs/checklist.md`](docs/checklist.md) | Requirement progress |
