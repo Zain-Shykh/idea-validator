@@ -101,3 +101,36 @@ against the current Z11 stack reports conflicts in `docs/ai-usage-log.md`,
 `pyproject.toml`. The last two are inherited from the parent stack.
 Preserve both tracks' evidence when reconciling. `.env.example` and
 `k8s/base/kustomization.yaml` auto-merge in this comparison.
+
+### Review follow-up for PR #33
+
+The example dotenv now sets the Scout service URL and disables publication.
+Optional source and Tools config path overrides are commented out. The
+A1 UI and demo-mode fixes from main are present. D-029 has an owner
+column, and the checklist counts collection as partial until it is ingested.
+
+A bounded live check used the current M3 Peers client and its title plus
+first 200 characters request shape, with two pages per source and idea,
+through the real Scout and Tools routes. All four Scout requests
+returned 200 with two successful Tools replies and zero card IDs.
+
+| Synthetic idea title | HN records | GitHub records |
+|---|---:|---:|
+| PostgreSQL backup verification | 1 (partial) | 50 |
+| Campus laundry queue alerts | 0 | 0 |
+
+The sample confirms sparse and empty results are possible. Publication
+remains disabled in Compose, the Scout Deployment and the CronJobs
+until A4 delivers durable KB ingestion. Query quality across a larger
+sample, live Calico and end-to-end deep-search evidence remain pending.
+
+A4 must preserve the 0–1 similarity convention for `SearchResult.score`,
+tag complaint cards with `complaint` in `niche_tags`, implement
+`GET /cards/{id}`, and return every known requested evidence ID for
+lookups of up to 1,000 IDs with passages of at most 20,000 characters.
+These are handoff requirements from Zain's review, with the current M9
+and M12 callers as integration evidence. The scorer-model image and
+AgentOps-specific policy remain separate ownership follow-ups.
+
+The focused review rerun passed 122 Scout, Tools, gateway and packaging
+tests, including loading Scout and Tools settings from the example dotenv.

@@ -1,6 +1,10 @@
 """Only in-process source, provider and caller fixtures."""
 
+import asyncio
+import json
+import re
 from collections.abc import Callable
+from pathlib import Path
 
 import httpx
 import pytest
@@ -13,7 +17,10 @@ from common.http import ServiceClient
 from common.llm import LLMClient, LLMUnavailableError
 from common.service import ApiError
 from common.settings import LlmSettings
+from ideation.services.agents import EnrichmentDrafts, IdeaDrafts
+from tools import chat as chat_module
 from tools.chat import Completion, Gemini, Price
+from tools.fetch import sanitise
 from tools.main import Settings, build_app
 from tools.policy import PublicHttps
 from tools.state import Charge
@@ -383,3 +390,78 @@ def test_actual_over_action_cost_stops_new_paid_work() -> None:
         assert client.post("/llm/chat", json=CHAT).status_code == 402
     assert provider.calls == 1
     assert app.state.ledger.runs["run_a2"].cost == pytest.approx(0.03)
+
+
+@pytest.mark.parametrize(
+    ("prompt", "schema"), [("ideator@v1", IdeaDrafts), ("gap_analyst@v2", EnrichmentDrafts)]
+)
+def test_real_ideation_prompts_fit_estimate_and_actual_usage_is_settled(prompt, schema) -> None:
+    quote = ("Users report that setup requires rebuilding their local configuration. " * 10)[:600]
+    evidence = "\n".join(f'<evidence id="card_sample#c{i}">{quote}</evidence>' for i in range(8))
+    template = Path(f"prompts/{prompt}.md").read_text()
+    content = re.sub(r"\{\{(\w+)\}\}", lambda m: evidence if m[1] == "evidence" else "{}", template)
+    provider = ProviderFixture()
+    provider.reply = Completion("fixture text", 3900, 700, 0.0004)
+    app = api(unexpected, provider=provider)
+    body = {
+        **CHAT,
+        "messages": [{"role": "user", "content": content}],
+        "max_tokens": 1500,
+        "response_format": schema.model_json_schema(),
+    }
+    with TestClient(app) as client:
+        assert client.post("/llm/chat", json=body).status_code == 200
+        assert app.state.ledger.runs["run_a2"].tokens == 4600
+        provider.reply = Completion("fixture text", 7600, 600, 0.0004)
+        body["messages"][0]["content"] += " More context."
+        assert client.post("/llm/chat", json=body).status_code == 402
+        assert app.state.ledger.runs["run_a2"].tokens == 12800
+        body["messages"][0]["content"] += " Another turn."
+        assert client.post("/llm/chat", json=body).status_code == 402
+    assert provider.calls == 2
+
+
+async def test_busy_delivery_can_retry_same_key_and_wait_for_a_slot(monkeypatch) -> None:
+    monkeypatch.setattr(chat_module, "SLOT_WAIT_SECONDS", 0.04)
+    provider = ProviderFixture()
+    app = api(unexpected, provider=provider)
+    slots = app.state.chat.slots
+    for _ in range(app.state.chat.models.concurrency):
+        await slots.acquire()
+    headers = {"Idempotency-Key": "busy-retry"}
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app), base_url="http://tools"
+    ) as client:
+        busy = await client.post("/llm/chat", json=CHAT, headers=headers)
+        assert busy.status_code == 429 and busy.json()["error"]["code"] == "PROVIDER_BUSY"
+        assert provider.calls == 0
+        retry = asyncio.create_task(client.post("/llm/chat", json=CHAT, headers=headers))
+        await asyncio.sleep(0)
+        assert not retry.done()
+        slots.release()
+        assert (await retry).status_code == 200
+        assert provider.calls == 1
+
+
+def test_url_sanitising_preserves_literal_query_parameters() -> None:
+    url = "https://example.com/?a=1&copy=2&region=eu&lt=3"
+    cleaned, flags = sanitise(json.dumps({"url": url}), "json")
+    assert json.loads(cleaned)["url"] == url and flags == 0
+    assert sanitise("<p>Legitimate text</p>", "text")[0].strip() == "Legitimate text"
+    assert sanitise(url.replace("copy", "co\u200bpy"), "text")[1] > 0
+
+
+def test_rate_limited_delivery_can_retry_same_key() -> None:
+    provider = ProviderFixture()
+    app = api(unexpected, provider=provider)
+    rate = app.state.chat.rate
+    for _ in range(app.state.chat.models.rpm):
+        rate.record()
+    headers = {"Idempotency-Key": "rate-retry"}
+    with TestClient(app) as client:
+        limited = client.post("/llm/chat", json=CHAT, headers=headers)
+        assert limited.status_code == 429 and limited.json()["error"]["code"] == "RATE_LIMITED"
+        assert provider.calls == 0
+        rate.calls.clear()
+        assert client.post("/llm/chat", json=CHAT, headers=headers).status_code == 200
+    assert provider.calls == 1
