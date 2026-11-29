@@ -8,7 +8,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | In review (draft) |
 | A2 | M5 Tool Layer | In review (draft) |
 | A3 | M4 Scouts | Draft PR #33. Calico Job acceptance pending. |
-| A4 | M6 KB + M6i ingestion | Planned |
+| A4 | M6 KB + M6i ingestion | In progress |
 | A5 | Retrieval evaluation | Planned |
 | A6 | M7 Niche & Trend Analyst | Planned |
 | A7 | M2 Profile/Session/Cache | Planned |
