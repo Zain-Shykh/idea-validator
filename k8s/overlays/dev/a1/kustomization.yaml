@@ -33,7 +33,7 @@ images:
   - name: ghcr.io/zain-shykh/idea-validator-profile
     newTag: "58453da"
   - name: ghcr.io/zain-shykh/idea-validator-scouts
-    newTag: "58453da"
+    newTag: "5dc4cc9"
   - name: ghcr.io/zain-shykh/idea-validator-tools
     newTag: "b36ebbc"
   - name: ghcr.io/zain-shykh/idea-validator-kb

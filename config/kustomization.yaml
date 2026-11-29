@@ -15,3 +15,6 @@ configMapGenerator:
       - sources.yaml
       - llm-models.yaml
       - budgets.yaml
+  - name: scouts-policy
+    files:
+      - sources.yaml

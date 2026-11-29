@@ -9,3 +9,9 @@ services:
       - "127.0.0.1:8004:8000"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      TOOLS_URL: ${TOOLS_URL:-http://tools:8000}
+      KB_URL: ${KB_URL:-http://kb:8000}
+      SCOUTS_SOURCE_CONFIG: /etc/scouts/sources.yaml
+      SCOUTS_PUBLISH_ENABLED: ${SCOUTS_PUBLISH_ENABLED:-false}
+    volumes:
+      - ../../config/sources.yaml:/etc/scouts/sources.yaml:ro

@@ -888,13 +888,15 @@ flowchart LR
     S --> OUT["{content, injection_flags, from_cache}<br/>+ trace record"]
 ```
 
-- Source rules in `config/sources.yaml` admit only the public HTTPS HN, GitHub and YC GET routes and query keys. Gemini is reachable only through the configured provider adapter. Product Hunt GraphQL and Reddit OAuth are reserved for A3 connector review.
+- Source rules in `config/sources.yaml` admit only the public HTTPS HN, GitHub and YC GET routes and query keys. Gemini is reachable only through the configured provider adapter. Product Hunt GraphQL and Reddit OAuth remain outside the active Scout source set.
 - M5 checks DNS answers and pins the HTTP connection to an approved public IP while validating HTTPS against the source hostname. It checks redirects against the same-host allow-list and robots rules. The stable User-Agent is `IdeaValidatorBot/1.0`.
 - The sanitizer preserves JSON shape and useful public text while dropping markup and instruction lines. The response retains provenance in `Content-Location` and reports flags. See setup §7 for the exact connector rules and cache policy.
 - LiteLLM resolves aliases from `config/llm-models.yaml`. Tools validates provider usage and charges its run ledger using the bundled pricing catalog. It returns a typed error if accounting is unavailable. The shared caller continues to report measured usage. See D-028.
 
 ### 10.2 Scouts (M4)
-One image, one entrypoint: `python -m scouts --source hn|github|yc|producthunt|reddit [--since …]`. Each source module: `discover()` (list ids/pages via M5), `normalise()` → `RawItem`, per-source page budget and rate (from `config/sources.yaml`), failure handling (per-item try/except, source-level circuit breaker after 5 consecutive failures, partial results kept, error counted in `ingestion_runs`). Scheduled via CronJobs (`scout-hn` every 6 h, `scout-github` daily, `scout-yc` weekly); on demand via the `scouts` Deployment `POST /scout` (deep search, U4).
+The Scout image runs `python -m scouts --source hn|github|yc [--since …]` in Jobs and serves `POST /scout` in the Deployment. Both share collection and normalization code, call only the internal M5 fetch route for public sources, and keep partial results under the page and time caps. The per-process circuit opens after five consecutive technical failures. HN runs every six hours, GitHub daily and YC weekly. See [setup](../setup.md#a3-scouts-and-the-a4-receiver) for the allowed routes and bounded schedules.
+
+A3 provides shared `RawItem` export and a disabled-by-default typed KB receiver client. A4 implements durable raw staging and the real `POST /ingest`. Scout counts successful Tools pages in the Z0 response and reports card IDs only from a successful receiver reply. See D-029.
 
 ---
 

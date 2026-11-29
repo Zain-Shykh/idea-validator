@@ -24,3 +24,10 @@ sources:
       query: []
       rpm: 12
       robots: true
+
+# Scout planning limits. Tools independently enforces fetch and run budgets.
+scouts:
+  hackernews: {pages: 6, records_per_page: 30, max_bytes: 1000000}
+  github: {pages: 6, records_per_page: 25, max_bytes: 1000000}
+  yc: {pages: 4, records_per_page: 300, max_bytes: 4000000}
+  yc_batches: [fall-2026, summer-2026, spring-2026, winter-2026]

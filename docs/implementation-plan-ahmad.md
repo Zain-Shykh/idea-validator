@@ -7,7 +7,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A0 | Platform bootstrap | In review (draft) |
 | A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | In review (draft) |
 | A2 | M5 Tool Layer | In review (draft) |
-| A3 | M4 Scouts | Planned |
+| A3 | M4 Scouts | Draft PR #33. Calico Job acceptance pending. |
 | A4 | M6 KB + M6i ingestion | Planned |
 | A5 | Retrieval evaluation | Planned |
 | A6 | M7 Niche & Trend Analyst | Planned |
@@ -69,9 +69,14 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 ## A3 — M4 Scouts
 
 - Requirements: M4-1..4, ETH-1..4
-- Inputs: —
-- Handoff: deep search for M3
-- Planned scope: M4 Scouts: HN, GitHub, YC connectors (+ optional PH/Reddit), per-source limits + failure handling, CronJobs, on-demand `/scout`
+- Inputs: A2 Tools approved public fetch policy and Z0 contracts.
+- Delivered: HN, GitHub and YC through Tools, shared on-demand collector and three CronJobs.
+- Handoff: A4 ships a durable KB `POST /ingest` for shared RawItem records. Default publishing remains disabled. See the [A3 test report](specs/A3-scouts.md) and [setup](setup.md#a3-scouts-and-the-a4-receiver).
+
+| Date | A3 progress |
+|---|---|
+| 2026-11-29 | Spec and plan committed against A2. |
+| 2026-11-29 | All three connectors implemented. Independent test pass, built Job commands, manifest gate and bounded live fetches verified. Draft [PR #33](https://github.com/Zain-Shykh/idea-validator/pull/33) links [issue #34](https://github.com/Zain-Shykh/idea-validator/issues/34); Calico acceptance pending. |
 
 ## A4 — M6 KB + M6i ingestion
 
