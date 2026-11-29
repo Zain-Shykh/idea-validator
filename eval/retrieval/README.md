@@ -70,3 +70,15 @@ The judgment sheet is deliberately blank. Pilot timings and IDs are
 observations. No quality scores are assigned to the unjudged queries.
 The official baseline, ADR-002 numbers and CI quality threshold wait
 for the adjudicated labels.
+
+## Provisional scored comparison
+
+The [scored report](results/README.md) preserves ChatGPT's blinded
+judgments separately from future human judgments. Reproduce it with
+the score command above and `--judgments eval/retrieval/results/chatgpt-labels.csv`.
+
+The fixture-tested gate can compare two scored reports using
+`.venv/bin/python eval/retrieval/gate.py accepted-baseline.json current.json`.
+An exit status of 1 means hybrid+MiniLM Recall@5 or MRR fell by more
+than 0.02. Invalid or empty reports exit 2. Activate the check only after
+the team accepts human-adjudicated judgments and the matching baseline.

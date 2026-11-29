@@ -32,3 +32,22 @@ Compare keyword, vector, reciprocal rank fusion, and fusion with MiniLM on the p
 - [Review steps and exact pilot command](../../eval/retrieval/README.md).
   Human judgments, official baseline, ADR-002 numbers and the quality
   gate remain pending.
+
+## Part D — Provisional scored comparison
+
+The supplied completed CSV matched the blinded sheet and ranking pool
+exactly on 365 unique pairs, with only the label column changed.
+All 24 query texts and filters and the snapshot checksum matched the
+frozen ranking artifact. ChatGPT judged titles and excerpts without
+seeing the rankings, according to the supplied labeling provenance.
+
+The [comparison](../../eval/retrieval/results/README.md) reports all
+24 queries, including 12 fully judged zero-positive pools, and links the
+four-method per-query JSON. Gate mechanics fail if hybrid+MiniLM Recall@5
+or MRR drops by strictly more than 0.02. The fixture tests cover exact
+boundary, single-metric regression, both metrics, and missing judgments.
+The official baseline and required CI quality gate remain pending
+independent Ahmad and Zain judgments and adjudication. EVAL-1's explicit
+human-verdict requirement concerns idea evaluation. For retrieval, this
+phase follows its own independent-review plan and EVAL-5's requirement
+for an accepted expected-card baseline.
