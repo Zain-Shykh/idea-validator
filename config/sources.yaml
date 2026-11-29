@@ -1,0 +1,26 @@
+# Exact host/path/query policy for public source reads.
+sources:
+  hackernews:
+    - host: hacker-news.firebaseio.com
+      paths: ['/v0/(?:item/[0-9]+|(?:top|new|best|ask|show|job)stories|maxitem)\.json']
+      query: []
+      rpm: 30
+      robots: false
+    - host: hn.algolia.com
+      paths: ['/api/v1/(?:search(?:_by_date)?|items/[0-9]+)']
+      query: [query, tags, numericFilters, page, hitsPerPage]
+      rpm: 30
+      robots: false
+  github:
+    - host: api.github.com
+      paths: ['/search/(?:repositories|issues)', '/repos/[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+(?:/issues(?:/[0-9]+)?)?']
+      query: [q, sort, order, page, per_page, state, labels, since, direction]
+      rpm: 9
+      rph: 60
+      robots: false
+  yc:
+    - host: yc-oss.github.io
+      paths: ['/api/(?:meta\.json|companies/[a-z0-9-]+\.json|batches/[a-z0-9-]+\.json|industries/[a-z0-9-]+\.json|tags/[a-z0-9-]+\.json|changes/latest\.json)']
+      query: []
+      rpm: 12
+      robots: true
