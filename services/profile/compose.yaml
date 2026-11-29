@@ -1,0 +1,12 @@
+# Local development (LOC-2).
+services:
+  profile:
+    build:
+      context: ../..
+      dockerfile: services/profile/Dockerfile
+    image: idea-validator-profile:${IMAGE_TAG:-dev}
+    ports:
+      - "127.0.0.1:8002:8000"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      PROFILE_DEMO_MODE: ${PROFILE_DEMO_MODE:-true}

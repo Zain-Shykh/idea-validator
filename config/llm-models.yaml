@@ -1,0 +1,7 @@
+# Prices and measured usage use the bundled LiteLLM catalog and provider metadata.
+aliases:
+  agent-default: gemini/gemini-flash-latest
+  agent-cheap: gemini/gemini-flash-lite-latest
+  scorer-hosted: gemini/gemini-flash-latest
+rpm: 15
+concurrency: 2

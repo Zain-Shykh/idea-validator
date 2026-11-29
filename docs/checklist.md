@@ -8,23 +8,23 @@
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
 | Zain | 89 | 66 | 16 |
-| Ahmad | 77 | 0 | 0 |
-| Both | 54 | 0 | 31 |
-| **Total** | **220** | **66** | **47** |
+| Ahmad | 77 | 30 | 20 |
+| Both | 54 | 0 | 33 |
+| **Total** | **220** | **96** | **69** |
 
-_Last updated: 2026-11-28 (Z0–Z8 in review, Z9 blocked; summary recounted from the rows)._
+_Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
 
 ## Phase completion
 
 | Zain phase | Done | Ahmad phase | Done |
 |-----------|------|-------------|------|
-| Z0 contracts | [ ] | A0 platform bootstrap | [ ] |
-| Z1 skeleton | [ ] | A1 skeleton | [ ] |
-| Z2 verdict | [ ] | A2 tool layer | [ ] |
-| Z3 rubrics+agentops | [ ] | A3 scouts | [ ] |
+| Z0 contracts | [ ] | A0 platform bootstrap | [~] |
+| Z1 skeleton | [ ] | A1 skeleton | [~] |
+| Z2 verdict | [ ] | A2 tool layer | [~] |
+| Z3 rubrics+agentops | [ ] | A3 scouts | [~] |
 | Z4 scorer | [ ] | A4 kb+ingestion | [ ] |
 | Z5 validators | [ ] | A5 retrieval eval | [ ] |
-| Z6 critic | [ ] | A6 niche analyst | [ ] |
+| Z6 critic | [ ] | A6 niche analyst | [~] |
 | Z7 orchestrator validate | [ ] | A7 profile/cache | [ ] |
 | Z8 ideation+discover | [ ] | A8 gateway | [ ] |
 | Z9 fine-tuning | [ ] | A9 ui | [ ] |
@@ -41,9 +41,9 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9 blocked; summary recounted from
 | [ ] | GEN-3 | Data only via official APIs / allowed pages; robots.txt; no private data | Ahmad | A2, A3 | |
 | [ ] | GEN-4 | No keys/passwords committed; .env.example names only | Both | all | |
 | [ ] | GEN-5 | Uses GitHub, Actions, Jenkins, Docker, K8s, RAG, fine-tuning, AgenticOps | Both | all | |
-| [~] | GEN-6 | Whole system on Kubernetes, one container per module | Both | Z1, A1, A10 | Z1: Zain's 7 services, one image each, all Ready on minikube (spec Z1 C3); A1, A10 pending |
+| [~] | GEN-6 | Whole system on Kubernetes, one container per module | Both | Z1, A1, A10 | Seven A1 deployments and services render with Z1. Full live S2 is pending. |
 | [x] | GEN-7 | Schemas defined once (Pydantic), validated in/out, schema files in repo | Zain | Z0 | `libs/common/src/common/contracts/`, `libs/common/schemas/`, `test_contracts.py`, `test_export.py`; each service validates with these from Z1 |
-| [~] | GEN-8 | /health and /ready on every service | Both | Z1, A1 | Z0: `common.service.create_app` (`test_service.py`); Z1: Zain's 7 services (`services/*/tests`, compose + cluster smoke); A1 pending |
+| [~] | GEN-8 | /health and /ready on every service | Both | Z1, A1 | Common probes plus the UI image probes. Direct API tests and the isolated nine-service smoke passed. Full S2 is pending. |
 | [~] | GEN-9 | Settings via env/ConfigMaps; no hard-coded localhost | Both | all | Z0: settings from env, no URL defaults (`test_settings.py`, `test_package_has_no_localhost`) |
 
 ## User capabilities
@@ -107,48 +107,48 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9 blocked; summary recounted from
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M4-1 | ≥ 3 sources | Ahmad | A3 | |
-| [ ] | M4-2 | Scheduled (CronJob) and on demand | Ahmad | A3 | |
-| [ ] | M4-3 | Per-source rate limits and failure handling | Ahmad | A3 | |
-| [ ] | M4-4 | Internet only through M5 | Ahmad | A3, A2 | |
+| [x] | M4-1 | ≥ 3 sources | Ahmad | A3 | A4 seeded and searched normalized evidence from HN, GitHub and YC. |
+| [~] | M4-2 | Scheduled (CronJob) and on demand | Ahmad | A3 | Real on-demand path, all three packaged Job commands and strict dev render verified. Live Calico Job pending. |
+| [x] | M4-3 | Per-source rate limits and failure handling | Ahmad | A3 | Scout tests cover page caps, 402 stop, 429 retry and defer, 451 denial and five-failure circuit. |
+| [~] | M4-4 | Internet only through M5 | Ahmad | A3, A2 | Real caller fixture traverses Scouts and Tools. CronJobs lack the Tools egress selector. Live Calico pending. |
 
 ## M5 Tool Layer
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M5-1 | Connectors | Ahmad | A2 | |
-| [ ] | M5-2 | Domain allow-list | Ahmad | A2 | |
-| [ ] | M5-3 | Rate limits | Ahmad | A2 | |
-| [ ] | M5-4 | robots.txt | Ahmad | A2 | |
-| [ ] | M5-5 | Cache | Ahmad | A2 | |
-| [ ] | M5-6 | Sanitiser stripping instructions aimed at models | Ahmad | A2 | |
-| [ ] | M5-7 | NetworkPolicy: only M5 reaches the internet | Ahmad | A2, A10 | |
-| [ ] | M5-8 | POST /fetch | Ahmad | A2 | |
+| [~] | M5-1 | Connectors | Ahmad | A2 | A2 public HN, GitHub and YC routes configured. Optional GraphQL and OAuth deferred to A3. |
+| [x] | M5-2 | Domain allow-list | Ahmad | A2 | Allow-list, DNS pinning, private address refusal and redirect fixtures in test_tools_a2.py. |
+| [x] | M5-3 | Rate limits | Ahmad | A2 | Per-host rate and GitHub hourly limits, provider RPM and concurrency. Rate fixtures passed. |
+| [x] | M5-4 | robots.txt | Ahmad | A2 | YC robots policy, deny/unavailable handling and redirect-cache recheck passed in fixtures. |
+| [x] | M5-5 | Cache | Ahmad | A2 | Separate fetch and zero-temperature LLM caches, cache identity and zero-work accounting tested. |
+| [x] | M5-6 | Sanitiser stripping instructions aimed at models | Ahmad | A2 | Preserves legitimate structured source text while removing markup and instruction patterns. Fixture verified. |
+| [~] | M5-7 | NetworkPolicy: only M5 reaches the internet | Ahmad | A2, A10 | Scoped Tools egress validated in rendered YAML. Live Calico proof pending. |
+| [x] | M5-8 | POST /fetch | Ahmad | A2 | Live approved Firebase returned 200 via M5. Contract and failure behavior covered by fixtures. |
 
 ## M6 Knowledge Base / M6i Ingestion
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M6-1 | Searchable memory; source of every evidence | Ahmad | A4 | |
-| [ ] | M6-2 | Hybrid search with reranking | Ahmad | A4 | |
-| [ ] | M6-3 | Filters by date, source, niche | Ahmad | A4 | |
-| [ ] | M6-4 | Card ids for citations | Ahmad | A4 | |
-| [ ] | M6-5 | Freshness and coverage tracking | Ahmad | A4 | |
+| [x] | M6-1 | Searchable memory; source of every evidence | Ahmad | A4 | Disposable pgvector and seeded corpus. Provenance and citation tests. |
+| [x] | M6-2 | Hybrid search with reranking | Ahmad | A4 | Keyword and cosine top 50, reciprocal-rank fusion and CPU MiniLM reranker. |
+| [x] | M6-3 | Filters by date, source, niche | Ahmad | A4 | Combined date/source/niche filter tested against pgvector. |
+| [x] | M6-4 | Card ids for citations | Ahmad | A4 | Stable card and chunk IDs verified on seed and replay. |
+| [x] | M6-5 | Freshness and coverage tracking | Ahmad | A4 | Source and niche counts, known-date freshness, actual last ingestion and index version. |
 | [ ] | M6-6 | Retrieval quality on ≥ 20 hand-written queries | Ahmad | A5 | |
-| [ ] | M6-7 | POST /search | Ahmad | A4 | |
-| [ ] | M6i-1 | Dedupe, chunk, embed, index | Ahmad | A4 | |
-| [ ] | M6i-2 | Repeatable without duplicates | Ahmad | A4 | |
-| [ ] | M6i-3 | ≥ 1,500 cards from ≥ 3 sources | Ahmad | A4 | |
-| [ ] | M6i-4 | ingestion_runs recorded | Ahmad | A4 | |
+| [x] | M6-7 | POST /search | Ahmad | A4 | Typed real M3 search client and 0–1 similarity. |
+| [x] | M6i-1 | Dedupe, chunk, embed, index | Ahmad | A4 | 1,648 unique cards and 2,296 real embedded chunks. |
+| [x] | M6i-2 | Repeatable without duplicates | Ahmad | A4 | Transactional replay/conflict tests and zero growth on snapshot repeat seed. |
+| [x] | M6i-3 | ≥ 1,500 cards from ≥ 3 sources | Ahmad | A4 | Local corpus has 658 HN, 376 GitHub and 614 YC cards. |
+| [x] | M6i-4 | ingestion_runs recorded | Ahmad | A4 | Committed ingestion_runs receipts verified across app restart. |
 
 ## M7 Niche and Trend Analyst
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M7-1 | Named niches (clustering) | Ahmad | A6 | |
-| [ ] | M7-2 | Monthly time series | Ahmad | A6 | |
-| [ ] | M7-3 | Rising / flat / saturated | Ahmad | A6 | |
-| [ ] | M7-4 | Gaps list feeding M8 and M9 | Ahmad | A6 | |
+| [x] | M7-1 | Named niches (clustering) | Ahmad | A6 | Seeded deterministic recompute produced 35 niches. |
+| [x] | M7-2 | Monthly time series | Ahmad | A6 | Twelve complete upstream-date months checked through M3 Peers. |
+| [x] | M7-3 | Rising / flat / saturated | Ahmad | A6 | Threshold and sparse-history fixtures passed. |
+| [x] | M7-4 | Gaps list feeding M8 and M9 | Ahmad | A6 | 75 candidate gaps and 85 resolved KB citations; actual Discover step checked. |
 
 ## M8 Idea Generator
 
@@ -214,10 +214,10 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9 blocked; summary recounted from
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M14-1 | Protected main + PRs | Ahmad | A0 | |
-| [ ] | M14-2 | GitHub Actions on every PR | Ahmad | A0 | |
-| [ ] | M14-3 | Jenkins for delivery | Ahmad | A0, A10 | |
-| [ ] | M14-4 | One Docker image per module | Both | Z1, A1 | |
+| [~] | M14-1 | Protected main + PRs | Ahmad | A0 | Branch reports protected. Admin confirmation of the required checks and review settings is pending. |
+| [~] | M14-2 | GitHub Actions on every PR | Ahmad | A0 | `.github/workflows/pr-checks.yml` passes actionlint. Hosted run evidence is tracked in the A0 PR. |
+| [~] | M14-3 | Jenkins for delivery | Ahmad | A0, A10 | `ci/jenkins/Dockerfile` builds. The polling skeleton is in `Jenkinsfile`. Live delivery awaits Jenkins setup and A10. |
+| [~] | M14-4 | One Docker image per module | Both | Z1, A1 | A1 adds seven separate source images. Discovery now lists 14. See A1 PR for hosted builds. |
 | [ ] | M14-5 | Full K8s deployment with rollout and rollback | Ahmad | A10 | |
 
 ## Data contracts
@@ -246,13 +246,13 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9 blocked; summary recounted from
 | [~] | API-P6 | POST /ideas/{id}/challenge, /whatif | Both | A8, Z8 | Z8: M3 side (`test_challenge.py`, `test_whatif.py`); gateway A8 |
 | [ ] | API-P7 | GET /ideas, /ideas/{id}/versions, /compare | Ahmad | A7, A8 | |
 | [~] | API-P8 | GET /metrics | Both | Z0, A8 | Z0: `/metrics` in `create_app`; gateway in A8 |
-| [ ] | API-I1 | M5 POST /fetch | Ahmad | A2 | |
-| [ ] | API-I2 | M6 POST /search | Ahmad | A4 | |
+| [x] | API-I1 | M5 POST /fetch | Ahmad | A2 | Typed POST /fetch with source policy, sanitisation and Content-Location. |
+| [x] | API-I2 | M6 POST /search | Ahmad | A4 | Real M3 and M9 client coverage against pgvector. |
 | [x] | API-I3 | M10 POST /score | Zain | Z4 | Z4: `POST /score`, spec Z4 C3 |
 | [x] | API-I4 | M11 POST /verdict, /whatif | Zain | Z2 | `test_api.py` |
 | [x] | API-I5 | M12 POST /check | Zain | Z6 | Z6: `services/critic/tests/unit/test_api.py` |
 | [x] | API-I6 | M13 POST /trace, GET /runs/{id}/trace | Zain | Z3 | `test_trace.py`, minikube smoke (spec Z3 C3) |
-| [~] | API-I7 | /health, /ready everywhere | Both | Z1, A1 | Z0: `/health`, `/ready` in `create_app`; services in Z1, A1 |
+| [~] | API-I7 | /health, /ready everywhere | Both | Z1, A1 | A1 endpoint probes verified in Python and the Compose smoke. Full S2 is pending. |
 
 ## Verdict rules
 
@@ -296,7 +296,7 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9 blocked; summary recounted from
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [~] | AO-1 | Tracing under one run id + replay command | Zain | Z3, Z7, Z10 | Z0 client; Z3 storage; Z7: M3 traces every step and decision under the run id; replay Z10 |
-| [~] | AO-2 | Budgets (tokens, pages, steps, cost) in orchestrator and tool layer | Both | Z7, A2 | Z3 caps; Z7 orchestrator enforcement (`test_budget.py`); tool layer A2 |
+| [~] | AO-2 | Budgets (tokens, pages, steps, cost) in orchestrator and tool layer | Both | Z7, A2 | Z7 enforcement plus A2 page/step/token/cost reservations. Workflow and approval context remain a cross-owner follow-up. |
 | [~] | AO-3 | Prompt and rubric registry; verdict records versions | Zain | Z3 | Z3: registry + version check; versions on verdicts since Z2; "new evaluation" per bump needs Z10 |
 | [ ] | AO-4 | Evaluation harness (agreement, confusion matrix, behaviour) as K8s Job + nightly Jenkins | Both | Z10, A10 | |
 | [ ] | AO-5 | Drift reports after each ingestion | Zain | Z10 | |
@@ -317,50 +317,50 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9 blocked; summary recounted from
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | ETH-1 | Official APIs first; terms + robots.txt read | Ahmad | A2, A3 | |
-| [ ] | ETH-2 | Per-domain rate limits, clear User-Agent, caching, back-off | Ahmad | A2 | |
-| [ ] | ETH-3 | No logins, no private data | Ahmad | A3 | |
+| [~] | ETH-1 | Official APIs first; terms + robots.txt read | Ahmad | A2, A3 | A2 enforces approved routes and YC robots policy. A3 uses approved Algolia HN API, anonymous GitHub REST and YC OSS JSON. See D-029. |
+| [x] | ETH-2 | Per-domain rate limits, clear User-Agent, caching, back-off | Ahmad | A2 | Source pacing, cooldown, bounded retries and cache tested with fixed User-Agent. |
+| [x] | ETH-3 | No logins, no private data | Ahmad | A3 | Anonymous public routes only and repo and PR filters covered in Scout tests. No keys used during live smoke. |
 | [ ] | ETH-4 | Every card keeps source + URL; verdict card links them | Both | A4, A9 | |
-| [~] | ETH-5 | Fetched text is data, never obeyed | Both | A2, Z6 | Z6: M12 scan, M9 filter and evidence-as-data judge prompt; M5 sanitiser is A2 |
-| [ ] | ETH-6 | Card data snapshot | Ahmad | A4 | |
+| [~] | ETH-5 | Fetched text is data, never obeyed | Both | A2, Z6 | Z6 scan plus A2 sanitizer and injection metrics. Connector/corpus provenance work follows. |
+| [x] | ETH-6 | Card data snapshot | Ahmad | A4 | Checksummed cards-20261129.jsonl.gz clean and repeat seed verified. |
 
 ## Platform
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | |
+| [~] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | `docs/setup.md` §12 names the three checks. Admin verification and enforcement pending. |
 | [ ] | GIT-2 | One issue per task, linked to PR | Both | all | |
 | [ ] | GIT-3 | Conventional commits | Both | all | |
 | [ ] | GIT-4 | Deliberate merge conflict resolved in a PR | Both | A10, Z11 | |
 | [ ] | GIT-5 | Repo layout per Guide §4.1 | Both | baseline | |
-| [ ] | LOC-1 | Local K8s enforcing NetworkPolicy (minikube + Calico) | Ahmad | A0 | |
-| [ ] | LOC-2 | docker-compose.yml for dev | Ahmad | A0 | |
+| [~] | LOC-1 | Local K8s enforcing NetworkPolicy (minikube + Calico) | Ahmad | A0 | Dedicated Minikube/Calico commands in `docs/setup.md` §6. Live proof pending on a suitable host. |
+| [x] | LOC-2 | docker-compose.yml for dev | Ahmad | A0 | Root Compose validates. Six isolated integration tests and Postgres/Redis persistence passed. |
 | [ ] | LOC-3 | .env.example | Both | baseline | |
 | [ ] | LOC-4 | README starts the system with a short command list | Both | A10, Z12 | |
-| [~] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Z1: 7 images (`services/*/Dockerfile`); A1 pending |
-| [~] | DOCK-2 | Multi-stage, non-root, pinned, .dockerignore | Both | Z1, A1 | Z1: Zain's 7 images, uid 10001, base pinned by digest (`test_packaging.py`); A1 pending |
-| [ ] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | |
-| [ ] | DOCK-4 | Scanned in CI | Ahmad | A0 | |
-| [ ] | CI-1 | Lint + type checks | Ahmad | A0 | |
-| [ ] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | |
+| [~] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Fourteen Dockerfiles discovered. See A1 PR for the hosted build matrix. |
+| [~] | DOCK-2 | Multi-stage, non-root, pinned, .dockerignore | Both | Z1, A1 | All seven A1 Dockerfiles checked for pinned multi-stage images and non-root users. See A1 PR for builds. |
+| [~] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | Dev pins for the seven A1 images are in `k8s/overlays/dev/a1/`. Publication is pending. |
+| [~] | DOCK-4 | Scanned in CI | Ahmad | A0 | Pinned Trivy checks CRITICAL findings in the PR matrix. See A0 PR for hosted results. |
+| [~] | CI-1 | Lint + type checks | Ahmad | A0 | Ruff and mypy pass locally. GitHub enforcement is pending. |
+| [x] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | Default pytest: 1,801 passed locally. Enforcement tracked under GIT-1. |
 | [ ] | CI-3 | UI component tests | Ahmad | A9 | |
 | [ ] | CI-4 | Retrieval quality gate | Ahmad | A5 | |
-| [ ] | CI-5 | Docker build + image scan | Ahmad | A0 | |
-| [ ] | CI-6 | K8s manifest validation | Ahmad | A0 | |
+| [~] | CI-5 | Docker build + image scan | Ahmad | A0 | Image discovery and workflow lint pass locally. See A0 PR for hosted results. |
+| [x] | CI-6 | K8s manifest validation | Ahmad | A0 | Strict kubeconform: 39 valid. Invalid Service fixture rejected. |
 | [ ] | JEN-1 | Jenkinsfile: checkout, build+tag SHA, push, deploy, smoke, nightly eval vs baseline | Ahmad | A10 | |
 | [ ] | JEN-2 | Failure stops pipeline, nothing deployed | Ahmad | A10 | |
-| [ ] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | |
-| [ ] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | |
-| [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Z1: `k8s/base/<svc>.yaml` for Zain's 7; A1 pending |
-| [ ] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | |
-| [ ] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | |
-| [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2 verdict-config; Z3 budgets, rubrics, prompts ConfigMaps; Secrets and the rest A0 |
-| [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | Z1: probes and initial requests/limits on Zain's 7; measured values in Z11, A10 |
+| [~] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | Tooling image builds. Jenkins Secret file and live connectivity check pending on delivery host. |
+| [~] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | `Jenkinsfile` declares pollSCM. Live poll evidence pending. |
+| [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Fourteen service Deployments and Services render. A1 overlay passed strict schema checks. Full S2 is pending. |
+| [~] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | Dev store PVCs render and pass schema. Live binding and restart proof pending. |
+| [~] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | A4 seed and publishing Scout Jobs pass strict schema. Live Calico remains pending. |
+| [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2/Z3 ConfigMaps plus A0 Secret helper and references. Live provisioning pending. |
+| [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | A1 declares probes and initial requests/limits for all seven services. Live measurements are later-phase work. |
 | [ ] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | |
-| [ ] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | |
+| [~] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | A0 default deny and A2 Tools-only HTTPS exception validated structurally. Live check pending. |
 | [ ] | K8S-8 | RollingUpdate maxUnavailable 0; rollback demonstrated | Ahmad | A10 | |
-| [ ] | K8S-9 | Ingress single entry | Ahmad | A0 | |
-| [ ] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | |
+| [~] | K8S-9 | Ingress single entry | Ahmad | A0 | A1 provides both backends and matching tiers. Compose checked the packaged UI proxy. The cluster Ingress check is pending. |
+| [~] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | Context-checked scripts/netpol_test.sh added. Pending a dedicated Calico host. |
 | [~] | K8S-11 | Non-root, pinned image on every workload | Both | all | Z1: Zain's 7 (`test_packaging.py::test_manifest_workload_standards`); other workloads pending |
 | [~] | K8S-12 | Traces to stdout + trace volume; metrics; dashboard | Zain | Z3 | Z0 stdout JSON lines; Z3 PVC `traces`, metrics, `/summary`; dashboard page A9 |
 
@@ -385,7 +385,7 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9 blocked; summary recounted from
 | [ ] | AVOID-5 | No model/scout calls from browser; no localhost in images | Both | A9, all | |
 | [ ] | AVOID-6 | Retrieval tested by metrics; chunks keep card id | Ahmad | A4, A5 | |
 | [x] | AVOID-7 | No renamed copies; ideas respect hours | Zain | Z8 | `services/orchestrator/tests/unit/test_discover.py` (renamed copy, hours) |
-| [~] | AVOID-8 | Thin end-to-end on K8s early (walking skeleton) | Both | Z1, A0, A1 | Z1: thin version of Zain's services on K8s with a stub run end to end (spec Z1 C3); A0, A1 pending |
+| [~] | AVOID-8 | Thin end-to-end on K8s early (walking skeleton) | Both | Z1, A0, A1 | A1 Compose smoke reached real M3/M11 and returned a schema-valid card. Full Calico S2 is pending. |
 
 ## Screenshots (SUB-3)
 

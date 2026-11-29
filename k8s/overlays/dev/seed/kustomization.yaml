@@ -1,0 +1,8 @@
+# Apply after Postgres and the A4 KB Deployment are ready.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: idea-validator
+components:
+  - ../kb-image
+resources:
+  - seed-job.yaml

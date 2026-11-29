@@ -1,0 +1,14 @@
+# Local development (LOC-2).
+services:
+  gateway:
+    build:
+      context: ../..
+      dockerfile: services/gateway/Dockerfile
+    image: idea-validator-gateway:${IMAGE_TAG:-dev}
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      GATEWAY_DEMO_MODE: ${GATEWAY_DEMO_MODE:-true}
+      ORCHESTRATOR_URL: ${ORCHESTRATOR_URL:-http://orchestrator:8000}
+      PROFILE_URL: ${PROFILE_URL:-http://profile:8000}

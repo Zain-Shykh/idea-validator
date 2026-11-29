@@ -1,0 +1,47 @@
+# Overrides for an isolated A1 demo. Only the built UI binds a host port.
+services:
+  ui:
+    ports: !override ["127.0.0.1::8080"]
+    environment:
+      UI_API_BASE_URL: /api
+  gateway:
+    ports: !reset []
+    environment:
+      GATEWAY_DEMO_MODE: "true"
+      PROFILE_URL: http://profile:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+  profile:
+    ports: !reset []
+    environment:
+      PROFILE_DEMO_MODE: "true"
+  analyst:
+    environment:
+      ANALYST_FIXTURE: "true"
+    depends_on: !reset {}
+  kb:
+    ports: !reset []
+    depends_on: !reset {}
+    environment:
+      KB_FIXTURE: "true"
+  scouts:
+    ports: !reset []
+    environment:
+      SCOUTS_PUBLISH_ENABLED: "false"
+  orchestrator:
+    ports: !reset []
+    environment:
+      ORCH_READY_REQUIRES: profile,verdict
+      ORCH_SCORER_TIMEOUT_S: 8
+      PROFILE_URL: http://profile:8000
+      KB_URL: http://kb:8000
+      SCOUTS_URL: http://scouts:8000
+      AGENTOPS_URL: ""
+  verdict:
+    ports: !reset []
+  critic:
+    ports: !reset []
+    environment:
+      KB_URL: http://kb:8000
+      AGENTOPS_URL: ""
+  redis:
+    ports: !reset []
