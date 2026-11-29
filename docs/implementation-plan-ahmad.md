@@ -9,7 +9,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A2 | M5 Tool Layer | In review (draft) |
 | A3 | M4 Scouts | Draft PR #33. Calico Job acceptance pending. |
 | A4 | M6 KB + M6i ingestion | In review. Local S3 corpus and seed verified. Calico Jobs pending. |
-| A5 | Retrieval evaluation | Planned |
+| A5 | Retrieval evaluation | In progress |
 | A6 | M7 Niche & Trend Analyst | Planned |
 | A7 | M2 Profile/Session/Cache | Planned |
 | A8 | M1 Gateway | Planned |
