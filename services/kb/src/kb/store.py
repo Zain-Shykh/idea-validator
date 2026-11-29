@@ -297,6 +297,12 @@ class Store:
             )
 
     def search(self, request: SearchRequest) -> SearchResponse:
+        version, rankings = self.rankings(request)
+        variant = "rrf_minilm" if request.rerank else "rrf"
+        return SearchResponse(index_version=version, results=rankings[variant][: request.k])
+
+    def rankings(self, request: SearchRequest) -> tuple[str, dict[str, list[SearchResult]]]:
+        """Return full candidate rankings so evaluation and the API share the same code."""
         filters = request.filters
         if filters.date_from and filters.date_to and filters.date_from > filters.date_to:
             raise ApiError(422, "INVALID_DATE_RANGE", "date_from must be on or before date_to")
@@ -351,26 +357,34 @@ class Store:
                 scores[row["id"]] += 1 / (60 + position)
                 rows[row["id"]] = row
         candidates = sorted(rows, key=lambda key: (-scores[key], key))
+        reranked_candidates = candidates
         if request.rerank and candidates:
             head = candidates[:30]
             reranked = self.model.rerank(request.query, [rows[key]["excerpt"] for key in head])
             if len(reranked) != len(head) or not all(math.isfinite(score) for score in reranked):
                 raise ValueError("Invalid reranker response")
             ranks = dict(zip(head, reranked, strict=True))
-            candidates = (
+            reranked_candidates = (
                 sorted(head, key=lambda key: (-ranks[key], -scores[key], key)) + candidates[30:]
             )
-        return SearchResponse(
-            index_version=version,
-            results=[
-                SearchResult(
-                    **evidence(rows[key]).model_dump(),
-                    score=max(0.0, min(1.0, rows[key]["similarity"])),
-                    card_name=rows[key]["name"],
-                )
-                for key in candidates[: request.k]
-            ],
-        )
+        ranked_ids = {
+            "keyword": [row["id"] for row in keyword],
+            "vector": [row["id"] for row in semantic],
+            "rrf": candidates,
+        }
+        if request.rerank:
+            ranked_ids["rrf_minilm"] = reranked_candidates
+        results = {
+            key: SearchResult(
+                **evidence(row).model_dump(),
+                score=max(0.0, min(1.0, row["similarity"])),
+                card_name=row["name"],
+            )
+            for key, row in rows.items()
+        }
+        return version, {
+            method: [results[key] for key in ids] for method, ids in ranked_ids.items()
+        }
 
     def get_evidence(self, ids: list[str]) -> EvidenceResponse:
         with self.engine.connect() as conn:

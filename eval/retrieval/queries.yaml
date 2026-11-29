@@ -1,0 +1,87 @@
+- id: q01
+  query: PostgreSQL backup restore verification
+  relevant: Tools that restore or validate PostgreSQL backups, beyond generic database hosting.
+- id: q02
+  query: OpenTelemetry distributed tracing
+  relevant: Projects that instrument, ingest, or explore distributed traces using OpenTelemetry.
+  filters: {sources: [github]}
+- id: q03
+  query: DuckDB
+  relevant: DuckDB itself or integrations specifically built around DuckDB.
+  filters: {sources: [hackernews, github]}
+- id: q04
+  query: How can I understand why a web request is slow across several services?
+  relevant: Request tracing or service latency diagnosis, beyond unrelated infrastructure monitoring.
+- id: q05
+  query: Turn tabular files into a dashboard without building a backend
+  relevant: Tools that visualize or publish dashboards directly from spreadsheets, CSVs, or similar files.
+- id: q06
+  query: Replay production traffic safely before a release
+  relevant: Request capture/replay, traffic shadowing, or test tooling that reproduces real request patterns.
+  filters: {sources: [github]}
+- id: q07
+  query: Practice speaking another language with immediate corrections
+  relevant: Interactive spoken-language practice that offers feedback on pronunciation or conversation.
+  filters: {sources: [yc]}
+- id: q08
+  query: Prevent a leaked API key from reaching a public repository
+  relevant: Pre-commit secret detection, repository credential scanning, or tools that block leaked secrets.
+  filters: {sources: [github, hackernews]}
+- id: q09
+  query: migration preview for schema changes
+  relevant: Database migration tools that preview, test, or safely apply schema changes.
+  filters: {sources: [github], date_from: '2024-01-01'}
+- id: q10
+  query: flaky tests intermittent failures
+  relevant: Tools that identify, reproduce, diagnose, or manage intermittent automated test failures.
+- id: q11
+  query: Local-first notes that synchronize while avoiding a central service
+  relevant: Note-taking or document tools designed for local ownership and peer-to-peer or decentralized sync.
+  filters: {sources: [hackernews]}
+- id: q12
+  query: Teach programming by letting students run code in a browser
+  relevant: Programming education platforms that provide browser-based execution or coding exercises.
+- id: q13
+  query: automated invoice reconciliation
+  relevant: Products that match invoices to payments, purchase orders or ledger entries automatically.
+  filters: {sources: [yc]}
+- id: q14
+  query: database query performance regression detection
+  relevant: Monitoring or testing that detects slowdowns or regressions specifically in database queries.
+- id: q15
+  query: accessibility checks for UI changes
+  relevant: Testing tools for accessibility problems in interfaces or UI changes.
+  filters: {sources: [github, hackernews], date_from: '2024-01-01', date_to: '2026-11-29'}
+- id: q16
+  query: Feature request for redacting sensitive fields in logs
+  relevant: A reported limitation or requested improvement concerning masking sensitive fields in logs.
+  filters: {sources: [github], niches: [complaint]}
+- id: q17
+  query: Missing alerts when a scheduled database backup fails
+  relevant: A public issue requesting failed backup alerts or describing a lack of visibility into backup failures.
+  filters: {sources: [github], niches: [complaint], date_from: '2024-01-01'}
+- id: q18
+  query: Compare infrastructure configuration between test and production
+  relevant: Tools that detect or visualize configuration differences or drift across environments.
+- id: q19
+  query: Privacy-friendly analytics for a small website
+  relevant: Web analytics products that explicitly minimize cookies, tracking, or personal data collection.
+  filters: {sources: [hackernews], date_from: '2024-01-01'}
+- id: q20
+  query: Customer support tickets grouped into common complaints
+  relevant: Products that organize support tickets into themes or detect recurring complaints.
+  filters: {sources: [yc]}
+- id: q21
+  query: browser automation for end-to-end testing
+  relevant: Tools or frameworks that automate browser interaction for end-to-end tests.
+  filters: {sources: [github]}
+- id: q22
+  query: Build a searchable catalogue of physical museum exhibits from audio guides
+  relevant: Museum catalogue tools that transcribe or index audio guides and make exhibits discoverable.
+- id: q23
+  query: visual explorer for dependency graphs
+  relevant: Tools that display navigable dependency graphs between packages, modules, or services.
+  filters: {sources: [github, hackernews]}
+- id: q24
+  query: Reproducible database development environments seeded with test data
+  relevant: Tools that provision repeatable development databases and load fixture or sample datasets.
