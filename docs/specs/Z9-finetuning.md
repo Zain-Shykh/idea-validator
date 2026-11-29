@@ -263,7 +263,13 @@ spreadsheet: do not); the fake guard relies on flags, so a fake server given as 
 - The committed-data tests skip until data exists (they were run once against a temporary fake split).
 
 ### C4. Measurements
-None. There is no model, data or training run to measure.
+No model or training run to measure yet.
+
+**Data run (2026-11-29/30, branch `feat/z9-data`, KB `kb-61`):** 550 candidates from 100 ideas.
+497 drafts by `gemini-flash-lite-latest`: 95 rejected, most for an extra field in the reply; 53 not
+drafted (rate limit). 402 usable, 360 assembled. Every level 0–5 and every dimension is present
+overall, but **not per dimension**: demand_pain has only levels 0–2, competition only 3–5, learning
+no 5, differentiation almost no 5. The tuned model gets no examples of the missing cells.
 
 ### Acceptance criteria
 A4 rows 1–11 (code) pass. **O1–O7 are not met:**

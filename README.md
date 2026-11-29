@@ -74,7 +74,7 @@ Checks: `ruff check . && ruff format --check . && mypy libs services jobs/finetu
 
 Tests: `pytest -q` (unit + contract) · `pytest -m integration` (needs `docker compose up -d postgres redis`; the AgentOps tests also need `AGENTOPS_TEST_DATABASE_URL`, docs/setup.md §5) · UI: `cd services/ui && npm test`.
 
-Fine-tuning the scorer (data scripts, Colab notebook, comparison): [`jobs/finetune/README.md`](jobs/finetune/README.md). No data or tuned model exists yet.
+Fine-tuning the scorer (data scripts, Colab notebook, comparison): [`jobs/finetune/README.md`](jobs/finetune/README.md). The drafted dataset exists; no hand checks or tuned model yet.
 
 For Scout sources, a bounded live sample, scheduled Job verification and the A4 receiver, see [A3 Scouts setup](docs/setup.md#a3-scouts-and-the-a4-receiver).
 

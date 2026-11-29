@@ -130,5 +130,7 @@ def test_command_uses_the_fake_backend_from_the_environment(
     assert "labelled 1" in capsys.readouterr().out
     assert "FAKE reply" not in (tmp_path / "drafts.trace.log").read_text()
     # and never into the real data folder
-    assert main([*args[:2], "--out", str(DATA_DIR / "drafts.jsonl")]) == 1
-    assert not (DATA_DIR / "drafts.jsonl").exists()
+    real = DATA_DIR / "drafts.jsonl"
+    before = real.read_bytes() if real.exists() else None
+    assert main([*args[:2], "--out", str(real)]) == 1
+    assert (real.read_bytes() if real.exists() else None) == before

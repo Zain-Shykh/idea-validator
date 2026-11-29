@@ -1,9 +1,10 @@
 # Fine-tuning data
 
-**Empty on purpose.** Nothing has been generated yet: the real knowledge base, the teacher model and
-the hand checks were not available when the pipeline was written. Files appear here only from the
-steps in [`../README.md`](../README.md), run on real data. The scripts refuse to write output of a
-fake knowledge base or fake model into this folder.
+Generated on the real knowledge base (`kb-61`) by the steps in [`../README.md`](../README.md):
+550 candidates, 497 teacher drafts (`gemini-flash-lite-latest`, 95 rejected, 53 not drafted
+because of a rate limit) and 360 assembled rows. **No row is hand-checked yet**, so there is no
+`checked.csv` or split. The labels are model drafts. The scripts refuse to write output of a fake
+knowledge base or fake model into this folder.
 
 | File | Written by |
 |------|-----------|

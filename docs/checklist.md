@@ -7,12 +7,12 @@
 
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
-| Zain | 89 | 66 | 16 |
+| Zain | 89 | 69 | 13 |
 | Ahmad | 77 | 30 | 20 |
 | Both | 54 | 0 | 33 |
-| **Total** | **220** | **96** | **69** |
+| **Total** | **220** | **99** | **66** |
 
-_Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
+_Last updated 2026-11-30 (Z9 dataset drafted and assembled; no hand checks). A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
 
 ## Phase completion
 
@@ -230,7 +230,7 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | [x] | DATA-4 | Dimension score schema | Zain | Z0 | `test_contracts.py::test_guide_example_validates` |
 | [x] | DATA-5 | Verdict schema (+missing, gate_details, flips) | Zain | Z0, Z2 | `test_contracts.py::test_guide_example_validates` |
 | [x] | DATA-6 | Trace record schema | Zain | Z0 | `test_contracts.py::test_guide_example_validates` |
-| [~] | DATA-7 | Fine-tuning JSONL format | Zain | Z9 | Z0: schema. Z9: builder writes it (`test_build_dataset.py`); no data yet |
+| [x] | DATA-7 | Fine-tuning JSONL format | Zain | Z9 | Z0: schema. Z9: `jobs/finetune/data/all.jsonl`, 360 rows (`test_build_dataset.py`, `test_committed_data.py`) |
 | [x] | DATA-8 | Rubric files: anchors 0–5 + example per level | Zain | Z3 | `rubrics/*.yaml`, `test_registry.py::test_repo_rubrics_are_complete` |
 | [ ] | DATA-9 | Storage model (app, kb, ops, Redis, files) | Both | A4, A7, Z3 | |
 
@@ -283,10 +283,10 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [x] | FT-1 | Cheaper/faster/consistent goal stated | Zain | Z9 | Z9: `jobs/finetune/README.md`, spec Z9 A1 |
-| [~] | FT-2 | ≥ 300 examples, all dims, all levels | Zain | Z9 | Z9: sampling and stratified assembly (`test_build_dataset.py`); no data yet (spec Z9 C6) |
-| [~] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: drafting and terminal review (`test_draft_labels.py`, `test_review.py`); no drafts or hand checks yet |
+| [x] | FT-2 | ≥ 300 examples, all dims, all levels | Zain | Z9 | Z9: 360 rows from the real KB, all dimensions and levels overall (`data/report.json`); gaps per dimension in spec Z9 C4 |
+| [~] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: 497 drafts by `gemini-flash-lite-latest` (Z9-21); no hand checks yet |
 | [~] | FT-4 | Split by idea; no labelled-set ideas in training | Zain | Z9 | Z9: split and leakage assertions (`test_split.py`); not run on real data |
-| [~] | FT-5 | JSONL messages format | Zain | Z9 | Z9: rows validate as `FineTuneExample` and equal the served prompt (`test_build_dataset.py`); no data file yet |
+| [x] | FT-5 | JSONL messages format | Zain | Z9 | Z9: `all.jsonl` rows validate as `FineTuneExample` and equal the served prompt (`test_build_dataset.py`) |
 | [~] | FT-6 | LoRA/QLoRA 1B–3B on free GPU; settings recorded | Zain | Z9 | Z9: `train_config.yaml`, `train.ipynb` (stub libraries only); no GPU run, no loss curves |
 | [~] | FT-7 | Merge, GGUF, served behind /score; validate/retry/fallback | Zain | Z4, Z9 | Z4: GGUF served behind `/score` with validate/retry/fallback. Z9: export steps and `k8s-lora` component; no tuned model yet |
 | [~] | FT-8 | Comparison table (MAE, within-1, valid JSON, real ids, latency, cost) + failure case | Zain | Z9 | Z9: `evaluate.py` (`test_evaluate.py`); no comparison run, no failure case |

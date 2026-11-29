@@ -4,9 +4,9 @@ Scripts, settings and commands for a QLoRA fine-tune of Qwen2.5-1.5B-Instruct. T
 cheaper, faster, more consistent scorer that follows our rubric format and evidence rule, not a
 smarter one.
 
-> **No data, weights or results exist yet.** The code is tested with a fake knowledge base, fake
-> models and stub ML libraries only. The notebook has never run on a GPU. See the owner runbook in
-> [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
+> **Status:** candidates, teacher drafts and the 360-row dataset exist ([`data/`](data/README.md)).
+> **No hand checks, split, weights or results exist yet.** The notebook has never run on a GPU. See
+> the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
 
 ## Pipeline
 

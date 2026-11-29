@@ -411,7 +411,7 @@ flowchart LR
 
 ## Z9 — M10t Fine-tuning pipeline + model comparison
 
-- **Status:** Blocked (no real KB (S3), no Colab/Kaggle GPU, no Gemini key, no human label checks; owner runbook in spec C6) · **Spec:** `docs/specs/Z9-finetuning.md` · **Branch:** `feat/z9-finetuning`
+- **Status:** Blocked (hand checks, Colab/Kaggle training and cluster steps are open; owner runbook in spec C6) · **Spec:** `docs/specs/Z9-finetuning.md` · **Branch:** `feat/z9-finetuning`
 - **Requirements:** M10t-1, M10t-2, FT-1..8, M10-1, M10-4, M10-5, DATA-7, SUB-2e, SS-18
 - **Depends on:** Z5 (features/evidence code), **S3** (real KB with ≥ 1,500 cards). Ahmad checks ≥ 20 labels (shared task). **Unblocks:** S6.
 
@@ -429,7 +429,7 @@ flowchart LR
 **Deliverables.** `jobs/finetune/**` (data + scripts + notebook + config + documented commands), results JSON, release asset, model image.
 
 **Acceptance criteria.**
-- [ ] `all.jsonl` ≥ 300 examples in the DATA-7 format; all six dimensions and all levels 0–5 present (report counts). — *blocked: S3, Gemini key (code ready)*
+- [x] `all.jsonl` ≥ 300 examples in the DATA-7 format; all six dimensions and all levels 0–5 present (report counts). — *360 rows, `jobs/finetune/data/report.json`; drafted labels, not hand-checked*
 - [ ] ≥ 60 examples marked `checked_by` (with both names present); checked examples are the test set. — *blocked: hand checks (code ready)*
 - [ ] Split test proves no idea leakage and no labelled-set ideas in training. — *assertions pass on fake fixtures only; not on real data*
 - [ ] Training settings and loss curves committed; notebook runs top-to-bottom on a free T4. — *settings committed; no GPU run, no curves*
@@ -448,6 +448,7 @@ flowchart LR
 | 2026-11-28 01:29 | Tests | Testing subagent: 5 bugs, all fixed; 1941 passed, 2 skipped |
 | 2026-11-28 01:31 | Blocked | **No dataset, labels, checks, training run, metrics or comparison.** Needs: real KB (S3), Gemini key, hand checks by Zain (≥ 40) and Ahmad (≥ 20), `eval/labelled/ideas.jsonl`, free T4, then export and cluster. Steps: spec Z9 C6 |
 | 2026-11-28 01:31 | PR | Draft PR [#21](https://github.com/Zain-Shykh/idea-validator/pull/21) against `feat/z8-ideation-discover`; no acceptance criterion below is met yet |
+| 2026-11-30 00:05 | Data | Branch `feat/z9-data` (`main` merged). Runbook C6 steps 4–6 on the real KB: 550 candidates, 497 drafts with `agent-cheap` (Z9-21), 402 usable, 360 assembled. Next: hand checks (steps 7–8) |
 
 ---
 
