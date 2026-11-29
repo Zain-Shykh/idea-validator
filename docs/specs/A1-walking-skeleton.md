@@ -57,3 +57,15 @@ The dedicated dev deployment opts into unauthenticated demo sessions. Sessions a
 ### A10. Risks
 
 The Codespace has two CPUs and no project Minikube profile. Full S2 requires the dedicated host, Secrets and available workload/model images.
+
+## Part B — Plan
+
+| Order | Work | Verification |
+|---|---|---|
+| 1 | Implement and test the five internal API fixtures and the gateway | Focused probe, contract and ownership tests |
+| 2 | Build the React/Vite/TypeScript demo and runtime proxy | UI tests, type check, build and image HTTP |
+| 3 | Register Compose, manifests and SHA pins | Strict schema, discovery and packaging tests |
+| 4 | Run the isolated smoke and a separate review, then fix and rerun | Real hops, schema-valid card and negative tests |
+| 5 | Record evidence and open a stacked PR | CI and remaining S2 handoff |
+
+Commit each slice conventionally. Update the checklist, plan, deviations and AI log after verification. A1 is accepted when the criteria above are evidenced and reviewed.
