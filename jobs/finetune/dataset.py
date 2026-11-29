@@ -41,6 +41,10 @@ LABELLED = ROOT / "eval/labelled/ideas.jsonl"
 GROUP_SIMILARITY = 0.8
 LABELLED_SIMILARITY = 0.6
 
+# an AI's checks live in their own file, so they can never pass as a person's (Z9-23)
+HUMAN_CHECKS = "checked.csv"
+AI_CHECKS = "ai_checked.csv"
+AI_PREFIX = "AI:"
 CHECK_COLUMNS = (
     "item_id", "checked_by", "checked_at", "action", "score", "confidence", "evidence_ids",
     "reason",

@@ -7,12 +7,12 @@
 
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
-| Zain | 89 | 69 | 13 |
+| Zain | 89 | 70 | 12 |
 | Ahmad | 77 | 30 | 20 |
 | Both | 54 | 0 | 33 |
-| **Total** | **220** | **99** | **66** |
+| **Total** | **220** | **100** | **65** |
 
-_Last updated 2026-11-30 (Z9 dataset drafted and assembled; no hand checks). A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
+_Last updated 2026-11-30 (Z9 dataset split; test labels AI-checked, not hand-checked). A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
 
 ## Phase completion
 
@@ -284,8 +284,8 @@ _Last updated 2026-11-30 (Z9 dataset drafted and assembled; no hand checks). A4 
 |:----:|----|-------------|-------|-------|----------|
 | [x] | FT-1 | Cheaper/faster/consistent goal stated | Zain | Z9 | Z9: `jobs/finetune/README.md`, spec Z9 A1 |
 | [x] | FT-2 | ≥ 300 examples, all dims, all levels | Zain | Z9 | Z9: 402 rows from the real KB, all dimensions and levels overall (`data/report.json`); gaps per dimension in spec Z9 C4 |
-| [~] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: 497 drafts by `gemini-flash-lite-latest` (Z9-21); Zain 202 rows (Z9-22), Ahmad 0 of 20 |
-| [~] | FT-4 | Split by idea; no labelled-set ideas in training | Zain | Z9 | Z9: split and leakage assertions (`test_split.py`); not run on real data |
+| [~] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: 497 drafts by `gemini-flash-lite-latest` (Z9-21); 62 rows **AI-checked, not hand-checked** (Z9-23, D-032). The hand-check requirement is not met |
+| [x] | FT-4 | Split by idea; no labelled-set ideas in training | Zain | Z9 | Z9: real split 293 train / 38 val / 62 test by idea; leakage assertions pass on the committed files (`test_committed_data.py`) |
 | [x] | FT-5 | JSONL messages format | Zain | Z9 | Z9: `all.jsonl` rows validate as `FineTuneExample` and equal the served prompt (`test_build_dataset.py`) |
 | [~] | FT-6 | LoRA/QLoRA 1B–3B on free GPU; settings recorded | Zain | Z9 | Z9: `train_config.yaml`, `train.ipynb` (stub libraries only); no GPU run, no loss curves |
 | [~] | FT-7 | Merge, GGUF, served behind /score; validate/retry/fallback | Zain | Z4, Z9 | Z4: GGUF served behind `/score` with validate/retry/fallback. Z9: export steps and `k8s-lora` component; no tuned model yet |

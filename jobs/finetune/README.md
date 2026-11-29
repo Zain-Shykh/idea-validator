@@ -4,9 +4,9 @@ Scripts, settings and commands for a QLoRA fine-tune of Qwen2.5-1.5B-Instruct. T
 cheaper, faster, more consistent scorer that follows our rubric format and evidence rule, not a
 smarter one.
 
-> **Status:** candidates, teacher drafts, the 402-row dataset and Zain's checks (see Z9-22) exist
-> ([`data/`](data/README.md)). **No checks by Ahmad, split, weights or results exist yet.** The notebook has never run on a GPU. See
-> the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
+> **Status:** the dataset and split exist ([`data/`](data/README.md)). **The test labels are
+> AI-checked, not hand-checked** (Z9-23). No weights or results exist yet. The notebook has never run
+> on a GPU. See the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
 
 ## Pipeline
 
@@ -42,6 +42,13 @@ python jobs/finetune/split.py
 To try the scripts without a KB, use `sample --fake-cards eval/fixtures/*cards*.jsonl --out
 /tmp/ft/candidates.jsonl`. Anything made from fake input is flagged, and the scripts refuse to write
 it into `data/` or `eval/results/`.
+
+## AI-checked mode
+
+`split.py --ai-checked` reads `ai_checked.csv` instead of `checked.csv`. Every checker name there
+starts with `AI:`, the per-person quotas do not apply, and `split-report.json` and the comparison
+say the labels are AI-checked. Neither file accepts the other's checkers. This mode does not meet
+FT-3.
 
 ## Rules the code enforces
 

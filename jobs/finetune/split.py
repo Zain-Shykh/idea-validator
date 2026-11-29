@@ -16,8 +16,11 @@ from typing import Any
 
 from common.contracts.agents import FineTuneExample
 from dataset import (
+    AI_CHECKS,
+    AI_PREFIX,
     DATA_DIR,
     GROUP_SIMILARITY,
+    HUMAN_CHECKS,
     LABELLED,
     Check,
     DataError,
@@ -110,6 +113,7 @@ def split(
     *,
     min_checked: int = MIN_CHECKED,
     quotas: Mapping[str, int] = QUOTAS,
+    ai_checked: bool = False,
 ) -> dict[str, Any]:
     labelled = load_labelled(labelled_path)
     if not labelled:
@@ -120,8 +124,16 @@ def split(
     examples, items = load_dataset(folder)
     fake = any(i.fake for i in items.values())
     guard_output(folder / "train.jsonl", fake)
-    checks = read_checks(folder / "checked.csv")
+    checks_file = AI_CHECKS if ai_checked else HUMAN_CHECKS
+    checks = read_checks(folder / checks_file)
     kept = _checked(checks, items)
+    if wrong := [c for c in checks.values() if c.checked_by.startswith(AI_PREFIX) != ai_checked]:
+        raise DataError(
+            f"{checks_file}: {len(wrong)} rows by {wrong[0].checked_by!r}: AI checkers are named "
+            f"{AI_PREFIX}<model> and belong in {AI_CHECKS}, people in {HUMAN_CHECKS}"
+        )
+    if ai_checked:
+        quotas = {}  # the per-person shares are about people
     by_name = Counter(c.checked_by.casefold() for c in kept.values())
     shortfalls = [
         f"{name} checked {by_name[name.casefold()]}, needs {needed}"
@@ -129,7 +141,7 @@ def split(
         if by_name[name.casefold()] < needed
     ]
     if len(kept) < min_checked:
-        shortfalls.insert(0, f"{len(kept)} hand-checked rows, need {min_checked}")
+        shortfalls.insert(0, f"{len(kept)} checked rows, need {min_checked}")
     if shortfalls:
         raise DataError("not enough hand checks: " + "; ".join(shortfalls))
 
@@ -187,9 +199,11 @@ def split(
         "test_rows_by_dimension": dict(sorted(tested.items())),
         "unchecked_rows_of_test_ideas_unused": unused,
         "rejected_rows": len(checks) - len(kept),
+        "check_type": "ai" if ai_checked else "human",
+        "checks_file": checks_file,
         "checked": len(kept),
         "checked_by": dict(sorted(Counter(c.checked_by for c in kept.values()).items())),
-        "fixed_by_hand": sum(c.action == "fix" for c in kept.values()),
+        "fixed_by_checker": sum(c.action == "fix" for c in kept.values()),
         "thresholds": {"min_checked": min_checked, "quotas": dict(quotas)},
         "labelled_ideas_excluded": len(labelled),
         "labelled_sha256": hashlib.sha256(labelled_path.read_bytes()).hexdigest(),
@@ -220,6 +234,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--quota", type=_quota, action="append", help="NAME=COUNT, replaces the default quotas"
     )
+    parser.add_argument(
+        "--ai-checked",
+        action="store_true",
+        help=f"use {AI_CHECKS}: the test labels were checked by an AI, not by a person",
+    )
     args = parser.parse_args(argv)
     # the required numbers can only be changed away from the real data folder
     relaxed = args.min_checked < MIN_CHECKED or args.quota is not None
@@ -234,6 +253,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.labelled,
             min_checked=args.min_checked,
             quotas=dict(args.quota) if args.quota else QUOTAS,
+            ai_checked=args.ai_checked,
         )
     except DataError as exc:
         print(f"error: {exc}", file=sys.stderr)

@@ -267,9 +267,20 @@ No model or training run to measure yet.
 
 **Data run (2026-11-29/30, branch `feat/z9-data`, KB `kb-61`):** 550 candidates from 100 ideas.
 497 drafts by `gemini-flash-lite-latest`: 95 rejected, most for an extra field in the reply; 53 not
-drafted (rate limit). 402 usable; first 360 assembled, then all 402 (`--target 500`). Zain's decisions on 202 rows: see Z9-22. Every level 0–5 and every dimension is present
+drafted (rate limit). 402 usable; first 360 assembled, then all 402 (`--target 500`). Every level 0–5 and every dimension is present
 overall, but **not per dimension**: demand_pain has only levels 0–2, competition only 3–5, learning
 no 5, differentiation almost no 5. The tuned model gets no examples of the missing cells.
+
+**Checks (2026-11-30, Z9-23, D-032):** the test labels are **AI-checked, not hand-checked**. Claude
+Sonnet 5.5 reviewed 71 rows (15 whole ideas): 33 accepted, 29 fixed (20 score changes), 9 rejected.
+Split with `split.py --ai-checked`: 293 train, 38 validation, 62 test rows (68 / 8 / 15 ideas).
+
+- **The test set has no demand_pain row.** All 5 reviewed were rejected: their evidence was
+  unrelated tickets or notes, not complaints about the idea's problem. The comparison cannot say
+  anything about this dimension, and the unchecked demand_pain training rows probably share the defect.
+- **Train and validation labels are unchecked teacher drafts.** In the reviewed rows, 38 of 71
+  needed a fix or rejection, so expect similar defects there. Common ones: reasons that credit the
+  evidence with things it does not say, and scores that ignore a computed feature.
 
 ### Acceptance criteria
 A4 rows 1–11 (code) pass. **O1–O7 are not met:**
