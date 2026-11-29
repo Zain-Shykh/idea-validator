@@ -39,3 +39,14 @@ Keep `postgres:5432`, `redis:6379`, existing host-port overrides, `db/POSTGRES_P
 ### A5. Assumptions and risks
 
 Use root build contexts for source images. The model-image Dockerfile requires an external GGUF and stays in Zain’s model release flow. Use a dedicated Minikube profile with Calico. On this 2-vCPU host, schema checks establish configuration evidence. Admin settings and runtime cluster checks remain separate acceptance criteria.
+
+## Part B — Plan
+
+| Order | Task | Files | Verification |
+|---|---|---|---|
+| 1 | Set up stable PR checks and SHA-tagged tracked image discovery | `.github/workflows/pr-checks.yml`, `scripts/image_matrix.py` | Actionlint, discovery fixture, CI |
+| 2 | Persist Compose and Kubernetes data stores, define policy and Ingress, and provision Secrets | `docker-compose.yml`, `k8s/`, `scripts/create_secrets.sh`, `.env.example` | Render plus strict schema, disposable store tests, destination refusal |
+| 3 | Provide Jenkins image and polling skeleton and GHCR helper | `ci/jenkins/`, `Jenkinsfile`, `scripts/push_images.sh` | Shell syntax, dry run, handoff instructions |
+| 4 | Separate acceptance test pass, fixes and documentation | This spec, plan, checklist, setup, decisions and AI usage | Compare to 1,801 passed, six deselected, record remaining evidence |
+
+Commit in task order using conventional commits. Mark runtime and admin-dependent criteria pending until demonstrated. Open a draft PR if any acceptance blocker remains.
