@@ -9,7 +9,7 @@ COPY services/ui/public public
 COPY services/ui/tests tests
 RUN npm test && npm run typecheck && npm run build
 
-FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+FROM nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
 COPY --from=build /ui/dist /usr/share/nginx/html
 COPY services/ui/nginx.conf /etc/nginx/a1.conf
 COPY --chmod=0555 services/ui/start.sh /usr/local/bin/start-a1-ui
