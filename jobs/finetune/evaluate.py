@@ -81,7 +81,7 @@ class Row:
 
 
 def load_test_set(folder: Path) -> tuple[list[Row], dict[str, Any]]:
-    """``test.jsonl``, refused unless each label is the one in ``checked.csv`` (or ``ai_checked.csv``, Z9-23)."""
+    """``test.jsonl``, refused unless each label is the checked one (Z9-23)."""
     path = folder / "test.jsonl"
     examples = read_jsonl(path, FineTuneExample)
     if not examples:
