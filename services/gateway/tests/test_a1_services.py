@@ -28,7 +28,7 @@ FETCH = {"url": "https://example.invalid", "connector": "test", "run_id": "run_a
 CHAT = {
     "run_id": "run_a1",
     "agent": "test",
-    "model_alias": "agent-cheap",
+    "model_alias": "unconfigured-fixture-alias",
     "messages": [{"role": "user", "content": "test"}],
 }
 
@@ -121,8 +121,8 @@ def test_typed_post_fixtures(
         assert rejected.json()["error"]["code"] == "VALIDATION_ERROR"
         reply = client.post(path, json=body)
     if expected is None:
-        assert reply.status_code == 501
-        assert reply.json()["error"]["code"] == "A1_STUB"
+        assert reply.json()["error"]["code"] in {"DESTINATION_DENIED", "UNSUPPORTED_ALIAS"}
+        assert reply.status_code in {403, 422}
     else:
         assert reply.status_code == 200
         assert reply.json() == expected

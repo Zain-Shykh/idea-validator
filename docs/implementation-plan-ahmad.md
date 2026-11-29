@@ -6,7 +6,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 |---|---|---|
 | A0 | Platform bootstrap | In review (draft) |
 | A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | In review (draft) |
-| A2 | M5 Tool Layer | Planned |
+| A2 | M5 Tool Layer | In review (draft) |
 | A3 | M4 Scouts | Planned |
 | A4 | M6 KB + M6i ingestion | Planned |
 | A5 | Retrieval evaluation | Planned |
@@ -51,6 +51,15 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 - Planned scope: Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst): `/health`, `/ready`, stub endpoints, Dockerfiles, manifests
 
 ## A2 — M5 Tool Layer
+
+- In review with live Gemini and Calico pending.
+- [Spec and evidence](specs/A2-tool-layer.md)
+- Branch `feat/a2-tool-layer`, based on open A1 #30 at `ef0e2ae`.
+
+| Date | Progress |
+|---|---|
+| 2026-11-29 | Added the Tool Layer routes, provider accounting and scoped egress. Reviewed wire fixtures, policy and A1 compatibility. |
+
 
 - Requirements: M5-1..8, ETH-1/2/5, AO-2, K8S-7/10
 - Inputs: —

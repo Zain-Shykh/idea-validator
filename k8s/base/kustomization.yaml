@@ -12,6 +12,7 @@ resources:
   - profile.yaml
   - scouts.yaml
   - tools.yaml
+  - netpol-tools-egress.yaml
   - kb.yaml
   - analyst.yaml
   - orchestrator.yaml
