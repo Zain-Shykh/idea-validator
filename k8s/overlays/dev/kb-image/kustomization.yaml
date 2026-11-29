@@ -2,4 +2,4 @@ apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 images:
   - name: ghcr.io/zain-shykh/idea-validator-kb
-    newTag: "58453da"
+    newTag: "a1eb49b"
