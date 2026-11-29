@@ -7,8 +7,6 @@ resources:
   - namespace.yaml
   - ingress.yaml
   - netpol-platform.yaml
-  - postgres.yaml
-  - redis.yaml
   - orchestrator.yaml
   - ideation.yaml
   - validators.yaml

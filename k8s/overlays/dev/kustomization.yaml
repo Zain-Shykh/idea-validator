@@ -4,6 +4,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../base
+  - redis.yaml
+  - postgres.yaml
 # these files are outside the base, so the namespace is set here too
 namespace: idea-validator
 images:
