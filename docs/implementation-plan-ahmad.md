@@ -12,7 +12,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A5 | Retrieval evaluation | Provisional comparison scored. Independent human judgments and CI activation pending. |
 | A6 | M7 Niche & Trend Analyst | In progress |
 | A7 | M2 Profile/Session/Cache | Draft PR #41. Calico runtime acceptance pending. |
-| A8 | M1 Gateway | Planned |
+| A8 | M1 Gateway | Stacked on A7. Local acceptance verified. Calico runtime pending. |
 | A9 | M1 UI (React + Vite + TS) | Planned |
 | A10 | M14 delivery hardening | Planned |
 | A11 | Report + submission (shared) | Planned |
@@ -118,6 +118,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 - Requirements: M1-2..5/7/8, API-P1..8, K8S-6
 - Inputs: `FakeOrchestrator` until Z7
 - Handoff: S4
+- Local verification and cluster prerequisites: [A8 spec](specs/A8-gateway.md).
 - Planned scope: M1 Gateway: register/login (argon2 + JWT), rate limits, validation, proxy to M2/M3, SSE from Redis Streams, `/metrics`, `/ops/summary`, HPA
 
 ## A9 — M1 UI (React + Vite + TS)

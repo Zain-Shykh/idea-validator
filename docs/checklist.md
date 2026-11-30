@@ -26,7 +26,7 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | Z5 validators | [ ] | A5 retrieval eval | [ ] |
 | Z6 critic | [ ] | A6 niche analyst | [~] |
 | Z7 orchestrator validate | [ ] | A7 profile/cache | [ ] |
-| Z8 ideation+discover | [ ] | A8 gateway | [ ] |
+| Z8 ideation+discover | [ ] | A8 gateway | [~] |
 | Z9 fine-tuning | [ ] | A9 ui | [ ] |
 | Z10 eval+tuning | [ ] | A10 delivery hardening | [ ] |
 | Z11 integration | [ ] | A11 report | [ ] |
@@ -74,12 +74,12 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 |:----:|----|-------------|-------|-------|----------|
 | [ ] | M1-1 | UI: chat, live progress, verdict card, approval prompt, history (+profile, compare, challenge, what-if, ops page) | Ahmad | A9 | |
 | [ ] | M1-2 | API address set at runtime | Ahmad | A9 | |
-| [ ] | M1-3 | Login | Ahmad | A8 | |
-| [ ] | M1-4 | Rate limits | Ahmad | A8 | |
-| [ ] | M1-5 | Input validation | Ahmad | A8 | |
+| [x] | M1-3 | Login | Ahmad | A8 | A8 real Profile registration and JWT tests |
+| [x] | M1-4 | Rate limits | Ahmad | A8 | A8 real Redis request windows, Retry-After and outage handling |
+| [x] | M1-5 | Input validation | Ahmad | A8 | A8 typed public route requests and shared errors |
 | [ ] | M1-6 | UI component tests | Ahmad | A9 | |
-| [ ] | M1-7 | Gateway is the only entrance; browser never calls models/scouts | Ahmad | A8, A10 | |
-| [ ] | M1-8 | All public endpoints API-P1..P8 | Ahmad | A8 | |
+| [~] | M1-7 | Gateway is the only entrance; browser never calls models/scouts | Ahmad | A8, A10 | A8 renders UI and Gateway Ingress backends only. Calico runtime pending. |
+| [x] | M1-8 | All public endpoints API-P1..P8 | Ahmad | A8 | A8 route and integration coverage for API-P1–P8 |
 
 ## M2 Profile, Session and Cache
 
@@ -238,14 +238,14 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | API-P1 | POST /auth/register, /auth/login | Ahmad | A8 | |
-| [ ] | API-P2 | GET, PUT /profile | Ahmad | A8 | |
-| [ ] | API-P3 | POST /discover, /validate | Both | A8, Z7 | |
-| [~] | API-P4 | GET /runs/{id}, /runs/{id}/events (SSE) | Both | A8, Z7 | Z7: M3 `GET /runs/{id}` and the event stream; gateway and SSE A8 |
-| [~] | API-P5 | POST /runs/{id}/answer, /approve | Both | A8, Z7 | Z7: M3 answer and approve (`test_api.py`); gateway A8 |
-| [~] | API-P6 | POST /ideas/{id}/challenge, /whatif | Both | A8, Z8 | Z8: M3 side (`test_challenge.py`, `test_whatif.py`); gateway A8 |
-| [~] | API-P7 | GET /ideas, /ideas/{id}/versions, /compare | Ahmad | A7, A8 | A7 internal read routes verified. Gateway routing remains A8. |
-| [~] | API-P8 | GET /metrics | Both | Z0, A8 | Z0: `/metrics` in `create_app`; gateway in A8 |
+| [x] | API-P1 | POST /auth/register, /auth/login | Ahmad | A8 | A8 public registration and login against A7 |
+| [x] | API-P2 | GET, PUT /profile | Ahmad | A8 | A8 scoped read and versioned update against A7 |
+| [x] | API-P3 | POST /discover, /validate | Both | A8, Z7 | A8 starts real M3 Validate and Discover in integration |
+| [x] | API-P4 | GET /runs/{id}, /runs/{id}/events (SSE) | Both | A8, Z7 | A8 owned run status and real Redis SSE replay/live delivery |
+| [x] | API-P5 | POST /runs/{id}/answer, /approve | Both | A8, Z7 | A8 action forwarding, 202 success and real M3 state conflict |
+| [x] | API-P6 | POST /ideas/{id}/challenge, /whatif | Both | A8, Z8 | A8 real M3 challenge and proposal apply |
+| [x] | API-P7 | GET /ideas, /ideas/{id}/versions, /compare | Ahmad | A7, A8 | A8 public history, verdict versions and comparison against A7 |
+| [x] | API-P8 | GET /metrics | Both | Z0, A8 | A8 authenticated public Prometheus endpoint |
 | [x] | API-I1 | M5 POST /fetch | Ahmad | A2 | Typed POST /fetch with source policy, sanitisation and Content-Location. |
 | [x] | API-I2 | M6 POST /search | Ahmad | A4 | Real M3 and M9 client coverage against pgvector. |
 | [x] | API-I3 | M10 POST /score | Zain | Z4 | Z4: `POST /score`, spec Z4 C3 |
@@ -356,7 +356,7 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | [~] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | A4 seed and publishing Scout Jobs pass strict schema. Live Calico remains pending. |
 | [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2/Z3 ConfigMaps plus A0 Secret helper and references. Live provisioning pending. |
 | [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | A1 declares probes and initial requests/limits for all seven services. Live measurements are later-phase work. |
-| [ ] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | |
+| [~] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | A8 Gateway HPA renders and passes strict validation. Live scaling pending. |
 | [~] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | A0 default deny and A2 Tools-only HTTPS exception validated structurally. Live check pending. |
 | [ ] | K8S-8 | RollingUpdate maxUnavailable 0; rollback demonstrated | Ahmad | A10 | |
 | [~] | K8S-9 | Ingress single entry | Ahmad | A0 | A1 provides both backends and matching tiers. Compose checked the packaged UI proxy. The cluster Ingress check is pending. |
