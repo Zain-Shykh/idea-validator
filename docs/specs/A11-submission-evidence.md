@@ -36,6 +36,13 @@ work-distribution plan. Zain retains sections a, c, e and f and his screenshots.
   the full classic protection settings and the CLI did not report required
   checks for PR #41. No protection settings changed.
 
+## Closeout audit
+
+The [evidence register](../report/evidence-status.md#closeout-snapshot) records
+the exact verified heads, review states, available Zain evidence, integration
+conflicts and missing inputs by owner. The regenerated PDF links the available
+Z9 and Z11 material with its scope limits.
+
 ## Remaining gates
 
 The executor has no authorized Calico context and still has two CPUs and less

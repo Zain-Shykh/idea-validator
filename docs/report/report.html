@@ -106,7 +106,7 @@
   </tbody></table>
   <h3>How resource evidence will be measured</h3>
   <p>The collection driver records per-container <code>kubectl top</code> output and HPA CPU metrics from the dedicated test cluster. Sample idle and repeatable workflow load, retain CPU and memory peaks, and compare the observed values with requests, limits, throttling, restarts and the load profile. Sample model-serving memory from a cold start so the model is included.</p>
-  <p>The checked-in requests and limits for Ahmad’s workloads retain their prior values. The executor had two CPUs and no current Kubernetes context. The documented Calico setup failed on available CPU, then exhausted Docker storage during a reduced attempt. Local integration, Jenkins rehearsals and rendered manifests provide separate evidence.</p>
+  <p>The checked-in requests and limits for Ahmad’s workloads retain their prior values. The separate <a href="https://github.com/Zain-Shykh/idea-validator/blob/a015d9cfe9290ea50148091a8f59610398b4c4a1/docs/evidence/resources.md">Z11 resource study</a> measured the real scorer on a stand-in workload. Its figures apply to that host and cannot establish integrated workload sizing. The executor had two CPUs and no current Kubernetes context. The documented Calico setup failed on available CPU, then exhausted Docker storage during a reduced attempt. Local integration, Jenkins rehearsals and rendered manifests provide separate evidence.</p>
   <p class="source">Sources: <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/specs/A10-delivery-hardening.md">A10 acceptance record</a>, <a href="https://github.com/Zain-Shykh/idea-validator/actions/runs/46485881072">final A10 CI</a>, <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/specs/A9-ui.md">Calico attempt</a>.</p>
 </article>
 
@@ -122,8 +122,8 @@
   <h3>Reserved report sections</h3>
   <p><strong>a. Summary and architecture changes.</strong> Zain’s section pending.</p>
   <p><strong>c. Verdict design and tuning.</strong> Zain’s worked example and before/after confusion matrices pending.</p>
-  <p><strong>e. Fine-tuning.</strong> Zain’s settings, comparison and failure case pending.</p>
-  <p><strong>f. AgenticOps results.</strong> Zain’s trace, budget, behavior, drift and dashboard evidence pending.</p>
+  <p><strong>e. Fine-tuning.</strong> Zain’s final settings, three-model comparison and accepted failure explanation are pending. The <a href="https://github.com/Zain-Shykh/idea-validator/blob/6944d91c95b55d1ac54fafc1d81684ef4094353d/eval/results/finetune-local-preliminary.md">Z9 preliminary comparison</a> uses AI-checked labels, and its constant baseline beats both models on MAE.</p>
+  <p><strong>f. AgenticOps results.</strong> Zain’s final trace, budget, behavior, drift and dashboard evidence is pending. The <a href="https://github.com/Zain-Shykh/idea-validator/blob/a015d9cfe9290ea50148091a8f59610398b4c4a1/docs/evidence/cluster-z11.md">Z11 draft observations</a> separate the actual scorer from the stand-in flow.</p>
   <p class="source">Companion records: <a href="https://github.com/Zain-Shykh/idea-validator">repository</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/23">Z10 draft</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/25">Z11 draft</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/45">A10 draft</a>.</p>
 </article>
 </body>
