@@ -27,7 +27,10 @@ def exercise(origin: str) -> dict[str, object]:
         ui.get(asset[1]).raise_for_status()
         assert ui.get("/ready").raise_for_status().json() == {"status": "ready"}
         config = ui.get("/config.js").raise_for_status()
-        match = re.fullmatch(r'window\.ideaValidator = \{"apiBase":"(/api)"\};\s*', config.text)
+        match = re.fullmatch(
+            r'window\.ideaValidator = \{"apiBase":"(/api)"(?:,"demoMode":true)?\};\s*',
+            config.text,
+        )
         assert match, "expected runtime configuration for the same-origin /api prefix"
         api = match[1]
         assert ui.get(f"{api}/health").raise_for_status().json() == {"status": "ok"}

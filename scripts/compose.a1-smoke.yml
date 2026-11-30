@@ -4,6 +4,7 @@ services:
     ports: !override ["127.0.0.1::8080"]
     environment:
       UI_API_BASE_URL: /api
+      UI_DEMO_MODE: "true"
   gateway:
     ports: !reset []
     environment:
