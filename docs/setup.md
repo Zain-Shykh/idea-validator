@@ -177,6 +177,28 @@ and disables Gateway's signed fixture session. Use the internal service from
 a trusted backend until A8 supplies public auth. The existing dev overlay
 still selects the A1 fixture.
 
+### A8 real Gateway
+
+Use the A7 Profile with Gateway, Orchestrator, AgentOps and Redis. Set
+`JWT_SECRET` to a random secret of at least 32 bytes and keep it stable across
+Gateway replicas. Gateway reads signed bearer tokens on protected `/api`
+routes, including SSE. `JWT_EXPIRE_MINUTES` defaults to 60.
+
+For local integration, point `A8_TEST_DATABASE_URL` at a disposable
+`a8_*_test` PostgreSQL database and `A8_TEST_REDIS_URL` at a disposable Redis.
+Run `.venv/bin/python -m pytest -q -m integration services/gateway/tests/integration`.
+These tests mount the actual Profile and Orchestrator apps and use deterministic
+downstream model fixtures. The Redis rate counters and event streams are real.
+
+For the Calico acceptance run, load locally built
+`idea-validator-gateway:a8-local` and `idea-validator-profile:a7-local` images
+into the cluster node runtime and apply `k8s/overlays/a8` after creating the dev
+Secrets. Enable the cluster metrics server for the Gateway HPA. Set
+`FORWARDED_ALLOW_IPS` in the app ConfigMap or Compose environment to the actual
+trusted Ingress or UI proxy IPs/CIDRs. Untrusted forwarding headers are ignored.
+Without trusted proxy configuration, client requests use the direct peer address
+for the authentication limit. Use TLS for the public ingress.
+
 ### Isolated integration tests
 
 AgentOps creates and drops the database named by `AGENTOPS_TEST_DATABASE_URL`.
