@@ -24,6 +24,7 @@ from common.context import user_id_var
 from common.contracts.core import (
     ApprovalRequest,
     Budget,
+    ClarifyQuestion,
     IdeaInput,
     PendingInput,
     RunEventType,
@@ -253,6 +254,17 @@ async def test_real_m3_peer_restart_ownership_and_cache(settings: ProfileSetting
                 run_id,
                 RunUpdate(status=checkpoint.status, state=checkpoint.model_dump(mode="json")),
             )
+            question = ClarifyQuestion(question_id="a7-question", text="Which students?")
+            paused = checkpoint.model_copy(
+                update={
+                    "status": RunState.AWAITING_INPUT,
+                    "updated_at": now + timedelta(milliseconds=1),
+                    "pending": PendingInput(kind="question", questions=[question]),
+                }
+            )
+            await store.update_run(
+                run_id, RunUpdate(status=paused.status, state=paused.model_dump(mode="json"))
+            )
             approval = await store.create_approval(
                 ApprovalCreate(
                     run_id=run_id,
@@ -273,7 +285,22 @@ async def test_real_m3_peer_restart_ownership_and_cache(settings: ProfileSetting
         headers = {"X-User-Id": owner.user_id}
         with owned_by(owner.user_id):
             resumed = await store.get_run(run_id)
-            assert Checkpoint.model_validate(resumed.state) == checkpoint
+            assert Checkpoint.model_validate(resumed.state) == paused
+            conversation = f"/internal/ideas/{idea.id}/conversations/{run_id}"
+            turns = await http.get(conversation, headers=headers)
+            assert turns.json() == [{"kind": "questions", "questions": [question.model_dump()]}]
+            foreign_turns = await http.get(conversation, headers={"X-User-Id": stranger.user_id})
+            assert foreign_turns.status_code == 404
+            resumed_checkpoint = checkpoint.model_copy(
+                update={"updated_at": now + timedelta(milliseconds=2)}
+            )
+            await store.update_run(
+                run_id,
+                RunUpdate(
+                    status=resumed_checkpoint.status,
+                    state=resumed_checkpoint.model_dump(mode="json"),
+                ),
+            )
             waiting = checkpoint.model_copy(
                 update={
                     "status": RunState.AWAITING_APPROVAL,
@@ -362,6 +389,9 @@ async def test_real_m3_peer_restart_ownership_and_cache(settings: ProfileSetting
         ).status_code == 404
         versions = await http.get(f"/internal/ideas/{idea.id}/versions", headers=headers)
         assert versions.json() == [v.model_dump(mode="json") for v in idea.versions]
+        scraped = (await http.get("/metrics")).text
+        for outcome in ("hit", "miss"):
+            assert f'ideaval_profile_verdict_cache_total{{outcome="{outcome}"}}' in scraped
         assert result.a == result.b
         assert (result.a.idea_id, result.a.version, result.a.scores) == (idea.id, 1, verdict.scores)
         assert settings.redis_url is not None
@@ -547,13 +577,13 @@ async def test_validate_workflow_uses_real_cache_and_profile_version(
         m3 = Orchestrator(stack)
         m3.client.headers["X-User-Id"] = user.user_id
 
-        async def run(profile: StudentProfile) -> Verdict:
+        async def run(profile: StudentProfile, version_id: str = idea.versions[0].id) -> Verdict:
             response = await m3.client.post(
                 "/runs",
                 json={
                     "workflow": "validate",
                     "user_id": user.user_id,
-                    "idea_version_id": idea.versions[0].id,
+                    "idea_version_id": version_id,
                     "profile": profile.model_dump(mode="json"),
                 },
             )
@@ -592,6 +622,39 @@ async def test_validate_workflow_uses_real_cache_and_profile_version(
                 event.data == {"tool": "verdict_cache"}
                 for event in m3.of_type(third.run_id, RunEventType.CACHE_HIT)
             )
+            with owned_by(user.user_id):
+                variant = await store.add_version(
+                    idea.id,
+                    IdeaVersionCreate(
+                        text=f"{IDEA_TEXT} Assume a two-person team.",
+                        origin="whatif",
+                        parent_version_id=idea.versions[0].id,
+                    ),
+                    "compare-variant",
+                )
+                other = await store.create_idea(
+                    IdeaCreate(
+                        user_id=user.user_id, title=IDEA_TITLE, text=IDEA_TEXT, source="own"
+                    ),
+                    "compare-other",
+                )
+            latest = await run(updated, variant.id)
+            await run(updated, other.versions[0].id)
+            headers = {"X-User-Id": user.user_id}
+            history = await http.get("/internal/history", headers=headers)
+            assert [row["id"] for row in history.json()] == [other.id, idea.id]
+            assert [v["version"] for v in history.json()[1]["versions"]] == [1, 2]
+            comparison = await http.get(
+                "/internal/compare", params={"a": idea.id, "b": other.id}, headers=headers
+            )
+            comparison.raise_for_status()
+            compared = CompareResponse.model_validate(comparison.json())
+            assert (compared.a.idea_id, compared.a.version, compared.a.scores) == (
+                idea.id,
+                2,
+                latest.scores,
+            )
+            assert (compared.b.idea_id, compared.b.version) == (other.id, 1)
         finally:
             await m3.client.aclose()
 
