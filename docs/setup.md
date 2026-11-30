@@ -199,6 +199,29 @@ trusted Ingress or UI proxy IPs/CIDRs. Untrusted forwarding headers are ignored.
 Without trusted proxy configuration, client requests use the direct peer address
 for the authentication limit. Use TLS for the public ingress.
 
+### A9 authenticated UI
+
+Start the UI with the real A8 Gateway and retain a same-origin API prefix.
+The built UI reads `UI_API_BASE_URL` from `/config.js` at runtime. An explicit
+`UI_DEMO_MODE=true` selects the A1 demo, as the A1 smoke override does.
+
+Use Node 24 from the repo root. The UI CI checks run
+
+```bash
+npm --prefix services/ui ci --no-fund
+npm --prefix services/ui run contracts:check
+npm --prefix services/ui run lint
+npm --prefix services/ui run typecheck
+npm --prefix services/ui test
+npm --prefix services/ui run build
+```
+
+After changing a public Pydantic contract, export the common JSON schemas and
+run `npm --prefix services/ui run contracts`. For a cluster UI deployment,
+load `idea-validator-ui:a9-local` and apply `k8s/overlays/a9` on the dedicated
+host after A7 and A8 cluster acceptance. The UI resolves verdict source links
+through A8's owner-checked evidence endpoint.
+
 ### Isolated integration tests
 
 AgentOps creates and drops the database named by `AGENTOPS_TEST_DATABASE_URL`.

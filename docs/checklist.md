@@ -27,7 +27,7 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | Z6 critic | [ ] | A6 niche analyst | [~] |
 | Z7 orchestrator validate | [ ] | A7 profile/cache | [ ] |
 | Z8 ideation+discover | [ ] | A8 gateway | [~] |
-| Z9 fine-tuning | [ ] | A9 ui | [ ] |
+| Z9 fine-tuning | [ ] | A9 ui | [~] |
 | Z10 eval+tuning | [ ] | A10 delivery hardening | [ ] |
 | Z11 integration | [ ] | A11 report | [ ] |
 | Z12 report | [ ] | — |  |
@@ -72,12 +72,12 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M1-1 | UI: chat, live progress, verdict card, approval prompt, history (+profile, compare, challenge, what-if, ops page) | Ahmad | A9 | |
-| [ ] | M1-2 | API address set at runtime | Ahmad | A9 | |
+| [x] | M1-1 | UI: chat, live progress, verdict card, approval prompt, history (+profile, compare, challenge, what-if, ops page) | Ahmad | A9 | A9 UI component, runtime config and build checks. |
+| [x] | M1-2 | API address set at runtime | Ahmad | A9 | A9 UI component, runtime config and build checks. |
 | [x] | M1-3 | Login | Ahmad | A8 | A8 real Profile registration and JWT tests |
 | [x] | M1-4 | Rate limits | Ahmad | A8 | A8 real Redis request windows, Retry-After and outage handling |
 | [x] | M1-5 | Input validation | Ahmad | A8 | A8 typed public route requests and shared errors |
-| [ ] | M1-6 | UI component tests | Ahmad | A9 | |
+| [x] | M1-6 | UI component tests | Ahmad | A9 | A9 UI component, runtime config and build checks. |
 | [~] | M1-7 | Gateway is the only entrance; browser never calls models/scouts | Ahmad | A8, A10 | A8 renders UI and Gateway Ingress backends only. Calico runtime pending. |
 | [x] | M1-8 | All public endpoints API-P1..P8 | Ahmad | A8 | A8 route and integration coverage for API-P1–P8 |
 
@@ -343,7 +343,7 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | [~] | DOCK-4 | Scanned in CI | Ahmad | A0 | Pinned Trivy checks CRITICAL findings in the PR matrix. See A0 PR for hosted results. |
 | [~] | CI-1 | Lint + type checks | Ahmad | A0 | Ruff and mypy pass locally. GitHub enforcement is pending. |
 | [x] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | Default pytest: 1,801 passed locally. Enforcement tracked under GIT-1. |
-| [ ] | CI-3 | UI component tests | Ahmad | A9 | |
+| [x] | CI-3 | UI component tests | Ahmad | A9 | A9 UI component, runtime config and build checks. |
 | [ ] | CI-4 | Retrieval quality gate | Ahmad | A5 | |
 | [~] | CI-5 | Docker build + image scan | Ahmad | A0 | Image discovery and workflow lint pass locally. See A0 PR for hosted results. |
 | [x] | CI-6 | K8s manifest validation | Ahmad | A0 | Strict kubeconform: 39 valid. Invalid Service fixture rejected. |

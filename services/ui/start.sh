@@ -9,5 +9,10 @@ if ! printf '%s' "$prefix" | grep -Eq '^/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$'; the
     printf '%s\n' 'UI_API_BASE_URL must be a same-origin path.' >&2
     exit 1
 fi
-printf 'window.ideaValidator = {"apiBase":"%s"};\n' "$prefix" > /tmp/a1-config.js
+demo=${UI_DEMO_MODE:-false}
+case "$demo" in
+    true|false) ;;
+    *) printf '%s\n' 'UI_DEMO_MODE must be true or false.' >&2; exit 1 ;;
+esac
+printf 'window.ideaValidator = {"apiBase":"%s","demoMode":%s};\n' "$prefix" "$demo" > /tmp/a1-config.js
 exec nginx -c /etc/nginx/a1.conf -g 'daemon off;'
