@@ -6,7 +6,7 @@ smarter one.
 
 > **Status:** the dataset and split exist ([`data/`](data/README.md)). **The test labels are
 > AI-checked, not hand-checked** (Z9-23). The model is trained (log in `eval/results/`) and compared with the base model only
-> ([preliminary](../../eval/results/finetune-local-preliminary.md)). It is not yet released or served. See the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
+> ([preliminary](../../eval/results/finetune-local-preliminary.md)). It is [released](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) but not served. See the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
 
 ## Pipeline
 

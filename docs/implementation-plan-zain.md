@@ -433,7 +433,7 @@ flowchart LR
 - [ ] ≥ 60 examples marked `checked_by` (with both names present); checked examples are the test set. — *not met: 62 rows are AI-checked, no human checks (Z9-23, D-032)*
 - [x] Split test proves no idea leakage and no labelled-set ideas in training. — *passes on the real split (`test_committed_data.py`)*
 - [x] Training settings and loss curves committed; notebook runs top-to-bottom on a free T4. — *`eval/results/finetune-train-log.json`; Colab T4, 2 epochs (Z9-24). A clone cell was added in the browser, as the notebook's first cell describes*
-- [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *size check passes; no GGUF asset or image*
+- [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *partial: size check passes; GGUF [release asset](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) published, digest matches; no model image (disk filled during the build)*
 - [ ] Comparison table with all six metrics for the three models committed; one "did not help" case written up. — *partial: base and tuned compared (`finetune-local-preliminary.*`); hosted model unavailable*
 - [ ] Scorer in the cluster serves the fine-tuned model; fallback still works. — *component renders; no tuned model; fallback tested in code only*
 
@@ -452,6 +452,7 @@ flowchart LR
 | 2026-11-30 02:00 | Checks | 202 accepts recorded as Zain's were reverted (no row had been read). AI check instead (Z9-23): 71 rows, 62 kept; split 293 / 38 / 62. Next: Colab training (runbook C6 step 10) |
 | 2026-11-30 02:15 | Training | Colab T4 (driven through the browser). 3 epochs overfit, lowered to 2 (Z9-24). Merged and quantised to GGUF Q4_K_M (llama.cpp f6d944f6). Next: release asset, comparison, cluster |
 | 2026-11-30 22:03 | Comparison (partial) | Base vs tuned on CPU (Z9-25): MAE 1.30 → 0.85; a constant median guess gets 0.79. Hosted model unavailable. Next: hosted model, release asset (owner's OK), cluster |
+| 2026-12-01 02:52 | Release, review files | GGUF published as `scorer-lora-v1` (pre-release). Model image build filled the disk; image removed, not verified. Review sheets and a drafted failure explanation in `jobs/finetune/data/review/` await a person. Cluster step on hold (owner, disk) |
 | 2026-11-30 00:40 | Checks | Zain's decisions on 202 rows committed (Z9-22); dataset reassembled to 402 rows; `split.py` stops with "Ahmad checked 0, needs 20" |
 
 ---
