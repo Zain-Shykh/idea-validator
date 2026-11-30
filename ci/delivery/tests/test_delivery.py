@@ -1,5 +1,6 @@
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -236,7 +237,7 @@ class NightlyTest(unittest.TestCase):
 
     def test_cli_differentiates_missing_prerequisites(self) -> None:
         args = [
-            "python3",
+            sys.executable,
             "-m",
             "ci.delivery.nightly",
             "--revision",
