@@ -11,8 +11,8 @@ Save files in this folder as `SS-<n>-<slug>.png`. Each needs a **one-line captio
 | SS-5 | All pods running | Ahmad | | | [ ] |
 | SS-6 | A rollout and a rollback | Ahmad | | | [ ] |
 | SS-7 | The NetworkPolicy test | Ahmad | | | [ ] |
-| SS-8 | UI: profile | Ahmad | | | [ ] |
-| SS-9 | UI: Discover results | Ahmad | | | [ ] |
+| SS-8 | UI: profile | Ahmad | [SS-8-a9-profile.png](SS-8-a9-profile.png) | Chromium shows an editable versioned student profile from a deterministic Gateway response. | [x] |
+| SS-9 | UI: Discover results | Ahmad | [SS-9-a9-discover.png](SS-9-a9-discover.png) | Chromium renders ranked Discover, run spend, and the six M11 dimensions from fixture data. | [x] |
 | SS-10 | UI: verdict card | Zain | | | [ ] |
 | SS-11 | UI: challenge | Zain | | | [ ] |
 | SS-12 | UI: what-if version 2 | Zain | | | [ ] |
