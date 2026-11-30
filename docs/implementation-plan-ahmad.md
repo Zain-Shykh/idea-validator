@@ -14,7 +14,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A7 | M2 Profile/Session/Cache | Draft PR #41. Calico runtime acceptance pending. |
 | A8 | M1 Gateway | Stacked on A7. Local acceptance verified. Calico runtime pending. |
 | A9 | M1 UI (React + Vite + TS) | Stacked on A8. Local UI acceptance verified. |
-| A10 | M14 delivery hardening | Planned |
+| A10 | M14 delivery hardening | Local delivery rehearsals verified. Live Calico and Z10 inputs pending. |
 | A11 | Report + submission (shared) | Planned |
 
 ## A0 — Platform bootstrap
@@ -132,7 +132,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 
 - Requirements: M14-1..5, JEN-1..4, K8S-1..12, DOCK-4
 - Inputs: Z10 eval Job
-- Handoff: SS-1..7
+- Handoff: SS-1..7 and [A10 acceptance](specs/A10-delivery-hardening.md)
 - Planned scope: M14 delivery hardening: full Jenkinsfile (build+tag SHA, push, deploy, smoke, nightly eval), rollout + rollback demo, HPA demo, NetworkPolicy test evidence, requests/limits from `kubectl top`, green + failing runs, Trivy clean
 
 ## A11 — Report + submission (shared)

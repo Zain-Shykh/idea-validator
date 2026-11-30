@@ -592,8 +592,7 @@ On the dedicated delivery host, build the tooling image and join it to the
 Docker network used by the project cluster. Find that network with
 `docker inspect idea-validator --format '{{range $name, $network := .NetworkSettings.Networks}}{{println $name}}{{end}}'`.
 Configure the job as a Pipeline script from SCM using this repo, branch
-`*/main`, and script path `Jenkinsfile`. This file registers
-`pollSCM('H/2 * * * *')` when the first build runs.
+`*/main`, and script path `Jenkinsfile`. The first build registers SCM polling and the nightly timer.
 
 ```bash
 docker build -f ci/jenkins/Dockerfile -t idea-validator-jenkins:a0 .
@@ -619,22 +618,24 @@ from a project-context export, written privately outside the checkout.
 Ensure the exported server address is reachable over the project Docker
 network and matches the API server certificate. A loopback address in a host
 export needs the dedicated control-plane endpoint and a matching TLS name.
-Upload the file through Jenkins Credentials. The skeleton checks the
-project namespace read-only with this credential and previews the SHA tags.
+Upload the file through Jenkins Credentials. The release job checks main ancestry and the labeled project context before touching the cluster.
 
 ```bash
 scripts/push_images.sh --dry-run
 ```
 
-An authorized delivery operator can use `scripts/push_images.sh --push` after
-authenticating to GHCR via `docker login ghcr.io --username "$GHCR_USERNAME" --password-stdin`, supplying the
-token over stdin with tracing disabled. A10 binds
-the Jenkins username/token credential as `ghcr-token` with scoped
-`write:packages` access, uses an isolated Docker credential directory, calls
-the helper, and adds deploy, smoke, rollback
-and nightly evaluation. Z10 supplies `jobs/evaluation/Dockerfile` and
-`scripts/check_eval.sh`. Image discovery will include that Dockerfile when
-tracked. Keep the scorer GGUF image in Zain’s model-release flow.
+The Jenkins release binds the `ghcr-token` username/token credential, scans
+all SHA-tagged source images and uploads them before deployment. Its worker
+must trust the certificate for `https://idea-validator.local` and reach the
+dedicated Ingress at that name. Provision the existing project Secrets and
+the `a10-ingress-tls` Kubernetes TLS Secret with the worker-trusted certificate.
+Keep the scorer GGUF artifact in Zain’s model-release flow.
+
+The pipeline's two rehearsal modes exercise tests and rendering without a
+kubeconfig or GHCR token. A release records the accepted SHA only after
+rollout and TLS smoke. Rollback preserves the data stores. See the
+[A10 acceptance record](specs/A10-delivery-hardening.md) for the live
+rollback, policy and HPA drivers and the Z10 nightly prerequisites.
 
 ## 11. Fine-tuning environment (Colab/Kaggle)
 
