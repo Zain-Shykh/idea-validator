@@ -1,6 +1,7 @@
 """Public Gateway against real A7, Redis and M3 with deterministic workflow peers."""
 
 import asyncio
+import json
 import os
 import secrets
 from datetime import UTC, datetime, timedelta
@@ -81,6 +82,7 @@ async def test_a8_gateway_auth_ownership_routes_sse_limits(store_urls: tuple[str
         profile_url="http://profile",
         orchestrator_url="http://orchestrator",
         agentops_url="http://agentops",
+        kb_url="http://kb",
         jwt_secret=SecretStr(signing_key),
     )
     assert config.profile_url and config.orchestrator_url
@@ -92,11 +94,25 @@ async def test_a8_gateway_auth_ownership_routes_sse_limits(store_urls: tuple[str
         scorer_fallbacks=0, approvals={}, blocked_injections=0,
     )  # fmt: skip
 
+    evidence_requests: list[list[str]] = []
+
     async def route(request: httpx.Request) -> httpx.Response:
         if request.url.host == "profile":
             return await profile_http.handle_async_request(request)
         if request.url.host == "orchestrator":
             return await orchestrator_http.handle_async_request(request)
+        if request.url.host == "kb":
+            assert request.url.path == "/evidence"
+            ids = json.loads(request.content)["ids"]
+            evidence_requests.append(ids)
+            actual_column = ids[0]
+            item = {
+                "evidence_id": actual_column, "card_id": actual_column.split("#")[0],
+                "quote": "A deterministic public excerpt", "source": "fixture",
+                "url": "https://example.invalid/source", "retrieved_at": "2026-11-30",
+            }  # fmt: skip
+            unrelated = {**item, "evidence_id": "card_unrelated#c0", "card_id": "card_unrelated"}
+            return httpx.Response(200, json={"items": [item, unrelated], "missing": ids[1:]})
         assert request.url.host == "agentops"
         data = (
             {"status": "ready"} if request.url.path == "/ready" else summary.model_dump(mode="json")
@@ -198,6 +214,20 @@ async def test_a8_gateway_auth_ownership_routes_sse_limits(store_urls: tuple[str
                 f"/api/ideas/{accepted.idea_id}/versions", headers=owner_headers
             )
             assert versions.json()[0]["verdict"]["version"] == 1
+            citations = f"/api/ideas/{accepted.idea_id}/versions/1/evidence"
+            entitled = await browser.get(citations, headers=owner_headers)
+            assert entitled.status_code == 200, entitled.text
+            data = entitled.json()
+            assert len(data["items"]) == 1
+            assert data["items"][0]["url"] == "https://example.invalid/source"
+            assert set(evidence_requests[0]) == {
+                identity
+                for score in versions.json()[0]["verdict"]["scores"]
+                for identity in score["evidence_ids"]
+            }
+            assert (await browser.get(citations, headers=foreign_headers)).status_code == 404
+            assert len(evidence_requests) == 1
+
             compare = await browser.get(
                 "/api/compare", params={"a": accepted.idea_id, "b": accepted.idea_id},
                 headers=owner_headers,

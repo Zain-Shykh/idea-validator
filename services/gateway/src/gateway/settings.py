@@ -15,6 +15,7 @@ class GatewaySettings(ServiceSettings):
     demo_mode: bool = False
     orchestrator_url: str | None = Field(default=None, validation_alias="ORCHESTRATOR_URL")
     profile_url: str | None = Field(default=None, validation_alias="PROFILE_URL")
+    kb_url: str | None = Field(default=None, validation_alias="KB_URL")
     agentops_url: str | None = Field(default=None, validation_alias="AGENTOPS_URL")
     jwt_secret: SecretStr | None = Field(None, validation_alias="JWT_SECRET")
     jwt_expire_minutes: int = Field(60, ge=1, le=60, validation_alias="JWT_EXPIRE_MINUTES")

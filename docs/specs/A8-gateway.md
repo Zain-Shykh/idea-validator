@@ -32,3 +32,10 @@ The browser uses the existing runtime API base. Send the login token in the `Aut
 ### Cluster acceptance pending
 
 Apply the A8 overlay on the dedicated Calico host after verifying A7's migration, dependency access and Profile restart. Enable TLS on the ingress and configure trusted proxy source CIDRs for client IP attribution. Verify public registration and a signed Validate run through ingress, timed SSE delivery and reconnect, foreign-run denial, the absence of internal Profile routes on ingress, and HPA metrics and replica changes under load. This workspace has no Kubernetes context or Minikube profile.
+
+A9 may resolve public source links through
+`GET /api/ideas/{id}/versions/{version}/evidence`. Gateway first loads the
+owned stored verdict and resolves only its cited IDs through KB. A missing
+or foreign verdict returns 404. The response uses the existing common
+`EvidenceResponse` shape. This read path uses `KB_URL` when needed and has
+no effect on Gateway readiness.

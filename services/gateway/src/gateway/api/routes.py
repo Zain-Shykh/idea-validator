@@ -14,6 +14,7 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 from common.contracts.core import (
+    EvidenceItem,
     HealthStatus,
     RunState,
     RunStatus,
@@ -33,6 +34,7 @@ from common.contracts.gateway import (
     TokenResponse,
     ValidateRequest,
 )
+from common.contracts.kb import EvidenceRequest, EvidenceResponse
 from common.contracts.ops import OpsSummary
 from common.contracts.orchestrator import (
     AnswerRequest,
@@ -95,6 +97,7 @@ def build_public_app(
     m2 = client(settings.profile_url, transport)
     m3 = client(settings.orchestrator_url, transport)
     ops = client(settings.agentops_url, transport)
+    kb = client(settings.kb_url, transport)
     key = settings.jwt_secret.get_secret_value() if settings.jwt_secret else ""
     tokens = Sessions(key, settings.jwt_expire_minutes) if len(key.encode()) >= 32 else None
     owned_redis = redis is None and settings.redis_host is not None
@@ -131,7 +134,7 @@ def build_public_app(
         try:
             yield
         finally:
-            for peer in (m2, m3, ops):
+            for peer in (m2, m3, ops, kb):
                 if peer is not None:
                     await peer.aclose()
             if owned_redis and redis is not None:
@@ -387,6 +390,37 @@ def build_public_app(
             )
             for version in saved
         ]
+
+    @api.get("/api/ideas/{idea_id}/versions/{version}/evidence")
+    async def cited_evidence(
+        idea_id: ResourceID, version: Annotated[int, Path(ge=1)], _session: SignedIn
+    ) -> EvidenceResponse:
+        card = await version_verdict(idea_id, version)
+        if card is None:
+            raise ApiError(404, "NOT_FOUND", "Verdict not found")
+        if card.idea_id != idea_id or card.version != version:
+            raise ServiceError("INVALID_RESPONSE", "Verdict does not match the requested version")
+        ids = list(
+            dict.fromkeys(citation for score in card.scores for citation in score.evidence_ids)
+        )
+        if not ids:
+            return EvidenceResponse(items=[])
+        source = required(kb)
+        items: list[EvidenceItem] = []
+        for offset in range(0, len(ids), 1000):
+            batch = ids[offset : offset + 1000]
+            reply: EvidenceResponse = await source.request(
+                "POST",
+                "/evidence",
+                body=EvidenceRequest(ids=batch),
+                response_model=EvidenceResponse,
+            )
+            allowed = set(batch)
+            items.extend(item for item in reply.items if item.evidence_id in allowed)
+        found = {item.evidence_id for item in items}
+        return EvidenceResponse(
+            items=items, missing=[identity for identity in ids if identity not in found]
+        )
 
     @api.get("/api/compare")
     async def compare(a: QueryID, b: QueryID, _session: SignedIn) -> CompareResponse:
