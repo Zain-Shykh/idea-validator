@@ -1,3 +1,3 @@
 # Submission evidence status
 
-Platform evidence includes the delivery workflow and release checks.
+Platform evidence separates local verification from live Calico acceptance.
