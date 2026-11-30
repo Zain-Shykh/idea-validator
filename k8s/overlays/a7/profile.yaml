@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile
+spec:
+  template:
+    spec:
+      initContainers:
+        - name: db-migrate
+          image: idea-validator-profile:a7-local
+          imagePullPolicy: IfNotPresent
+          command: [python, -m, profile_service.migrate]
+          env:
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db
+                  key: POSTGRES_PASSWORD
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+      containers:
+        - name: profile
+          image: idea-validator-profile:a7-local
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PROFILE_DEMO_MODE
+              value: "false"
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db
+                  key: POSTGRES_PASSWORD
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: redis

@@ -11,6 +11,7 @@ services:
       PROFILE_URL: http://profile:8000
       ORCHESTRATOR_URL: http://orchestrator:8000
   profile:
+    depends_on: !reset {}
     ports: !reset []
     environment:
       PROFILE_DEMO_MODE: "true"
