@@ -7,7 +7,8 @@ count is listed only for Ahmad.
 
 GitHub counts come from the PR inventory taken before opening A11. Reviewed
 means the member submitted an approval, change request or review comment on
-a distinct PR. A pending review request does not count.
+a distinct PR, including a review dismissed later (#30). A pending review
+request does not count.
 
 | Area | Member 1 — Muhammad Zain (roll no. pending) | Member 2 — Ahmad Jamal (roll no. pending) |
 |---|---|---|
@@ -15,7 +16,7 @@ a distinct PR. A pending review request does not count.
 | PRs authored | 11 merged, 4 open | 7 merged, 4 open |
 | Merged PR numbers | #1, #3, #5, #7, #9, #11, #13, #15, #17, #19, #26 | #28, #30, #32, #33, #36, #38, #40 |
 | Open PR numbers at snapshot | #21, #23, #25, #44 | #41, #42, #43, #45 |
-| PRs reviewed | 6 (#28, #32, #33, #36, #38, #40) | 0 submitted reviews recorded in this snapshot |
+| PRs reviewed | 7 (#28, #30, #32, #33, #36, #38, #40) | 0 submitted reviews recorded in this snapshot |
 | Non-merge commits on main | 115 | 50 |
 | Non-merge commits on A10 at `56f7247` | — | 68 (includes the 50 on main) |
 | Approximate hours | Pending member entry | Pending member entry |

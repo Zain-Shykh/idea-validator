@@ -21,8 +21,10 @@ work-distribution plan. Zain retains sections a, c, e and f and his screenshots.
   reviews and commit counts from frozen refs. Both signatures, hours and
   roll numbers remain for the members.
 - An [evidence status register](../report/evidence-status.md) that includes the
-  actual joint GIT-4 rehearsal. The resolved merge has two parents. It did
-  not change a shared branch.
+  A11 conflict rehearsal between two of Ahmad's branches. The resolved merge has
+  two parents. It did not change a shared branch. The two-member conflict in
+  [work distribution](../work-distribution.md) is still open. The SS-1, SS-2,
+  SS-3 and SS-17 images are rendered text, so real screen captures are pending.
 
 ## Verification
 
