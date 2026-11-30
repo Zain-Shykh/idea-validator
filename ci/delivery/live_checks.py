@@ -10,7 +10,7 @@ from typing import Any, cast
 
 from ci.delivery.cluster import CONTEXT, NAMESPACE, guard, kube, run, save
 from ci.delivery.release import ROOT
-from ci.delivery.smoke import smoke
+from ci.delivery.smoke import smoke, validate_origin
 
 LOAD = """
 from concurrent.futures import ThreadPoolExecutor
@@ -80,6 +80,7 @@ def image_of(workload: dict) -> str:
 
 
 def rollback(origin: str) -> str:
+    validate_origin(origin)
     before = deployment()
     revision = before["metadata"]["annotations"]["deployment.kubernetes.io/revision"]
     original = image_of(before)
@@ -145,14 +146,20 @@ def hpa() -> str:
                     raise ValueError("Gateway load ended before HPA scaling was observed")
                 status = json.loads(kube("get", "hpa/gateway", "-o", "json"))["status"]
                 replicas = deployment()["status"].get("readyReplicas", 0)
-                if status.get("desiredReplicas", 0) > start and replicas > start:
+                metrics = [
+                    metric
+                    for metric in status.get("currentMetrics", [])
+                    if metric.get("resource", {}).get("name") == "cpu"
+                    and isinstance(metric["resource"]["current"].get("averageUtilization"), int)
+                ]
+                if metrics and status.get("desiredReplicas", 0) > start and replicas > start:
                     return (
                         json.dumps(
                             {
                                 "initial": start,
                                 "desired": status["desiredReplicas"],
                                 "ready": replicas,
-                                "metrics": status.get("currentMetrics", []),
+                                "metrics": metrics,
                             },
                             indent=2,
                         )
