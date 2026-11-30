@@ -1,4 +1,4 @@
-# A1 M7 analyst
+# M7 Analyst API
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -39,6 +39,14 @@ spec:
           envFrom:
             - configMapRef:
                 name: app-config
+          env:
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db
+                  key: POSTGRES_PASSWORD
           readinessProbe:
             httpGet:
               path: /ready

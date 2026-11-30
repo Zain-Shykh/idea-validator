@@ -250,6 +250,175 @@ A2/A10 demonstrate egress enforcement with the real Tools path. See
 
 ## 7. Local LLM (Ollama)
 
+### A2 Tools gateway
+
+The server reads `config/sources.yaml`, `config/llm-models.yaml` and
+`config/budgets.yaml`. Compose mounts them at `/etc/tools` and listens at
+`127.0.0.1:8005`. The Kubernetes Tools pod gets the same files from its
+ConfigMap and only `GEMINI_API_KEY` from the existing `api-keys` Secret.
+Fetch remains available when that key is absent. The provider route returns
+`503 PROVIDER_UNCONFIGURED`.
+
+Put the key in your ignored local `.env` when you have permission to use the
+provider, then start only Tools. Use these variables with the existing
+caller start command. Containers use `http://tools:8000`.
+
+```bash
+docker compose up -d --build tools
+export LLM_BACKEND=gateway
+export TOOLS_URL=http://127.0.0.1:8005
+```
+
+For one authorized live Gemini check, run this against the local Tools
+service. The server injects credentials and the command prints only usage
+and accounting fields.
+
+```bash
+curl --fail-with-body --max-time 55 -sS "$TOOLS_URL/llm/chat" \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: a2-live-once' \
+  --data '{"run_id":"run_a2_live","agent":"smoke","model_alias":"agent-cheap","messages":[{"role":"user","content":"Reply with OK only."}],"max_tokens":64}' |
+  .venv/bin/python -c 'import json,sys; d=json.load(sys.stdin); print({k:d[k] for k in ("model","tokens_in","tokens_out","cost_usd","cache_hit")})'
+```
+
+Expected HTTP 200 with measured tokens, known positive USD cost and
+`cache_hit: false`. Use a fresh run identifier for a distinct authorized
+check. Use the ASGI tests in `services/tools/tests/test_tools_a2.py` for
+repeatable no-cost verification.
+
+### A2 source integration for A3
+
+Call internal `POST /fetch` with `url`, `connector`, `run_id`,
+`mode: "json"` (or `"text"`) and an explicit `max_bytes`. Use a stable run
+ID when fetching multiple pages. Store the requested source URL and the
+resolved `Content-Location` in the connector's provenance. `content` is
+UTF-8 text or a JSON string to parse separately. Preserve `fetched_at` and
+`injection_flags`. Treat any remaining remote text strictly as data.
+
+| Connector | Public HTTPS routes | Policy |
+|---|---|---|
+| `hackernews` | `hacker-news.firebaseio.com/v0/{item/<id>,topstories,newstories,beststories,askstories,showstories,jobstories,maxitem}.json`; `hn.algolia.com/api/v1/{search,search_by_date,items/<id>}` | 30 requests/min per host. Machine API routes and no auth. |
+| `github` | `api.github.com/search/{repositories,issues}`; `/repos/<owner>/<repo>[/issues[/<id>]]` | 9/min and a shared 60/hour. Anonymous public REST reads. |
+| `yc` | `yc-oss.github.io/api/meta.json`, `/api/{companies,batches,industries,tags}/<slug>.json`, `/api/changes/latest.json` | 12/min. The published static data needs a robots decision. Use batches when all companies exceed the 4 MB maximum. |
+
+The exact query-key policy lives in `config/sources.yaml`. See the
+[official HN Firebase API](https://github.com/HackerNews/API), the
+[Algolia HN API](https://hn.algolia.com/api),
+[GitHub REST documentation](https://docs.github.com/en/rest/repos/repos)
+and the [YC OSS dataset documentation](https://github.com/yc-oss/api).
+Product Hunt GraphQL and Reddit OAuth remain deferred. The generic GET contract does not accept credentials or
+GraphQL bodies.
+
+429 means slow or pause the connector, 451 means robots denied the path,
+503 `ROBOTS_UNAVAILABLE` means wait for policy, and 402 means stop spending
+on that run. Use smaller pages after 413. Typed 502/504 errors represent
+unusable or unavailable sources. Honor upstream cooldowns.
+
+### A3 Scouts and the A4 receiver
+
+`POST /scout` accepts the Z0 `ScoutRequest` (`queries`, `sources`,
+`page_budget`, `run_id`). It returns a Z0 `ScoutResponse` containing
+`fetched` (successful Tools page replies, including cache hits) and
+`ingested_card_ids` (acknowledged KB IDs only). Partial replies remain HTTP
+200. Use `X-Scout-Outcome`, `X-Scout-Collected`, `X-Scout-Receiver` and, when
+present, `X-Scout-Receiver-Status` to inspect collection and receiver status.
+Unknown sources or invalid input return 422. Without `TOOLS_URL`, readiness
+and collection return 503.
+
+| Source | A3 HTTPS URL and query | Scheduled limit and UTC time | Identity |
+|---|---|---|---|
+| Hacker News | `hn.algolia.com/api/v1/search_by_date`, `query,tags,page,hitsPerPage,numericFilters`; Stories on demand and Show HN on schedule | 6 pages × 30, every 6 hours | Algolia `objectID` |
+| GitHub | `api.github.com/search/repositories` and `/search/issues`, `q,sort,order,per_page,page`; public repos and non-PR issues | 6 combined requests × 25, daily at 02:20 | `repo:<id>` and `issue:<id>` |
+| YC OSS | `yc-oss.github.io/api/batches/<slug>.json`, no query; default slugs in `config/sources.yaml` | 4 batches × at most 300 records, Mondays at 03:40 | Dataset company `id` |
+
+The collector posts JSON-mode requests only to internal `TOOLS_URL/fetch`.
+It shares A2's run ID across calls, caps attempts at the lowest A2 page
+fallback of 20, and has a 100-second collection deadline. A 402 stops the
+run. A 451 stops that source. A 429 defers the source, except one retry
+within the attempt cap when Tools supplies a valid delay of at most two
+seconds. A2 upstream 429 responses can omit the hint. For those responses
+the collector uses a 60-second local defer. Independent sources continue.
+Five consecutive technical failures open a five-minute circuit within that
+process. Deployment and Job processes rely on Tools for their shared quotas.
+A2 owns provider retries, caching, robots checks and destination policy.
+
+Run a bounded live sample from the checkout with no provider keys or LLM:
+
+```bash
+PYTHONPATH=services/scouts/src:services/tools/src .venv/bin/python scripts/smoke_a3.py --live hackernews github yc
+```
+
+With only Tools running in the Compose project, this exports one HN page
+as RawItem JSONL to an operator-controlled temporary file:
+
+```bash
+docker compose up -d tools
+docker compose run --rm --no-deps scouts python -m scouts --source hn --pages 1 --emit-raw > /tmp/scout-hn.jsonl
+```
+
+Repeat with `--source github` or `--source yc --batch <slug>`. Omit
+`--emit-raw` for summary-only scheduled execution. For a bare image run,
+mount `config/sources.yaml` and set `SCOUTS_SOURCE_CONFIG` to its path.
+
+A4 receives shared `RawItem{source, external_id, url, payload, fetched_at}`.
+The payload stores `kind,title,text,provenance` and optionally
+`published_at,updated_at,website`. Provenance contains `requested_url`,
+`content_location` (validated Tools header, or null), and `injection_flags`.
+`fetched_at` comes from Tools and remains separate from upstream dates.
+Records need a supplied public URL and stable native ID. HN entries with
+no URL and YC entries with neither a profile URL nor a website are dropped.
+A4 should stage by `(source, external_id)` and keep provenance while deduping
+and building cards. Enable `SCOUTS_PUBLISH_ENABLED=true` with internal
+`KB_URL=http://kb:8000` in the Deployment and CronJobs only once KB accepts
+a JSON array of `RawItem` at `POST /ingest` and returns a durable
+`IngestResponse{added,duplicates,dropped,card_ids}`. Scout supplies
+`Idempotency-Key: scout:<run_id>` and does not retry the write. The current
+KB 501 produces no card IDs. Default CronJobs write summaries only. Their
+temporary collected records are discarded at process exit.
+
+#### A3 Calico Job acceptance
+
+Use the existing dedicated Calico profile and A0 namespace/Secrets.
+Build and load the A3 Scout image at the exact tag rendered by the dev
+overlay. The PR does not publish it. The Tools image must also be
+available at its rendered tag and Ready. With the dedicated profile
+running, the following builds and loads only Scouts. Apply the overlay
+after the remaining A0/A1/A2 images are available:
+
+```bash
+scout_image=$(kubectl kustomize k8s/overlays/dev | awk '$1 == "image:" && $2 ~ /idea-validator-scouts:/ {print $2; exit}')
+test -n "$scout_image" &&
+docker build -f services/scouts/Dockerfile -t "$scout_image" . &&
+minikube -p idea-validator image load "$scout_image"
+```
+
+Run the Job from the repository root:
+
+```bash
+test "$(kubectl config current-context)" = idea-validator &&
+kubectl --context idea-validator get namespace idea-validator &&
+kubectl --context idea-validator -n idea-validator rollout status deployment/tools --timeout=120s &&
+kubectl --context idea-validator -n idea-validator create job --from=cronjob/scout-hn scout-hn-a3-verify &&
+kubectl --context idea-validator -n idea-validator wait --for=condition=complete --timeout=120s job/scout-hn-a3-verify &&
+kubectl --context idea-validator -n idea-validator logs job/scout-hn-a3-verify
+```
+
+Expect an exit-zero Job, one or more successful HN Tools pages under
+normal source availability, and receiver disabled. Correlate the Job's
+summary and Tools traces. Apply this check to the other CronJobs as
+needed. The manifest gate and local image run leave live Calico acceptance
+pending.
+
+### A2 cluster policy check
+
+On the dedicated Calico profile, apply the dev overlay after provisioning
+the A0 namespace and Secrets and making the pinned Tools and KB images
+available. Confirm both Deployments are Ready. From the project checkout
+run `scripts/netpol_test.sh`. It verifies context and namespace and then
+makes one bounded HTTPS request per pod to the approved Firebase API.
+Expected output is Tools HTTP 200 and KB DNS success with an HTTPS
+connection denial. A missing profile, unresolved DNS or an unavailable
+public source prevents a policy result.
+
 Free, offline model for development (`LLM_BACKEND=direct` with alias `local-dev`, or `SCORER_BACKEND=ollama`).
 
 ```bash
@@ -420,3 +589,135 @@ and component tests when their inputs exist.
 | Gemini `429` | free-tier rate limit: wait, rely on caching/cassettes, or use `local-dev` alias |
 | Disk full | §8 routine cleanup; check `docker system df` |
 | `ollama` not reachable from containers | run `ollama serve` with `OLLAMA_HOST=0.0.0.0` and use `host.docker.internal` |
+
+### A4 Knowledge Base and Z9 evidence
+
+Use a **new local Compose project** with unused Postgres and KB ports.
+Build the A4 KB image with the committed snapshot, then start KB and load
+the snapshot. The migration service creates and upgrades the dedicated
+`kb` database. Starting KB alone does not start Scouts or Tools.
+
+```bash
+docker compose -p idea-validator-z9-evidence up --build -d --wait kb
+docker compose -p idea-validator-z9-evidence run --rm --no-deps kb \
+  python -m kb.snapshot seed /snapshot/cards-20261129.jsonl.gz
+curl --fail --silent http://127.0.0.1:8006/stats
+curl --fail --silent http://127.0.0.1:8006/search \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"database backup verification", "k":5, "rerank":true}'
+```
+
+The project expects the default KB host port 8006 and optional
+`POSTGRES_HOST_PORT` override for Postgres. Give M3, M9, M12 and
+M8 `KB_URL=http://kb:8000` on the same Compose network or in Kubernetes.
+Host processes use `KB_URL=http://127.0.0.1:8006`. Keep fixture environment
+`KB_FIXTURE=false` (the default). FakeKB remains a test fixture.
+For a real Scout-to-KB write, start Tools and Scouts in the same project
+with `TOOLS_URL=http://tools:8000`, `KB_URL=http://kb:8000` and
+`SCOUTS_PUBLISH_ENABLED=true`. The A1 smoke override sets
+`KB_FIXTURE=true` and independently disables Scout publication.
+
+For host maintenance, activate the project's DB environment without
+printing credentials. Use `KB_DATABASE_URL` or the same `POSTGRES_*`
+and `KB_DATABASE` settings as the app. With the model cache under
+`.venv/a4-models`, use these commands in a disposable project database:
+
+```bash
+export PYTHONPATH=services/kb/src
+export KB_MODEL_DIR="$PWD/.venv/a4-models"
+.venv/bin/python -m kb.migrate
+.venv/bin/python -m kb.snapshot stage .venv/a4-stage --limit 32
+.venv/bin/python -m kb.snapshot stage .venv/a4-stage
+.venv/bin/python -m kb.snapshot export data/snapshots/cards-20261129.jsonl.gz
+.venv/bin/python -m kb.snapshot seed data/snapshots/cards-20261129.jsonl.gz
+```
+
+Use a fresh database for seeding. The embedded checksum sidecar is
+validated before SQL writes. A repeat seed with the same checksum reports
+zero growth, and seed refuses to replace a nonempty index. Snapshot
+`idea-validator-kb-v1` contains normalized cards, source provenance,
+excerpts, and precomputed 384-dimensional vectors. Raw API responses
+and staging checkpoints stay local. Scout batch replay records live in
+the source database and aren't copied to a new seeded database.
+
+On the dedicated Calico cluster with enough capacity, load the A4 KB and
+Scout images at the dev overlay tags and provision A0 Secrets. Apply the
+dev overlay on a fresh KB database and seed before the first scheduled or
+on-demand Scout write. Run and inspect the opt-in Job:
+
+```bash
+test "$(kubectl config current-context)" = idea-validator &&
+kubectl --context idea-validator get namespace idea-validator &&
+kubectl --context idea-validator apply -k k8s/overlays/dev &&
+kubectl --context idea-validator -n idea-validator rollout status deployment/kb --timeout=180s &&
+kubectl --context idea-validator apply -k k8s/overlays/dev/seed &&
+kubectl --context idea-validator -n idea-validator wait --for=condition=complete --timeout=30m job/kb-seed &&
+kubectl --context idea-validator -n idea-validator logs job/kb-seed
+```
+
+For scheduled ingestion, repeat the context and namespace checks:
+```bash
+test "$(kubectl config current-context)" = idea-validator &&
+kubectl --context idea-validator get namespace idea-validator &&
+kubectl --context idea-validator -n idea-validator create job --from=cronjob/scout-hn scout-hn-a4-verify &&
+kubectl --context idea-validator -n idea-validator wait --for=condition=complete --timeout=32m job/scout-hn-a4-verify &&
+kubectl --context idea-validator -n idea-validator logs job/scout-hn-a4-verify
+```
+Inspect its acknowledged IDs and KB stats. The existing three schedules publish directly
+to KB and retain A2's Tools-only external routing. Use
+`kubectl --context idea-validator -n idea-validator port-forward svc/kb 8006:8000`
+to rerun the search and citation checks.
+
+For A5 to reproduce the integration queries on the seeded corpus:
+```bash
+PYTHONPATH=services/orchestrator/src .venv/bin/python scripts/smoke_a4.py --url http://127.0.0.1:8006
+```
+
+### A6 Analyst and Discover
+
+Seed the A4 KB first. Analyst reads that same PostgreSQL database and
+writes only its derived snapshot in the `analyst` schema. Build Analyst,
+start it and run the first recompute explicitly before waiting on readiness:
+
+```bash
+docker compose -p idea-validator-z9-evidence up --build -d analyst
+docker compose -p idea-validator-z9-evidence exec -T analyst python -m analyst.store
+curl --fail --silent http://127.0.0.1:8007/ready
+```
+
+Set `ANALYST_URL=http://analyst:8000` in the Orchestrator and Validators
+on the project network and retain the real KB URL. M8 receives the
+resulting typed niche and gap evidence via Discover. A local host
+process can use port 8007. `ANALYST_DATABASE_URL` overrides the PostgreSQL
+parts for host development. A1 Compose retains `ANALYST_FIXTURE=true`.
+
+To reproduce the seeded verification in this Codespace:
+
+```bash
+docker compose --env-file .venv/a4-runtime/db.env -p idea-validator-a4-resume up -d --wait postgres
+source .venv/a4-runtime/client.env
+export ANALYST_DATABASE_URL="${KB_TEST_DATABASE_URL%/*}/a4_seed_test"
+export KB_DATABASE_URL="$ANALYST_DATABASE_URL" KB_MODEL_DIR="$PWD/.venv/a4-models"
+export PYTHONPATH=services/analyst/src:services/kb/src:services/orchestrator/src HF_HUB_OFFLINE=1
+.venv/bin/python -m analyst.store --as-of 2026-11-29
+.venv/bin/python scripts/smoke_a6.py
+```
+
+After loading the pinned Analyst image, applying the development overlay
+and completing the A4 seed on the dedicated Calico cluster, verify the
+packaged job and ready path:
+
+```bash
+test "$(kubectl config current-context)" = idea-validator &&
+kubectl --context idea-validator get namespace idea-validator &&
+kubectl --context idea-validator apply -k k8s/overlays/dev &&
+kubectl --context idea-validator -n idea-validator create job --from=cronjob/analyst-recompute analyst-a6-verify &&
+kubectl --context idea-validator -n idea-validator wait --for=condition=complete --timeout=240s job/analyst-a6-verify &&
+kubectl --context idea-validator -n idea-validator logs job/analyst-a6-verify &&
+kubectl --context idea-validator -n idea-validator rollout status deployment/analyst --timeout=90s
+```
+
+The CronJob runs every fifteen minutes. A changed KB index is unavailable
+to Analyst until recompute publishes the corresponding complete snapshot.
+For immediate refresh after an ingestion use the same CLI or the internal
+`POST /recompute` route.

@@ -8,7 +8,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from analyst.main import app as analyst
+from analyst.main import build_app as build_analyst
+from analyst.store import Settings as AnalystSettings
 from common import context
 from common.contracts.core import RunStatus
 from common.contracts.gateway import RunAccepted
@@ -16,19 +17,18 @@ from common.contracts.orchestrator import StartRunRequest
 from common.contracts.profile import Idea
 from gateway.main import COOKIE, GatewaySettings
 from gateway.main import build_app as build_gateway
-from kb.main import app as kb
+from kb.main import build_app as build_kb
+from kb.settings import Settings as KbSettings
 from profile_service.main import ProfileSettings
 from profile_service.main import build_app as build_profile
-from scouts.main import app as scouts
 from tools.main import app as tools
 
 IDEA = {"idea": {"title": "Room finder", "text": "Find available study rooms."}}
-SCOUT = {"queries": ["study rooms"], "sources": ["github"], "page_budget": 1, "run_id": "run_a1"}
 FETCH = {"url": "https://example.invalid", "connector": "test", "run_id": "run_a1"}
 CHAT = {
     "run_id": "run_a1",
     "agent": "test",
-    "model_alias": "agent-cheap",
+    "model_alias": "unconfigured-fixture-alias",
     "messages": [{"role": "user", "content": "test"}],
 }
 
@@ -95,7 +95,11 @@ class Peers:
         )
 
 
-@pytest.mark.parametrize("app", [analyst, kb, scouts, tools])
+kb = build_kb(KbSettings(fixture=True))
+analyst = build_analyst(AnalystSettings(fixture=True))
+
+
+@pytest.mark.parametrize("app", [analyst, kb, tools])
 def test_passive_services_are_healthy_and_ready(app: FastAPI) -> None:
     with TestClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
@@ -105,7 +109,6 @@ def test_passive_services_are_healthy_and_ready(app: FastAPI) -> None:
 @pytest.mark.parametrize(
     ("app", "path", "body", "expected"),
     [
-        (scouts, "/scout", SCOUT, {"fetched": 0, "ingested_card_ids": []}),
         (kb, "/search", {"query": "study rooms"}, {"results": [], "index_version": "a1-empty"}),
         (kb, "/evidence", {"ids": ["card_abc#c1"]}, {"items": [], "missing": ["card_abc#c1"]}),
         (tools, "/fetch", FETCH, None),
@@ -121,8 +124,8 @@ def test_typed_post_fixtures(
         assert rejected.json()["error"]["code"] == "VALIDATION_ERROR"
         reply = client.post(path, json=body)
     if expected is None:
-        assert reply.status_code == 501
-        assert reply.json()["error"]["code"] == "A1_STUB"
+        assert reply.json()["error"]["code"] in {"DESTINATION_DENIED", "UNSUPPORTED_ALIAS"}
+        assert reply.status_code in {403, 422}
     else:
         assert reply.status_code == 200
         assert reply.json() == expected

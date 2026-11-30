@@ -842,7 +842,7 @@ flowchart LR
 ```
 
 - **Idempotent (M6i-2):** card id = `card_` + `sha1(canonical_url)[:8]`; upserts keyed by id; chunks keyed by `card_id#cN` and replaced when `content_hash` changes; re-running the same input adds 0 rows.
-- **Snapshot (ETH-6):** after each successful ingestion, `cards-*.jsonl.gz` is exported; the `seed` Job loads it so a fresh cluster has ≥ 1,500 cards without touching the internet.
+- **Snapshot (ETH-6):** operator export writes a checksummed `cards-*.jsonl.gz` with normalized provenance and vectors. The opt-in seed Job loads it so a fresh cluster has ≥ 1,500 cards without touching the internet.
 - **Volume target (M6i-3):** YC ≥ 1,000 + HN Show HN ≥ 500 + GitHub ≥ 300 → ≥ 1,800 cards from 3 sources.
 - On-demand ingestion (`POST /ingest` on M6) runs the same library code inline for small batches (deep search), so new evidence is searchable within the run.
 
@@ -860,7 +860,7 @@ flowchart LR
     F --> R["cross-encoder rerank<br/>(MiniLM-L6, ONNX) -> top-k"]
     R --> OUT["EvidenceItem[]<br/>evidence_id = card_x#cN, quote, source, url"]
 ```
-Filters are SQL `WHERE` clauses applied inside both CTEs (`published_at BETWEEN`, `source = ANY`, `niche_id = ANY`). Every result carries its `evidence_id`, so citations never lose the card id (AVOID-6).
+Filters are SQL `WHERE` clauses applied inside both CTEs (`published_at BETWEEN`, `source = ANY`, `niche_id = ANY`). Every result carries its `evidence_id`, so citations never lose the card id (AVOID-6). A4 ranks by RRF and optionally by cross-encoder, with the exposed score remaining clipped cosine similarity for M9 callers. Redis retrieval caching remains pending. See D-030.
 
 ### 9.3 Freshness, coverage and retrieval quality
 - `GET /stats`: cards per source/niche, median card age, % cards < 90 days per source, niches with < 10 cards (coverage holes), last ingestion per source (M6-5).
@@ -888,14 +888,15 @@ flowchart LR
     S --> OUT["{content, injection_flags, from_cache}<br/>+ trace record"]
 ```
 
-- **Allow-list (M5-2):** `config/sources.yaml` — `hacker-news.firebaseio.com`, `hn.algolia.com`, `api.github.com`, `yc-oss.github.io`, `api.producthunt.com`, `oauth.reddit.com`, `generativelanguage.googleapis.com` (LLM proxy only). Anything else → 403.
-- **User-Agent (ETH-2):** `IdeaValidatorBot/1.0 (+https://github.com/Zain-Shykh/idea-validator)`.
-- **Sanitiser (M5-6):** removes markup, scripts, styles, zero-width / Unicode tag characters, and wraps or removes lines matching instruction patterns (`ignore (all|previous) instructions`, `you are now`, `system prompt`, role markers like `assistant:`, `<|im_start|>`, "do not tell the user"). Flags are counted, stored on the card (`injection_flags`) and exported as `ideaval_injections_blocked_total{stage="m5"}`.
-- **LLM proxy (`POST /llm/chat`):** LiteLLM with model aliases from `config/llm-models.yaml`; per-provider concurrency + RPM limiter (Gemini free tier); response cache for `temperature = 0`; token/cost accounting returned to the caller and traced; enforces the run's token/cost budget (AO-2 "enforced in orchestrator **and** tool layer").
-- API keys (GitHub token, Gemini key, optional PH/Reddit) are mounted **only** into the `tools` pod.
+- Source rules in `config/sources.yaml` admit only the public HTTPS HN, GitHub and YC GET routes and query keys. Gemini is reachable only through the configured provider adapter. Product Hunt GraphQL and Reddit OAuth remain outside the active Scout source set.
+- M5 checks DNS answers and pins the HTTP connection to an approved public IP while validating HTTPS against the source hostname. It checks redirects against the same-host allow-list and robots rules. The stable User-Agent is `IdeaValidatorBot/1.0`.
+- The sanitizer preserves JSON shape and useful public text while dropping markup and instruction lines. The response retains provenance in `Content-Location` and reports flags. See setup §7 for the exact connector rules and cache policy.
+- LiteLLM resolves aliases from `config/llm-models.yaml`. Tools validates provider usage and charges its run ledger using the bundled pricing catalog. It returns a typed error if accounting is unavailable. The shared caller continues to report measured usage. See D-028.
 
 ### 10.2 Scouts (M4)
-One image, one entrypoint: `python -m scouts --source hn|github|yc|producthunt|reddit [--since …]`. Each source module: `discover()` (list ids/pages via M5), `normalise()` → `RawItem`, per-source page budget and rate (from `config/sources.yaml`), failure handling (per-item try/except, source-level circuit breaker after 5 consecutive failures, partial results kept, error counted in `ingestion_runs`). Scheduled via CronJobs (`scout-hn` every 6 h, `scout-github` daily, `scout-yc` weekly); on demand via the `scouts` Deployment `POST /scout` (deep search, U4).
+The Scout image runs `python -m scouts --source hn|github|yc [--since …]` in Jobs and serves `POST /scout` in the Deployment. Both share collection and normalization code, call only the internal M5 fetch route for public sources, and keep partial results under the page and time caps. The per-process circuit opens after five consecutive technical failures. HN runs every six hours, GitHub daily and YC weekly. See [setup](../setup.md#a3-scouts-and-the-a4-receiver) for the allowed routes and bounded schedules.
+
+A3 provides shared `RawItem` export and a disabled-by-default typed KB receiver client. A4 implements durable raw staging and the real `POST /ingest`. Scout counts successful Tools pages in the Z0 response and reports card IDs only from a successful receiver reply. See D-029.
 
 ---
 
@@ -906,7 +907,7 @@ One image, one entrypoint: `python -m scouts --source hn|github|yc|producthunt|r
 3. **Trend label (M7-3):** OLS slope over the last 12 months normalised by mean monthly volume: `rising` if slope > +5 %/month; `saturated` if size ≥ 75th percentile and slope ≤ +2 %/month; else `flat`.
 4. **Gaps (M7-4):** complaint-type chunks (Ask HN, GitHub feature-request issues, Reddit) are assigned to niches; a gap is a complaint cluster with low similarity to every product card summary in that niche. `gap.score = complaint_count × (1 − max_product_similarity)`. Gaps carry `evidence_ids` and feed M8 (ideation) and M9 (differentiation feature `gap_coverage`).
 5. **Profile match (`/niches/match`):** cosine(interests + skills text, niche centroid) × trend boost (rising 1.2, flat 1.0, saturated 0.8), plus niche-wish filter.
-6. Recompute after every ingestion (CronJob `analyst-recompute`, also triggered by M6i).
+6. A6 polls every fifteen minutes via `analyst-recompute` and supports an explicit refresh. Analyst publishes a versioned snapshot atomically and withholds stale results. See D-031.
 
 ---
 

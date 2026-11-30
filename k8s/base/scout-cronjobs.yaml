@@ -1,0 +1,212 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-hn
+  labels:
+    app: scout-hn
+    app.kubernetes.io/part-of: idea-validator
+spec:
+  schedule: "0 */6 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1920
+      template:
+        metadata:
+          labels:
+            app: scout-hn
+            tier: backend
+            app.kubernetes.io/part-of: idea-validator
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: scout
+              image: ghcr.io/zain-shykh/idea-validator-scouts:set-by-overlay
+              imagePullPolicy: IfNotPresent
+              command: [python, -m, scouts]
+              args: [--source, hn, --pages, "6"]
+              envFrom:
+                - configMapRef:
+                    name: app-config
+              env:
+                - name: SCOUTS_SOURCE_CONFIG
+                  value: /etc/scouts/sources.yaml
+                - name: SCOUTS_PUBLISH_ENABLED
+                  value: "true"
+                - name: SCOUTS_PUBLISH_TIMEOUT_S
+                  value: "1800"
+              volumeMounts:
+                - name: scouts-policy
+                  mountPath: /etc/scouts
+                  readOnly: true
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 384Mi
+          volumes:
+            - name: scouts-policy
+              configMap:
+                name: scouts-policy
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-github
+  labels:
+    app: scout-github
+    app.kubernetes.io/part-of: idea-validator
+spec:
+  schedule: "20 2 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1920
+      template:
+        metadata:
+          labels:
+            app: scout-github
+            tier: backend
+            app.kubernetes.io/part-of: idea-validator
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: scout
+              image: ghcr.io/zain-shykh/idea-validator-scouts:set-by-overlay
+              imagePullPolicy: IfNotPresent
+              command: [python, -m, scouts]
+              args: [--source, github, --pages, "6"]
+              envFrom:
+                - configMapRef:
+                    name: app-config
+              env:
+                - name: SCOUTS_SOURCE_CONFIG
+                  value: /etc/scouts/sources.yaml
+                - name: SCOUTS_PUBLISH_ENABLED
+                  value: "true"
+                - name: SCOUTS_PUBLISH_TIMEOUT_S
+                  value: "1800"
+              volumeMounts:
+                - name: scouts-policy
+                  mountPath: /etc/scouts
+                  readOnly: true
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 384Mi
+          volumes:
+            - name: scouts-policy
+              configMap:
+                name: scouts-policy
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: scout-yc
+  labels:
+    app: scout-yc
+    app.kubernetes.io/part-of: idea-validator
+spec:
+  schedule: "40 3 * * 1"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1920
+      template:
+        metadata:
+          labels:
+            app: scout-yc
+            tier: backend
+            app.kubernetes.io/part-of: idea-validator
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: scout
+              image: ghcr.io/zain-shykh/idea-validator-scouts:set-by-overlay
+              imagePullPolicy: IfNotPresent
+              command: [python, -m, scouts]
+              args: [--source, yc, --pages, "4"]
+              envFrom:
+                - configMapRef:
+                    name: app-config
+              env:
+                - name: SCOUTS_SOURCE_CONFIG
+                  value: /etc/scouts/sources.yaml
+                - name: SCOUTS_PUBLISH_ENABLED
+                  value: "true"
+                - name: SCOUTS_PUBLISH_TIMEOUT_S
+                  value: "1800"
+              volumeMounts:
+                - name: scouts-policy
+                  mountPath: /etc/scouts
+                  readOnly: true
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 384Mi
+          volumes:
+            - name: scouts-policy
+              configMap:
+                name: scouts-policy

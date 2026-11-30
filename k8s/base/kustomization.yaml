@@ -11,9 +11,12 @@ resources:
   - gateway.yaml
   - profile.yaml
   - scouts.yaml
+  - scout-cronjobs.yaml
   - tools.yaml
+  - netpol-tools-egress.yaml
   - kb.yaml
   - analyst.yaml
+  - analyst-recompute.yaml
   - orchestrator.yaml
   - ideation.yaml
   - validators.yaml

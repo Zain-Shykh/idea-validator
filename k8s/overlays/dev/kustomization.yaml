@@ -10,6 +10,7 @@ resources:
 namespace: idea-validator
 components:
   - a1
+  - kb-image
 images:
   - name: ghcr.io/zain-shykh/idea-validator-orchestrator
     newTag: "4a33f4f"

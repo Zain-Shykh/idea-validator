@@ -14,10 +14,19 @@ services:
     ports: !reset []
     environment:
       PROFILE_DEMO_MODE: "true"
+  analyst:
+    environment:
+      ANALYST_FIXTURE: "true"
+    depends_on: !reset {}
   kb:
     ports: !reset []
+    depends_on: !reset {}
+    environment:
+      KB_FIXTURE: "true"
   scouts:
     ports: !reset []
+    environment:
+      SCOUTS_PUBLISH_ENABLED: "false"
   orchestrator:
     ports: !reset []
     environment:

@@ -6,11 +6,11 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 |---|---|---|
 | A0 | Platform bootstrap | In review (draft) |
 | A1 | Walking skeleton of Ahmad's 7 services (ui, gateway, profile, scouts, tools, kb, analyst) | In review (draft) |
-| A2 | M5 Tool Layer | Planned |
-| A3 | M4 Scouts | Planned |
-| A4 | M6 KB + M6i ingestion | Planned |
-| A5 | Retrieval evaluation | Planned |
-| A6 | M7 Niche & Trend Analyst | Planned |
+| A2 | M5 Tool Layer | In review (draft) |
+| A3 | M4 Scouts | Draft PR #33. Calico Job acceptance pending. |
+| A4 | M6 KB + M6i ingestion | In review. Local S3 corpus and seed verified. Calico Jobs pending. |
+| A5 | Retrieval evaluation | Provisional comparison scored. Independent human judgments and CI activation pending. |
+| A6 | M7 Niche & Trend Analyst | In progress |
 | A7 | M2 Profile/Session/Cache | Planned |
 | A8 | M1 Gateway | Planned |
 | A9 | M1 UI (React + Vite + TS) | Planned |
@@ -52,6 +52,15 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 
 ## A2 — M5 Tool Layer
 
+- In review with live Gemini and Calico pending.
+- [Spec and evidence](specs/A2-tool-layer.md)
+- Branch `feat/a2-tool-layer`, based on open A1 #30 at `ef0e2ae`.
+
+| Date | Progress |
+|---|---|
+| 2026-11-29 | Added the Tool Layer routes, provider accounting and scoped egress. Reviewed wire fixtures, policy and A1 compatibility. |
+
+
 - Requirements: M5-1..8, ETH-1/2/5, AO-2, K8S-7/10
 - Inputs: —
 - Handoff: Zain switches to `LLM_BACKEND=gateway`
@@ -60,23 +69,34 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 ## A3 — M4 Scouts
 
 - Requirements: M4-1..4, ETH-1..4
-- Inputs: —
-- Handoff: deep search for M3
-- Planned scope: M4 Scouts: HN, GitHub, YC connectors (+ optional PH/Reddit), per-source limits + failure handling, CronJobs, on-demand `/scout`
+- Inputs: A2 Tools approved public fetch policy and Z0 contracts.
+- Delivered: HN, GitHub and YC through Tools, shared on-demand collector and three CronJobs.
+- Handoff: A4 ships a durable KB `POST /ingest` for shared RawItem records. Default publishing remains disabled. See the [A3 test report](specs/A3-scouts.md) and [setup](setup.md#a3-scouts-and-the-a4-receiver).
+
+| Date | A3 progress |
+|---|---|
+| 2026-11-29 | Spec and plan committed against A2. |
+| 2026-11-29 | All three connectors implemented. Independent test pass, built Job commands, manifest gate and bounded live fetches verified. Draft [PR #33](https://github.com/Zain-Shykh/idea-validator/pull/33) links [issue #34](https://github.com/Zain-Shykh/idea-validator/issues/34); Calico acceptance pending. |
 
 ## A4 — M6 KB + M6i ingestion
 
 - Requirements: M6-1..5/7, M6i-1..4, ETH-6, DATA-1/3
-- Inputs: —
-- Handoff: **S3 real evidence** (Z5, Z6, Z9)
+- Inputs: reviewed A3 Tools/Scout contract and three-source staged collection.
+- Handoff: [S3 evidence and seed instructions](setup.md#a4-knowledge-base-and-z9-evidence). Z5, Z6 and Z9 can use real KB with the seeded snapshot. A5 owns retrieval judgments and the gate.
 - Planned scope: M6 KB + M6i ingestion: `kb` schema + Alembic, dedupe/chunk/embed/index, idempotent upserts, ≥ 1,500 cards from ≥ 3 sources, snapshot + seed Job, `/search` hybrid + rerank + filters, `/evidence`, `/stats`
+
+| Date | A4 progress |
+|---|---|
+| 2026-11-29 | Spec and plan committed. Recovered nine A4 files and eighteen staging files after interruption. |
+| 2026-11-29 | Migrated disposable pgvector, verified Scout ingestion and current clients, indexed 1,648 searchable cards from three sources, and verified clean/repeat seed. |
 
 ## A5 — Retrieval evaluation
 
 - Requirements: M6-6, EVAL-5, CI-4
 - Inputs: —
 - Handoff: —
-- Planned scope: Retrieval evaluation: ≥ 20 hand-written queries, recall@k / MRR for 4 retrieval variants, baseline, CI gate; ADR-002 numbers
+- Pilot: [24-query blinded sheet and four-method run](../eval/retrieval/README.md), pinned to A4.
+- Next: collect and adjudicate Ahmad and Zain's binary judgments, freeze baseline metrics, update ADR-002, and add the quality gate.
 
 ## A6 — M7 Niche & Trend Analyst
 
