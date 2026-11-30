@@ -7,3 +7,5 @@ httpx==0.29.0
 tenacity==9.2.1
 prometheus-client==0.26.0
 uvicorn==0.54.0
+pyjwt==2.15.1
+redis==8.2.0
