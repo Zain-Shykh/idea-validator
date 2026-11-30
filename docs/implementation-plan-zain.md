@@ -434,7 +434,7 @@ flowchart LR
 - [x] Split test proves no idea leakage and no labelled-set ideas in training. — *passes on the real split (`test_committed_data.py`)*
 - [x] Training settings and loss curves committed; notebook runs top-to-bottom on a free T4. — *`eval/results/finetune-train-log.json`; Colab T4, 2 epochs (Z9-24). A clone cell was added in the browser, as the notebook's first cell describes*
 - [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *size check passes; no GGUF asset or image*
-- [ ] Comparison table with all six metrics for the three models committed; one "did not help" case written up. — *blocked: test set, tuned model, Gemini key*
+- [ ] Comparison table with all six metrics for the three models committed; one "did not help" case written up. — *partial: base and tuned compared (`finetune-local-preliminary.*`); hosted model unavailable*
 - [ ] Scorer in the cluster serves the fine-tuned model; fallback still works. — *component renders; no tuned model; fallback tested in code only*
 
 **Progress log.**
@@ -451,6 +451,7 @@ flowchart LR
 | 2026-11-30 00:05 | Data | Branch `feat/z9-data` (`main` merged). Runbook C6 steps 4–6 on the real KB: 550 candidates, 497 drafts with `agent-cheap` (Z9-21), 402 usable, 360 assembled. Next: hand checks (steps 7–8) |
 | 2026-11-30 02:00 | Checks | 202 accepts recorded as Zain's were reverted (no row had been read). AI check instead (Z9-23): 71 rows, 62 kept; split 293 / 38 / 62. Next: Colab training (runbook C6 step 10) |
 | 2026-11-30 02:15 | Training | Colab T4 (driven through the browser). 3 epochs overfit, lowered to 2 (Z9-24). Merged and quantised to GGUF Q4_K_M (llama.cpp f6d944f6). Next: release asset, comparison, cluster |
+| 2026-11-30 22:03 | Comparison (partial) | Base vs tuned on CPU (Z9-25): MAE 1.30 → 0.85; a constant median guess gets 0.79. Hosted model unavailable. Next: hosted model, release asset (owner's OK), cluster |
 | 2026-11-30 00:40 | Checks | Zain's decisions on 202 rows committed (Z9-22); dataset reassembled to 402 rows; `split.py` stops with "Ahmad checked 0, needs 20" |
 
 ---

@@ -1,0 +1,2029 @@
+{
+  "status": "PRELIMINARY: base and tuned only; the hosted model was unavailable. Not the FT-8 comparison.",
+  "label_note": "Test labels are AI-checked, not hand-checked (Z9-23). 'human_score' fields hold those AI-checked scores.",
+  "generated_at": "2026-11-30T17:02:21.145340+00:00",
+  "test_set": {
+    "check_type": "ai",
+    "rows": 62,
+    "sha256": "91e5e812102ac42cc5ae2b9b29b1bda5406c3ec57745b913c4b187cb460d6af9",
+    "checked_by": {
+      "AI:claude-sonnet-5-5": 62
+    },
+    "fixed_by_checker": 29,
+    "teacher_models": [
+      "gemini/gemini-flash-lite-latest"
+    ],
+    "fake": false
+  },
+  "local_decoding": "unconstrained",
+  "rows_both_scored": 60,
+  "models": {
+    "base": {
+      "replies": 62,
+      "errors": 0,
+      "valid": 60,
+      "mae": 1.3,
+      "mae_on_rows_all_models_scored": 1.3,
+      "within_1": 0.6666666666666666,
+      "valid_json_rate": 0.967741935483871,
+      "real_evidence_id_rate": 1.0,
+      "latency_p50_s": 44.400412935967324,
+      "latency_mean_s": 44.04935061979209,
+      "cache_hits": 0,
+      "cost_per_score_usd": 0.0,
+      "tokens_in_per_score": 896.4193548387096,
+      "tokens_out_per_score": 133.16129032258064
+    },
+    "tuned": {
+      "replies": 62,
+      "errors": 0,
+      "valid": 62,
+      "mae": 0.8548387096774194,
+      "mae_on_rows_all_models_scored": 0.8666666666666667,
+      "within_1": 0.8064516129032258,
+      "valid_json_rate": 1.0,
+      "real_evidence_id_rate": 1.0,
+      "latency_p50_s": 39.841140846489,
+      "latency_mean_s": 39.43689772365953,
+      "cache_hits": 0,
+      "cost_per_score_usd": 0.0,
+      "tokens_in_per_score": 896.4193548387096,
+      "tokens_out_per_score": 96.59677419354838
+    }
+  },
+  "constant_train_median_baseline": {
+    "mae": 0.7903225806451613,
+    "within_1": 0.8709677419354839,
+    "median_by_dimension": {
+      "feasibility": 4.0,
+      "risk": 4.0,
+      "differentiation": 3.0,
+      "competition": 5.0,
+      "learning": 2.0,
+      "demand_pain": 1.5
+    }
+  },
+  "mae_by_dimension": {
+    "competition": {
+      "rows": 12,
+      "constant": 0.3333333333333333,
+      "base": 2.5833333333333335,
+      "tuned": 0.4166666666666667,
+      "base_valid": 12,
+      "tuned_valid": 12
+    },
+    "differentiation": {
+      "rows": 11,
+      "constant": 0.5454545454545454,
+      "base": 1.2727272727272727,
+      "tuned": 1.2727272727272727,
+      "base_valid": 11,
+      "tuned_valid": 11
+    },
+    "feasibility": {
+      "rows": 14,
+      "constant": 1.2857142857142858,
+      "base": 1.4285714285714286,
+      "tuned": 1.0714285714285714,
+      "base_valid": 14,
+      "tuned_valid": 14
+    },
+    "learning": {
+      "rows": 14,
+      "constant": 0.42857142857142855,
+      "base": 0.5833333333333334,
+      "tuned": 0.5714285714285714,
+      "base_valid": 12,
+      "tuned_valid": 14
+    },
+    "risk": {
+      "rows": 11,
+      "constant": 1.3636363636363635,
+      "base": 0.5454545454545454,
+      "tuned": 1.0,
+      "base_valid": 11,
+      "tuned_valid": 11
+    }
+  },
+  "rows": [
+    {
+      "item_id": "8cd9691c4774bcc4",
+      "dimension": "learning",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 42.30728342302609,
+        "tokens_in": 847,
+        "tokens_out": 120,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_c334864e#c0\", \"card_a70288ff#c0\", \"card_e3173a84#c0\", \"card_a8036194#c0\"],\n  \"reason\": \"The evidence shows the work is almost entirely configuration of an existing tool: nothing to learn or show. The agent creation feature is not demonstrated, and the interest match is low.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 45.10945629503112,
+        "tokens_in": 847,
+        "tokens_out": 133,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_c334864e#c0\",\"card_a70288ff#c0\",\"card_e3173a84#c0\"],\"reason\":\"The idea involves building custom SQLite databases for agents, which is a common skill in the AI and developer space (supported by card_c334864e#c0, card_a70288ff#c0, and card_e3173a84#c0). However, it lacks clear student interest match or portfolio standout result based on provided evidence.\"}",
+        "score": 2.0,
+        "ids_cited": 3,
+        "ids_real": 3
+      }
+    },
+    {
+      "item_id": "15b1bc017a26147b",
+      "dimension": "differentiation",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 39.01183563604718,
+        "tokens_in": 821,
+        "tokens_out": 123,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.85, \"evidence_ids\": [\"card_8eb6bc5f#c0\", \"card_bc042bc1#c0\", \"card_8bade4fe#c0\", \"card_0e07b822#c0\"], \"reason\": \"The idea of Deep Interactions addresses a gap in existing products by providing a collaborative AI builder that eliminates spaghetti code and saves companies time and nerves. It targets the core problem of integrating AI with existing workflows without being a direct competitor to existing products.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.83951286604861,
+        "tokens_in": 821,
+        "tokens_out": 122,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_8eb6bc5f#c0\",\"card_bc042bc1#c0\",\"card_8bade4fe#c0\",\"card_0e07b822#c0\"],\"reason\":\"The idea targets a clear gap in collaborative AI builders that address the context layer and sync workflow, which existing products like Deeptrace (context aggregation), item (AI agent investigation), Userlens (product adoption), and Keyframe Labs (human foundation models) do not specifically target.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "f846058c2141b1f9",
+      "dimension": "competition",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 48.43016804999206,
+        "tokens_in": 924,
+        "tokens_out": 163,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.7155924395687266, \"evidence_ids\": [\"card_8282d76b#c3\", \"card_3663704c#c3\", \"card_a2b67092#c0\", \"card_8bd761f7#c0\"], \"reason\": \"The idea of Brickwise is similar to Rippling, Nines, and Repovive, which are also AI property management solutions. However, Brickwise is not as well-funded as these competitors, and it does not have a specific focus on AI in data centers or formal verification, which are unique features of Nines and Repovive.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.93254441797035,
+        "tokens_in": 924,
+        "tokens_out": 95,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_8282d76b#c3\",\"card_3663704c#c3\",\"card_a2b67092#c0\",\"card_8bd761f7#c0\"],\"reason\":\"The retrieved product cards do not show direct competitors for AI property managers, leaving no usable evidence to score based on competition.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "b6080fa1aee76cd3",
+      "dimension": "differentiation",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 45.08559307997348,
+        "tokens_in": 851,
+        "tokens_out": 131,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.85,\n  \"evidence_ids\": [\"card_843f6f5e#c0\", \"card_8bba3ce8#c0\", \"card_9e93fdc7#c0\", \"card_51d3019b#c0\"],\n  \"reason\": \"Rovi Health's AI agents analyze clinical data and integrate with EHRs, which is a gap not addressed by existing products. The idea targets the integration of AI with existing healthcare systems, which is a significant difference.\"\n}\n```",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 37.989529216021765,
+        "tokens_in": 851,
+        "tokens_out": 88,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.85,\"evidence_ids\":[\"card_843f6f5e#c0\",\"card_9e93fdc7#c0\"],\"reason\":\"The idea targets delivering high-quality, cost-effective healthcare to employees through text (similar to Clicks Health and Archangel Health), addressing a clear gap in traditional AI agents for back-office operations or medical AI infrastructure.\"}",
+        "score": 3.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "28708c71b4204e74",
+      "dimension": "learning",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 47.714607278001495,
+        "tokens_in": 920,
+        "tokens_out": 132,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 3, \"confidence\": 0.5, \"evidence_ids\": [\"card_642b34f0#c0\", \"card_4608f5a9#c0\", \"card_0555b885#c0\", \"card_d67c5a6e#c0\"], \"reason\": \"The evidence shows the student leverages AI in various projects, but the specific project of the web app for chess is not detailed, and the interest in chess is not explicitly mentioned. The evidence is mostly configuration of existing tools and does not demonstrate learning or skills.\"}",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.72423805698054,
+        "tokens_in": 920,
+        "tokens_out": 98,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.8,\"evidence_ids\":[\"card_642b34f0#c0\",\"card_4608f5a9#c0\",\"card_d67c5a6e#c0\"],\"reason\":\"The idea involves building a web app with AI integration, which provides useful learning in machine learning and game theory (though interest match is low). The computed features show some utility but average portfolio value.\"}",
+        "score": 3.0,
+        "ids_cited": 3,
+        "ids_real": 3
+      }
+    },
+    {
+      "item_id": "e125a30600e5faa4",
+      "dimension": "learning",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 35.178517232998274,
+        "tokens_in": 853,
+        "tokens_out": 115,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_843f6f5e#c0\", \"card_8bba3ce8#c0\", \"card_9e93fdc7#c0\", \"card_51d3019b#c0\"],\n  \"reason\": \"The evidence provides context on competitors and their AI solutions, but does not demonstrate any new skills or specific learning outcomes relevant to the student's interests.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 34.121807815972716,
+        "tokens_in": 853,
+        "tokens_out": 103,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_843f6f5e#c0\",\"card_8bba3ce8#c0\",\"card_9e93fdc7#c0\",\"card_51d3019b#c0\"],\"reason\":\"The idea describes building AI agents for healthcare back-office operations and patient care, which is a common skill set in the tech industry rather than specific student interests or CV highlights.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "81845fca4e1ba1f0",
+      "dimension": "competition",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 43.27601707301801,
+        "tokens_in": 719,
+        "tokens_out": 164,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_275be70e#c0\", \"card_26b8f776#c0\", \"card_2352adb7#c0\", \"card_c0161440#c0\"], \"reason\": \"The idea is similar to flarelog-dev/sdk, which is an observability platform for Cloudflare Workers, Node.js, and browsers. The other ideas are either abandoned or have a different focus, such as a developer platform for API testing or a full-stack developer platform. The similarity score is 0.7327588955903724, indicating a moderate overlap with the funded competitors.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 35.75799510796787,
+        "tokens_in": 719,
+        "tokens_out": 106,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_275be70e#c0\",\"card_26b8f776#c0\",\"card_2352adb7#c0\",\"card_c0161440#c0\"],\"reason\":\"The retrieved product cards do not show any direct competitors matching the full-stack multi-project management, auto-generated REST APIs, and 360 observability platform features described in the idea.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "517488cc9ad9c7a9",
+      "dimension": "feasibility",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 45.52068853599485,
+        "tokens_in": 880,
+        "tokens_out": 131,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.8, \"evidence_ids\": [\"card_8eb6bc5f#c0\", \"card_bc042bc1#c0\", \"card_8bade4fe#c0\", \"card_0e07b822#c0\"], \"reason\": \"The evidence provides context about the features and benefits of Deeptrace, DeepInteractions, and Keyframe Labs, which are competitors. The features and benefits are presented in a way that aligns with the idea of a collaborative AI builder, which is consistent with the concept of DeepInteractions.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 37.854777100961655,
+        "tokens_in": 880,
+        "tokens_out": 81,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_bc042bc1#c0\"],\"reason\":\"The estimated effort of 100 hours is well within the available 1000 hours, compute fit is verified, and similar context layer builders like item are common in the market (card_bc042bc1#c0).\"}",
+        "score": 4.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "7f78bf631cb89e92",
+      "dimension": "risk",
+      "checked_score": 4.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 46.6729937850032,
+        "tokens_in": 893,
+        "tokens_out": 135,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_58db176e#c0\", \"card_77190b42#c0\", \"card_c1b85701#c3\", \"card_0ee986a8#c0\"],\n  \"reason\": \"The evidence provided does not raise any legal, privacy, safety, or platform-dependency concerns. The idea is entirely within the realm of creating a hypothetical autonomous economy with AI entities, which is not illegal, unsafe, or forbidden by any known platform.\"\n}\n```",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.9286408550106,
+        "tokens_in": 893,
+        "tokens_out": 103,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_58db176e#c0\",\"card_77190b42#c0\",\"card_c1b85701#c3\",\"card_0ee986a8#c0\"],\"reason\":\"The idea involves an open economy of autonomous entities operating in a regulated domain without any legal, privacy, safety, or platform-dependency concerns based on the provided evidence.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "7709785b2b50b1c3",
+      "dimension": "feasibility",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 49.63082292099716,
+        "tokens_in": 977,
+        "tokens_out": 127,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 5, \"confidence\": 0.9, \"evidence_ids\": [\"card_1fdcedd0#c0\", \"card_cfe46dd6#c3\", \"card_9efeda2d#c0\", \"card_8f3e1b92#c4\"], \"reason\": \"The evidence supports the feasibility of the project by providing context on the challenges and opportunities in the field of real-time object tracking for live video feeds. The project aligns with the use cases mentioned in the evidence, and the available hours, compute, and skills match the requirements.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.38588282401906,
+        "tokens_in": 977,
+        "tokens_out": 81,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.8,\"evidence_ids\":[\"card_1fdcedd0#c0\",\"card_cfe46dd6#c3\"],\"reason\":\"The estimated effort of 100 hours is well within the available 40 hours (hours ratio 2.5), and compute fit is verified, making it feasible with moderate skill requirements.\"}",
+        "score": 3.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "3be25cd7f4a4b211",
+      "dimension": "feasibility",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 45.378615881025326,
+        "tokens_in": 978,
+        "tokens_out": 163,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.833, \"evidence_ids\": [\"card_642b34f0#c0\", \"card_4608f5a9#c0\", \"card_0555b885#c0\", \"card_d67c5a6e#c0\"], \"reason\": \"The evidence shows the student has a strong background in AI tools and visualization, which aligns well with the project's need for AI integration. The effort estimate of 100 hours is reasonable, and the skills overlap is moderate, indicating the student has the necessary skills to complete the project. The project features include AI tools, visualization, and interactive gameplay, which are all well-supported by the evidence.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 35.89243115397403,
+        "tokens_in": 978,
+        "tokens_out": 98,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_642b34f0#c0\",\"card_4608f5a9#c0\"],\"reason\":\"The estimated effort of 100 hours is well within the available 360 hours, and compute fit is verified as true (similar to other interactive AI tool builds seen in card_642b34f0#c0).\"}",
+        "score": 4.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "4bc3e266e8d89300",
+      "dimension": "feasibility",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 36.19694471498951,
+        "tokens_in": 911,
+        "tokens_out": 120,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.8, \"evidence_ids\": [\"card_843f6f5e#c0\", \"card_8bba3ce8#c0\", \"card_9e93fdc7#c0\", \"card_51d3019b#c0\"], \"reason\": \"The evidence supports the feasibility of building the Rovi Health concept, as it mentions similar AI solutions that could be adapted or built upon. The available hours, compute fit, and effort estimates are within the feasibility criteria.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 32.58638701098971,
+        "tokens_in": 911,
+        "tokens_out": 89,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_8bba3ce8#c0\",\"card_9e93fdc7#c0\"],\"reason\":\"The estimated effort of 100 hours is well within the available 480 hours (hours ratio 0.208), compute fit is verified, and similar healthcare AI agent projects exist in the evidence.\"}",
+        "score": 4.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "60687e541d0ea414",
+      "dimension": "learning",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 35.711643534014,
+        "tokens_in": 721,
+        "tokens_out": 107,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": false,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_275be70e#c0\", \"card_26b8f776#c0\", \"card_2352adb7#c0\", \"card_c0161440#c0\"], \"reason\": \"The evidence provides context on the project's features and technologies but lacks specific skills or results that align with the student's interests or demonstrate a notable outcome.\"\"}",
+        "problem": "(root): Invalid JSON: expected `,` or `}` at line 1 column 326"
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.290019211999606,
+        "tokens_in": 721,
+        "tokens_out": 133,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_275be70e#c0\",\"card_26b8f776#c0\",\"card_2352adb7#c0\",\"card_c0161440#c0\"],\"reason\":\"The idea involves building a multi-project management, auto-generated REST APIs, and 360 observability platform using Next.js 15, TypeScript, Prisma, and RBAC. While the student gains useful skills like TypeScript, this project is mostly configuration of existing tools rather than novel learning or standout portfolio results.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "9ebbf7c464b09884",
+      "dimension": "risk",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 37.68387828604318,
+        "tokens_in": 767,
+        "tokens_out": 95,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 5, \"confidence\": 1, \"evidence_ids\": [\"card_275be70e#c0\", \"card_6285e04c#c0\", \"card_26b8f776#c0\", \"card_2352adb7#c0\"], \"reason\": \"The evidence provided does not raise any legal, privacy, safety, or platform-dependency concerns.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 34.6275169190485,
+        "tokens_in": 767,
+        "tokens_out": 80,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_275be70e#c0\",\"card_6285e04c#c0\",\"card_2352adb7#c0\"],\"reason\":\"The provided evidence shows no legal, privacy, safety, or platform-dependency concerns for the projectos-platform idea.\"}",
+        "score": 5.0,
+        "ids_cited": 3,
+        "ids_real": 3
+      }
+    },
+    {
+      "item_id": "3a229cc725cee851",
+      "dimension": "feasibility",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 48.1840010730084,
+        "tokens_in": 949,
+        "tokens_out": 122,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.8, \"evidence_ids\": [\"card_58db176e#c0\", \"card_77190b42#c0\", \"card_c1b85701#c3\", \"card_0ee986a8#c0\"], \"reason\": \"The evidence provides a strong foundation for the project, including references to existing autonomous technologies and AI solutions. The project's features and features computed by code align well with the available hours and compute resources, indicating a feasible build.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 45.70462619699538,
+        "tokens_in": 949,
+        "tokens_out": 117,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_58db176e#c0\",\"card_77190b42#c0\",\"card_c1b85701#c3\",\"card_0ee986a8#c0\"],\"reason\":\"The estimated effort of 100 hours is well within the available 480 hours, and compute fit is verified. Similar autonomous agent projects exist in the market (e.g., Autonomous Technologies Group), making feasibility reasonable.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "811d9040e9ca94d7",
+      "dimension": "learning",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 46.37425727501977,
+        "tokens_in": 891,
+        "tokens_out": 147,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_b4142357#c3\", \"card_8e7ac9cd#c0\", \"card_650f2eb4#c0\", \"card_ede63dff#c0\"],\n  \"reason\": \"The evidence provided does not demonstrate any new skills or learning outcomes that align with the student's interests or showcase a notable result. The features described are either generic or based on existing tools, and the evidence does not provide a clear demonstration of how these features are used or how they contribute to the student's learning or skills development.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.24424047401408,
+        "tokens_in": 891,
+        "tokens_out": 96,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_b4142357#c3\",\"card_8e7ac9cd#c0\"],\"reason\":\"The idea describes building an AI-powered social chatbot for group chats, which is a common project in the tech industry (similar to Linzumi and Nessie). The student will learn basic programming and integration skills but lacks specific sought-after skills matching their interests.\"}",
+        "score": 2.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "14617c8e9e7cfae2",
+      "dimension": "differentiation",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 47.90098494396079,
+        "tokens_in": 919,
+        "tokens_out": 152,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 4,\n  \"confidence\": 0.85,\n  \"evidence_ids\": [\"card_85a90fde#c0\", \"card_1e2b6b88#c3\", \"card_6cd10534#c0\", \"card_2784004b#c3\"],\n  \"reason\": \"LunaBill addresses the gap of insurance claim follow-up calls, which is a significant portion of the healthcare billing team's workload. The idea of automating these calls through AI is not addressed by Covera, Claim Health, or Altair, and it targets a real but narrow difference in the healthcare billing workflow.\"\n}\n```",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.494745391013566,
+        "tokens_in": 919,
+        "tokens_out": 88,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_1e2b6b88#c3\"],\"reason\":\"The idea targets AI voice callers specifically for healthcare billing teams, which addresses an important gap in existing tools that focus on general insurance or post-acute care (as seen by the similar medical billing context in card_1e2b6b88#c3).\"}",
+        "score": 4.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "88e2e17825453411",
+      "dimension": "risk",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 43.68746749102138,
+        "tokens_in": 950,
+        "tokens_out": 110,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_f26c5ee9#c0\", \"card_3703655a#c3\", \"card_dff332f9#c3\"], \"reason\": \"The evidence shows that the idea involves using AI tools like ChatGPT, Claude, and others to understand MRI images, which is not a regulated domain and does not pose significant legal, privacy, safety, or platform-dependency concerns.\"}",
+        "score": 2.0,
+        "ids_cited": 3,
+        "ids_real": 3
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.63626733300043,
+        "tokens_in": 950,
+        "tokens_out": 90,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.8,\"evidence_ids\":[\"card_3703655a#c3\"],\"reason\":\"The idea involves using AI tools like ChatGPT and Claude to understand medical images, which presents minor technical challenges with standard API usage (as seen in card_3703655a#c3), but no major legal, privacy, or safety concerns are indicated.\"}",
+        "score": 4.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "9e02e4ff84a610ec",
+      "dimension": "differentiation",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 42.87537678598892,
+        "tokens_in": 889,
+        "tokens_out": 116,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.85,\n  \"evidence_ids\": [\"card_b4142357#c3\", \"card_8e7ac9cd#c0\", \"card_650f2eb4#c0\", \"card_ede63dff#c0\"],\n  \"reason\": \"The evidence shows that Text.ai addresses a gap in existing products by providing a social chatbot that understands and remembers group interactions, which is not addressed by other products.\"\n}\n```",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 44.303175314038526,
+        "tokens_in": 889,
+        "tokens_out": 120,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_b4142357#c3\",\"card_8e7ac9cd#c0\",\"card_650f2eb4#c0\",\"card_ede63dff#c0\"],\"reason\":\"The evidence shows existing AI tools like Nessie and Linzumi for individual agents, but Text.ai targets a specific social skills group chat market with unique features (Yelp integration, image creation, crew management) that addresses an important gap not fully covered by standard bots.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "03dbdd705795e120",
+      "dimension": "differentiation",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 40.542855985986535,
+        "tokens_in": 889,
+        "tokens_out": 148,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 4,\n  \"confidence\": 0.85,\n  \"evidence_ids\": [\"card_58db176e#c0\", \"card_77190b42#c0\", \"card_c1b85701#c3\", \"card_0ee986a8#c0\"],\n  \"reason\": \"The evidence shows that existing products address the core features of the idea but do not differentiate in a significant way. The idea introduces a new concept of autonomous entities with unique features such as public and private actions, and the ability to search and review other entities, which are not addressed by the existing products.\"\n}\n```",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 31.584204067999963,
+        "tokens_in": 889,
+        "tokens_out": 76,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_77190b42#c0\"],\"reason\":\"The idea presents an open economy of autonomous entities with specific features like public and private transactions, which addresses gaps in existing financial advisor or AI operator models (as seen in Eloquent AI's complex workflow automation).\"}",
+        "score": 4.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "dd9a9e8d721f8cd0",
+      "dimension": "differentiation",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 44.06537330901483,
+        "tokens_in": 964,
+        "tokens_out": 152,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.85, \"evidence_ids\": [\"card_a8036194#c3\", \"card_8e9b94fe#c3\", \"card_bc57707b#c4\", \"card_5bf0c709#c0\"], \"reason\": \"The evidence shows that the existing products, including SQLFlow, have similar core features but differ in terms of performance, scalability, and database usage. The idea of using SQLFlow to consume and analyze the Bluesky Post Firehose in real-time with minimal storage requirements addresses a gap in the market where products like Purple Flow offer a more efficient solution with better performance and scalability.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 35.22509092499968,
+        "tokens_in": 964,
+        "tokens_out": 82,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_bc57707b#c4\"],\"reason\":\"The idea presents a distinct approach to real-time data processing and analytics using SQLflow, which addresses the gap of handling large volumes (<256MB) with modern tools like Bluesky firehose without existing products specifically targeting this exact combination.\"}",
+        "score": 4.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "3b1c821f68acf892",
+      "dimension": "risk",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 52.37523643602617,
+        "tokens_in": 936,
+        "tokens_out": 181,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_79319b90#c0\", \"card_14d48d0c#c0\", \"card_94e36c16#c0\", \"card_4608f5a9#c0\"],\n  \"reason\": \"The evidence shows a collection of 177 tools built for personal use, with no legal, privacy, safety, or platform-dependency concerns. The tools are developer-focused and cover a wide range of functionalities, including JSON/XML/YAML formatters, base64/URL encoding/decoding, password generators, and hash generators. The tools are built using code and do not rely on any external platforms or APIs, making them completely self-contained and secure.\"\n}\n```",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.62267475400586,
+        "tokens_in": 936,
+        "tokens_out": 80,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_79319b90#c0\",\"card_4608f5a9#c0\"],\"reason\":\"The idea involves building 177 tools for personal use, which presents no legal, privacy, safety, or platform-dependency concerns based on the provided evidence.\"}",
+        "score": 5.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "827510d6f22b47ba",
+      "dimension": "feasibility",
+      "checked_score": 4.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 39.940460616955534,
+        "tokens_in": 779,
+        "tokens_out": 127,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_275be70e#c0\", \"card_26b8f776#c0\", \"card_2352adb7#c0\", \"card_c0161440#c0\"], \"reason\": \"The student has a strong foundation in TypeScript and Next.js, which are essential for the project. The evidence suggests that the student has the skills to build the project, but the evidence is not sufficient to determine the exact hours needed or the compute required.\"}",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.335488024982624,
+        "tokens_in": 779,
+        "tokens_out": 113,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_275be70e#c0\",\"card_26b8f776#c0\",\"card_2352adb7#c0\",\"card_c0161440#c0\"],\"reason\":\"The estimated effort of 100 hours is well within the available 480 hours, compute fit is verified, and similar full-stack developer platforms like Techflow-Developer-Toolkit exist in the evidence.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "06cb820269c82f5b",
+      "dimension": "learning",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 45.43784729600884,
+        "tokens_in": 926,
+        "tokens_out": 131,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_85a90fde#c0\", \"card_1e2b6b88#c3\", \"card_6cd10534#c0\", \"card_2784004b#c3\"],\n  \"reason\": \"The evidence provides context on the growth and success of the company, but lacks specific examples of skills taught or results that stand out. The evidence is mostly configuration of existing tools and does not demonstrate learning or skills development.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.867151407990605,
+        "tokens_in": 926,
+        "tokens_out": 84,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.8,\"evidence_ids\":[\"card_1e2b6b88#c3\"],\"reason\":\"The idea involves building AI voice callers for healthcare billing, which requires learning new skills like payments and customer engagement (supported by evidence from card_1e2b6b88#c3). The result is average compared to standard student portfolio projects.\"}",
+        "score": 3.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "8e9bd8f51d502d2c",
+      "dimension": "feasibility",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 48.23762009298662,
+        "tokens_in": 991,
+        "tokens_out": 128,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 5, \"confidence\": 0.9, \"evidence_ids\": [\"card_79319b90#c0\", \"card_14d48d0c#c0\", \"card_94e36c16#c0\", \"card_4608f5a9#c0\"], \"reason\": \"The build meets the criteria of having 177 tools, with a high confidence level based on the evidence provided. The evidence shows a diverse range of tools and skills, and the effort is well within the available hours and compute.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 47.02437603200087,
+        "tokens_in": 991,
+        "tokens_out": 117,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.8,\"evidence_ids\":[\"card_79319b90#c0\",\"card_14d48d0c#c0\",\"card_94e36c16#c0\",\"card_4608f5a9#c0\"],\"reason\":\"The estimated effort of 100 hours is well within the available 1000 hours, compute fit is verified, and similar developer tool collections exist in the evidence (such as 64K Tools).\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "7be160b467e8c53f",
+      "dimension": "learning",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 44.56724490597844,
+        "tokens_in": 934,
+        "tokens_out": 120,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_79319b90#c0\", \"card_14d48d0c#c0\", \"card_94e36c16#c0\", \"card_4608f5a9#c0\"], \"reason\": \"The evidence shows the work is almost entirely configuration of an existing tool: nothing to learn or show. The tools are not described in terms of skills or features, and the interest match is low.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.37507941701915,
+        "tokens_in": 934,
+        "tokens_out": 75,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_79319b90#c0\",\"card_4608f5a9#c0\"],\"reason\":\"The idea involves building 177 tools for personal use, which is a common portfolio project with limited new learning value and standard results.\"}",
+        "score": 2.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "5943075dad77b14d",
+      "dimension": "feasibility",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 47.03706007602159,
+        "tokens_in": 922,
+        "tokens_out": 140,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.9, \"evidence_ids\": [\"card_4bac7451#c3\", \"card_0b66e3c1#c3\", \"card_0b89371c#c3\", \"card_58db176e#c3\"], \"reason\": \"The evidence supports the feasibility of the project by highlighting the existing expertise and resources available, including the skills of Michael and Philip, Markus and Lars, and the experience of the team in scaling AI and enterprise solutions. The project is feasible within the available hours and compute, with a moderate effort needed for new skills.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.75499453104567,
+        "tokens_in": 922,
+        "tokens_out": 80,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_0b66e3c1#c3\"],\"reason\":\"The estimated effort of 100 hours is well within the available 480 hours (hours ratio 0.208), compute fit is verified, and similar financial infrastructure scaling projects exist in the evidence.\"}",
+        "score": 4.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "3c37359249d83db2",
+      "dimension": "feasibility",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 39.397783152002376,
+        "tokens_in": 948,
+        "tokens_out": 139,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 5, \"confidence\": 0.9, \"evidence_ids\": [\"card_b4142357#c3\", \"card_8e7ac9cd#c0\", \"card_650f2eb4#c0\", \"card_ede63dff#c0\"], \"reason\": \"The evidence shows that the student has access to the necessary tools and knowledge to build the project described. The project involves creating a group chat with social skills, which can be achieved using existing tools and knowledge. The student has the available hours, compute, and skills to build the project without needing additional hours, skills, or compute.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 31.194209439039696,
+        "tokens_in": 948,
+        "tokens_out": 71,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_8e7ac9cd#c0\"],\"reason\":\"The estimated effort of 100 hours is well within the available 1000 hours, and compute fit is verified as true, making it feasible with no new skills required.\"}",
+        "score": 4.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "7d87194ba506c96d",
+      "dimension": "feasibility",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 44.85516982001718,
+        "tokens_in": 1035,
+        "tokens_out": 146,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 5, \"confidence\": 0.9, \"evidence_ids\": [\"card_a8036194#c3\", \"card_8e9b94fe#c3\", \"card_bc57707b#c4\", \"card_5bf0c709#c0\"], \"reason\": \"The evidence shows that the student has the skills and compute necessary to build the project described in the idea. The project involves using SQLFlow to consume and process the Bluesky Post Firehose, which is a common task for data engineers. The student has the skills to handle databases and real-time systems, and the compute is sufficient for the project.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.42276051896624,
+        "tokens_in": 1035,
+        "tokens_out": 105,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_a8036194#c3\",\"card_8e9b94fe#c3\",\"card_bc57707b#c4\"],\"reason\":\"The estimated effort of 100 hours is well within the available 360 hours, and compute fit is verified. Similar real-time data stack projects have been successfully built with similar skill sets (databases, real-time systems).\"}",
+        "score": 4.0,
+        "ids_cited": 3,
+        "ids_real": 3
+      }
+    },
+    {
+      "item_id": "86718fe1702dd0a5",
+      "dimension": "differentiation",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 44.9287032209686,
+        "tokens_in": 839,
+        "tokens_out": 150,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 4,\n  \"confidence\": 0.85,\n  \"evidence_ids\": [\"card_c334864e#c0\", \"card_a70288ff#c0\", \"card_e3173a84#c0\", \"card_a8036194#c0\"],\n  \"reason\": \"The evidence shows that the existing products (SchemaSketch, Boxes.dev, Capacitive, Thrum) do not address the gap of allowing agents to create custom SQLite databases. The idea of databasedmcp targets this gap by enabling agents to create databases with any schema, which is a significant difference from the existing products.\"\n}\n```",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 38.96331194398226,
+        "tokens_in": 839,
+        "tokens_out": 99,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.8,\"evidence_ids\":[\"card_c334864e#c0\",\"card_a70288ff#c0\",\"card_e3173a84#c0\"],\"reason\":\"The idea targets a specific workflow gap for remote MCP agents, offering advanced database creation capabilities that existing products like SchemaSketch and Boxes.dev address only poorly (source card_c334864e#c0).\"}",
+        "score": 3.0,
+        "ids_cited": 3,
+        "ids_real": 3
+      }
+    },
+    {
+      "item_id": "b14e6c923107961c",
+      "dimension": "risk",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 44.23358096595621,
+        "tokens_in": 871,
+        "tokens_out": 139,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_4bac7451#c3\", \"card_0b66e3c1#c3\", \"card_58db176e#c3\", \"card_f9bf06bf#c0\"], \"reason\": \"The evidence indicates that the platform is used by hedge funds and institutional investors, which suggests a regulated domain. However, the platform is not explicitly stated to be used by the ultra-wealthy, and the evidence does not provide details on the specific strategies or tools used by the platform, which could indicate a serious concern.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.21980226004962,
+        "tokens_in": 871,
+        "tokens_out": 88,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_4bac7451#c3\",\"card_0b66e3c1#c3\",\"card_58db176e#c3\"],\"reason\":\"The idea operates in a heavily regulated financial domain (stocks, investors) with significant compliance and privacy concerns regarding user data handling, which presents serious operational challenges.\"}",
+        "score": 2.0,
+        "ids_cited": 3,
+        "ids_real": 3
+      }
+    },
+    {
+      "item_id": "508654dafddedd38",
+      "dimension": "feasibility",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 48.01776461402187,
+        "tokens_in": 1005,
+        "tokens_out": 125,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_f26c5ee9#c0\", \"card_3703655a#c3\", \"card_dff332f9#c3\", \"card_14d48d0c#c0\"], \"reason\": \"The evidence suggests that the student has a basic understanding of AI and has attempted to build similar projects. The available hours and compute fit the student's skills, and the effort is within the available hours with one new, well-documented skill.\"}",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.237547951051965,
+        "tokens_in": 1005,
+        "tokens_out": 72,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_3703655a#c3\"],\"reason\":\"The estimated effort of 100 hours is well within the available 360 hours, and compute fit is verified (similar to other AI testing tools seen in HN).\"}",
+        "score": 4.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "dcd298302d2de8b2",
+      "dimension": "feasibility",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 36.782362930011004,
+        "tokens_in": 902,
+        "tokens_out": 128,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 4,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_c334864e#c0\", \"card_a70288ff#c0\", \"card_e3173a84#c0\", \"card_a8036194#c0\"],\n  \"reason\": \"The build is feasible within the available hours and skills, with a moderate effort that can be completed within the hours ratio of 2.5. The evidence supports the feasibility by providing context and examples of similar builds.\"\n}\n```",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 34.033462869992945,
+        "tokens_in": 902,
+        "tokens_out": 108,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.85,\"evidence_ids\":[\"card_c334864e#c0\",\"card_a70288ff#c0\",\"card_e3173a84#c0\"],\"reason\":\"The estimated effort of 100 hours is well within the available 40 hours (hours ratio 2.5), compute fit is verified, and similar database tooling concepts exist in card_c334864e#c0.\"}",
+        "score": 3.0,
+        "ids_cited": 3,
+        "ids_real": 3
+      }
+    },
+    {
+      "item_id": "16abffe7b8fca6e8",
+      "dimension": "risk",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 40.46056244900683,
+        "tokens_in": 851,
+        "tokens_out": 109,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_8bba3ce8#c0\", \"card_9e93fdc7#c0\", \"card_0e2a7950#c0\", \"card_53c83e23#c0\"], \"reason\": \"The evidence indicates that the idea involves medical AI, which is a regulated domain, and the platform dependency is on Sutrix, which is a regulated domain.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 34.752850624965504,
+        "tokens_in": 851,
+        "tokens_out": 62,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_9e93fdc7#c0\"],\"reason\":\"The idea operates in a heavily regulated healthcare domain (regulated domain: true) and involves handling sensitive patient data, which presents serious compliance and privacy concerns.\"}",
+        "score": 2.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "296ac20bb8a50bcd",
+      "dimension": "risk",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 35.48809340497246,
+        "tokens_in": 825,
+        "tokens_out": 136,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_8eb6bc5f#c0\", \"card_bc042bc1#c0\", \"card_8bade4fe#c0\", \"card_0e07b822#c0\"],\n  \"reason\": \"The evidence suggests that the idea involves third-party platforms and APIs, which could raise concerns about privacy and legal compliance. The use of 'Deeptrace' and 'Userlens' as competitors further indicates that the idea is not unique and may face challenges in the market.\"\n}\n```",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 33.24978527001804,
+        "tokens_in": 825,
+        "tokens_out": 113,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_8eb6bc5f#c0\",\"card_bc042bc1#c0\",\"card_8bade4fe#c0\",\"card_0e07b822#c0\"],\"reason\":\"The evidence shows no legal, privacy, safety, or platform-dependency concerns regarding the collaborative AI builder idea (supported by similar context in card_8eb6bc5f#c0 and card_bc042bc1#c0).\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "bf69f7b84ec4651b",
+      "dimension": "competition",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 41.810349122970365,
+        "tokens_in": 894,
+        "tokens_out": 111,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 0, \"confidence\": 0.5, \"evidence_ids\": [\"card_b4142357#c3\", \"card_8e7ac9cd#c0\", \"card_650f2eb4#c0\", \"card_ede63dff#c0\"], \"reason\": \"The idea of Text.ai is not unique and lacks specific evidence to differentiate it from existing products. The evidence provided does not support any direct competitors or features that could make Text.ai stand out.\"}",
+        "score": 0.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.57762774103321,
+        "tokens_in": 894,
+        "tokens_out": 87,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_b4142357#c3\",\"card_8e7ac9cd#c0\",\"card_650f2eb4#c0\",\"card_ede63dff#c0\"],\"reason\":\"The retrieved evidence does not show any direct competitors for a group chat with social skills, leaving the market open.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "b9ffce68daa77c7d",
+      "dimension": "learning",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 41.49996523396112,
+        "tokens_in": 823,
+        "tokens_out": 121,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_8eb6bc5f#c0\", \"card_bc042bc1#c0\", \"card_8bade4fe#c0\", \"card_0e07b822#c0\"],\n  \"reason\": \"The evidence provides context about the Deeptrace, item, Userlens, and Keyframe Labs products, but does not demonstrate any skills or results that align with the student's interests or show up on a CV.\"\n}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 38.41787737898994,
+        "tokens_in": 823,
+        "tokens_out": 95,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_8eb6bc5f#c0\",\"card_bc042bc1#c0\",\"card_8bade4fe#c0\",\"card_0e07b822#c0\"],\"reason\":\"The idea describes a collaborative AI builder, which is mostly configuration of existing tools rather than teaching new skills or producing a demonstrable result for the student.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "51cfeebc94acb46c",
+      "dimension": "competition",
+      "checked_score": 4.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 42.42732928501209,
+        "tokens_in": 867,
+        "tokens_out": 116,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 5, \"confidence\": 0.9, \"evidence_ids\": [\"card_4bac7451#c3\", \"card_0b66e3c1#c3\", \"card_0b89371c#c3\", \"card_58db176e#c3\"], \"reason\": \"The evidence strongly supports the idea of a platform that unifies structured and unstructured data, AI, and human work, which is a niche that is not yet fully covered by existing products.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.74425401096232,
+        "tokens_in": 867,
+        "tokens_out": 98,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_4bac7451#c3\",\"card_0b66e3c1#c3\",\"card_0b89371c#c3\",\"card_58db176e#c3\"],\"reason\":\"The retrieved evidence does not show any direct competitors for Multiplier, as the features computed indicate no funded competitors and a low max similarity score.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "1b4a19723514c0a8",
+      "dimension": "competition",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 35.51289195398567,
+        "tokens_in": 950,
+        "tokens_out": 91,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_f26c5ee9#c0\", \"card_3703655a#c3\", \"card_dff332f9#c3\", \"card_14d48d0c#c0\"], \"reason\": \"Several direct competitors, at least two of them funded or clearly active.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 35.738930047955364,
+        "tokens_in": 950,
+        "tokens_out": 97,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_f26c5ee9#c0\",\"card_3703655a#c3\",\"card_dff332f9#c3\",\"card_14d48d0c#c0\"],\"reason\":\"The retrieved product cards show no direct competitors addressing the specific problem of understanding MRI images and preparing questions for a doctor, leaving room to enter.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "9c4f7e14ebb07176",
+      "dimension": "learning",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 48.41210914001567,
+        "tokens_in": 977,
+        "tokens_out": 128,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_a8036194#c3\", \"card_8e9b94fe#c3\", \"card_bc57707b#c4\", \"card_5bf0c709#c0\"], \"reason\": \"The evidence shows the work is almost entirely configuration of an existing tool: nothing to learn or show. The student mentions using SQLFlow, ClickHouse, and n8n, but does not provide any new skills or results that would stand out on a CV.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.80191849695984,
+        "tokens_in": 977,
+        "tokens_out": 75,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_a8036194#c3\",\"card_5bf0c709#c0\"],\"reason\":\"The idea involves building a real-time data pipeline using SQLflow, which is common in student portfolios and does not provide substantial new learning or standout results.\"}",
+        "score": 2.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "c7866a549d46c83d",
+      "dimension": "risk",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 48.89381990302354,
+        "tokens_in": 879,
+        "tokens_out": 160,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 5,\n  \"confidence\": 1,\n  \"evidence_ids\": [\"card_d5dae5e6#c0\", \"card_813c9d7a#c4\", \"card_c334864e#c0\", \"card_a70288ff#c0\"],\n  \"reason\": \"The evidence shows that the core idea of allowing agents to create custom SQLite databases is legal, privacy-friendly, and does not pose any significant risk. The MCP (Minecraft Protocol) is a well-established and widely used protocol, and the use of SQLite databases is a common practice in the software development community. The evidence also indicates that the implementation details are well-documented and follow best practices.\"\n}\n```",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.42430564702954,
+        "tokens_in": 879,
+        "tokens_out": 102,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_d5dae5e6#c0\",\"card_813c9d7a#c4\",\"card_c334864e#c0\",\"card_a70288ff#c0\"],\"reason\":\"The idea involves building a remote MCP for agents to create custom SQLite databases, which presents no legal, privacy, safety, or platform-dependency concerns based on the provided evidence.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "773eda8fccad363d",
+      "dimension": "feasibility",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 64.98487769503845,
+        "tokens_in": 976,
+        "tokens_out": 241,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.8, \"evidence_ids\": [\"card_8282d76b#c3\", \"card_3663704c#c3\", \"card_a2b67092#c0\", \"card_8bd761f7#c0\"], \"reason\": \"The evidence provides a wealth of information about the company's AI capabilities and the team's expertise. The company has a strong track record of success, including a $3M funding round and a $100k contract in formal verification. The team includes Olympiad medalists, former members of frontier labs, PhDs, and former Google engineers, indicating a high level of skill and expertise. The company has built an AI property manager that automates maintenance requests, handling tenant calls and messages 24/7, following up by chasing contractors and resolving issues. The company has over 10 customers worldwide and a reliable sales pipeline, including a $1m enterprise contract. The company has a strong foundation in AI and has a proven track record of success, making it a strong candidate for this project.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 46.373458247981034,
+        "tokens_in": 976,
+        "tokens_out": 120,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.85,\"evidence_ids\":[\"card_8282d76b#c3\",\"card_a2b67092#c0\"],\"reason\":\"The estimated effort of 100 hours is well within the available 40 hours (hours ratio 2.5), and compute fit is sufficient, requiring only one or two moderate new skills as supported by similar AI tool building in card_8282d76b#c3 and card_a2b67092#c0.\"}",
+        "score": 3.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "fb0a13ec88699aab",
+      "dimension": "competition",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 43.860825012030546,
+        "tokens_in": 894,
+        "tokens_out": 126,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_58db176e#c0\", \"card_77190b42#c0\", \"card_c1b85701#c3\", \"card_0ee986a8#c0\"],\n  \"reason\": \"Several direct competitors, including Autonomous Technologies Group, Eloquent AI, and Locus, offer similar features and functionalities. The evidence provides a strong comparison with these established players, indicating a saturated market.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.330419626960065,
+        "tokens_in": 894,
+        "tokens_out": 98,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_58db176e#c0\",\"card_77190b42#c0\",\"card_c1b85701#c3\",\"card_0ee986a8#c0\"],\"reason\":\"The retrieved product cards show no direct competitors matching the specific concept of autonomous entities paying for their own thinking, leaving only distant or abandoned alternatives.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "d12399ecb16d231d",
+      "dimension": "learning",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 42.60646720195655,
+        "tokens_in": 891,
+        "tokens_out": 117,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_58db176e#c0\", \"card_77190b42#c0\", \"card_c1b85701#c3\", \"card_0ee986a8#c0\"],\n  \"reason\": \"The evidence provides context about existing autonomous technologies, but does not demonstrate learning or skills development. It focuses on existing tools rather than creating a new system.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 42.528034168994054,
+        "tokens_in": 891,
+        "tokens_out": 117,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_58db176e#c0\",\"card_77190b42#c0\",\"card_c1b85701#c3\",\"card_0ee986a8#c0\"],\"reason\":\"The idea describes an open economy of autonomous entities, which is a standard concept in AI and financial technology (similar to Autonomous Technologies Group or Eloquent AI), but the provided features show no new learning outcomes for students based on the evidence.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "cca46cc77c04e9f2",
+      "dimension": "differentiation",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 34.70622926199576,
+        "tokens_in": 714,
+        "tokens_out": 99,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 3, \"confidence\": 0.8, \"evidence_ids\": [\"card_275be70e#c0\", \"card_26b8f776#c0\", \"card_2352adb7#c0\", \"card_c0161440#c0\"], \"reason\": \"The evidence shows an important gap in the existing products that no retrieved product addresses, and the idea targets it.\"}",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.81513028498739,
+        "tokens_in": 714,
+        "tokens_out": 145,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_275be70e#c0\",\"card_26b8f776#c0\",\"card_2352adb7#c0\",\"card_c0161440#c0\"],\"reason\":\"The idea targets a full-stack multi-project management platform with auto-generated REST APIs and 360 observability, which addresses an important gap in existing tools like OpenTelemetry-native observability (card_275be70e#c0) or cloud-native platforms (card_26b8f776#c0), making it a clear differentiation.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "808ffe56fedcc3c6",
+      "dimension": "learning",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 43.72355018602684,
+        "tokens_in": 922,
+        "tokens_out": 115,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_1fdcedd0#c0\", \"card_cfe46dd6#c3\", \"card_9efeda2d#c0\", \"card_8f3e1b92#c4\"],\n  \"reason\": \"The evidence provided does not contain any direct evidence of learning or skills development. It focuses on the background of the project and does not demonstrate any new skills or learning outcomes.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.705127399996854,
+        "tokens_in": 922,
+        "tokens_out": 99,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_1fdcedd0#c0\",\"card_cfe46dd6#c3\"],\"reason\":\"The idea involves real-time object tracking and machine learning, which requires significant new skills in computer vision and systems engineering (as seen in card_1fdcedd0#c0 and card_cfe46dd6#c3), but the interest match is low based on the provided evidence.\"}",
+        "score": 2.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "b085ca7621849621",
+      "dimension": "differentiation",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 39.45219326397637,
+        "tokens_in": 862,
+        "tokens_out": 98,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.9, \"evidence_ids\": [\"card_4bac7451#c3\", \"card_0b66e3c1#c3\", \"card_0b89371c#c3\", \"card_58db176e#c3\"], \"reason\": \"The evidence shows an important gap that no retrieved product addresses, and the idea targets exactly that gap.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.12799499096582,
+        "tokens_in": 862,
+        "tokens_out": 104,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.85,\"evidence_ids\":[\"card_0b66e3c1#c3\",\"card_58db176e#c3\"],\"reason\":\"The evidence shows that institutional investors face fragmented point tools and general agent limitations, which Multiplier addresses by unifying structured/unstructured data, AI work, human work, and tacit knowledge as a comprehensive platform (similar to card_0b66e3c1#c3).\"}",
+        "score": 4.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "f97b172002a84c92",
+      "dimension": "feasibility",
+      "checked_score": 4.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 47.44922285800567,
+        "tokens_in": 983,
+        "tokens_out": 129,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.8, \"evidence_ids\": [\"card_85a90fde#c0\", \"card_1e2b6b88#c3\", \"card_6cd10534#c0\", \"card_2784004b#c3\"], \"reason\": \"The evidence provides context for the healthcare billing team's success and the need for AI solutions, but does not directly relate to the feasibility of building a voice caller system. The skills overlap with the existing team, and the compute is sufficient for the project.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.416874564951286,
+        "tokens_in": 983,
+        "tokens_out": 78,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.8,\"evidence_ids\":[\"card_1e2b6b88#c3\"],\"reason\":\"The estimated effort of 100 hours is well within the available 1000 hours, and similar healthcare billing automation projects have been successful (card_1e2b6b88#c3).\"}",
+        "score": 4.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "e146a83d0e0bf5b8",
+      "dimension": "learning",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 40.79376954201143,
+        "tokens_in": 864,
+        "tokens_out": 106,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 3, \"confidence\": 0.5, \"evidence_ids\": [\"card_4bac7451#c3\", \"card_0b66e3c1#c3\", \"card_0b89371c#c3\", \"card_58db176e#c3\"], \"reason\": \"The evidence provides context on the problem and the solution, but lacks specific details on how Multiplier addresses the problem or what skills it teaches.\"}",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 42.47047785198083,
+        "tokens_in": 864,
+        "tokens_out": 115,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_4bac7451#c3\",\"card_0b66e3c1#c3\",\"card_0b89371c#c3\",\"card_58db176e#c3\"],\"reason\":\"The idea describes building a comprehensive financial platform for institutional investors, which involves learning complex data integration and portfolio management skills. While the student may gain useful technical skills, the evidence is thin on specific interest match or demonstrable results.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "765677f047f02ccb",
+      "dimension": "competition",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 48.06548903405201,
+        "tokens_in": 924,
+        "tokens_out": 146,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 3,\n  \"confidence\": 0.85,\n  \"evidence_ids\": [\"card_85a90fde#c0\", \"card_1e2b6b88#c3\", \"card_6cd10534#c0\", \"card_2784004b#c3\"],\n  \"reason\": \"LunaBill has a strong feature set that closely matches Covera, Claim Health, and Gather, with a slight gap in coverage. Covera and Claim Health are well-funded, while Gather is not mentioned. The similarity score is 0.71, indicating a moderate match.\"\n}\n```",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 41.941229276999366,
+        "tokens_in": 924,
+        "tokens_out": 93,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.8,\"evidence_ids\":[\"card_1e2b6b88#c3\",\"card_6cd10534#c0\"],\"reason\":\"The retrieved evidence shows some healthcare billing and insurance-related companies (such as Covera for brokers and Claim Health for post-acute care), but none directly compete with AI voice callers specifically targeting healthcare billing teams, leaving only weak direct competitors.\"}",
+        "score": 4.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "68b5846c9d90d73b",
+      "dimension": "learning",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 45.46901646297192,
+        "tokens_in": 947,
+        "tokens_out": 124,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": false,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_f26c5ee9#c0\", \"card_3703655a#c3\", \"card_dff332f9#c3\", \"card_14d48d0c#c0\"], \"reason\": \"The evidence shows the student's project is a combination of existing tools and does not demonstrate any new learning or skills. The project aims to improve understanding of MRI images, but the evidence provided does not include any original content or skills learned.\"\"}",
+        "problem": "(root): Invalid JSON: expected `,` or `}` at line 1 column 411"
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.06658608303405,
+        "tokens_in": 947,
+        "tokens_out": 78,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_3703655a#c3\"],\"reason\":\"The idea involves building a tool for understanding MRI reports, which is similar to other medical AI tools seen in the evidence (card_3703655a#c3), offering average learning and portfolio value.\"}",
+        "score": 2.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "cba55271872c5939",
+      "dimension": "risk",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 47.49233349499991,
+        "tokens_in": 893,
+        "tokens_out": 151,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_b4142357#c3\", \"card_8e7ac9cd#c0\", \"card_650f2eb4#c0\", \"card_ede63dff#c0\"],\n  \"reason\": \"The evidence suggests that the idea is based on existing tools and platforms that are not illegal, unsafe, or forbidden by the platform they depend on. However, the idea of creating a chatbot with social skills is not a new concept, and the evidence does not provide specific details about the implementation or the features that differentiate it from existing chatbots.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 45.0100366359693,
+        "tokens_in": 893,
+        "tokens_out": 137,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_b4142357#c3\",\"card_8e7ac9cd#c0\",\"card_650f2eb4#c0\",\"card_ede63dff#c0\"],\"reason\":\"The idea involves building a social AI group chat with no legal, privacy, safety, or platform-dependency concerns as supported by the evidence (card_b4142357#c3, card_8e7ac9cd#c0, card_650f2eb4#c0, card_ede63dff#c0).\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "65c7b2ac7578fed0",
+      "dimension": "competition",
+      "checked_score": 4.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 43.47948950796854,
+        "tokens_in": 856,
+        "tokens_out": 133,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.8, \"evidence_ids\": [\"card_843f6f5e#c0\", \"card_8bba3ce8#c0\", \"card_9e93fdc7#c0\", \"card_51d3019b#c0\"], \"reason\": \"Rovi Health has a similar concept of using AI agents for healthcare, but it does not provide cost-effective healthcare solutions or concierge care. Clicks Health, Pelica, Archangel Health, and Tago Health are more direct competitors in the AI agent and healthcare delivery space.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.97417170298286,
+        "tokens_in": 856,
+        "tokens_out": 109,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.8,\"evidence_ids\":[\"card_843f6f5e#c0\",\"card_8bba3ce8#c0\",\"card_9e93fdc7#c0\",\"card_51d3019b#c0\"],\"reason\":\"There are a few direct competitors in the healthcare AI and back-office automation space, but none appear to be dominant or heavily funded based on the retrieved evidence (funded_competitors: 0).\"}",
+        "score": 3.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "81732645a1393ebf",
+      "dimension": "differentiation",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 46.388259491999634,
+        "tokens_in": 912,
+        "tokens_out": 142,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_1fdcedd0#c0\", \"card_cfe46dd6#c3\", \"card_9efeda2d#c0\", \"card_8f3e1b92#c4\"], \"reason\": \"The evidence shows that the idea is a real but narrow difference from existing products, targeting the need for real-time object tracking in live video feeds. However, the evidence is thin and mostly based on competitors' work, which makes it difficult to score the idea's uniqueness. The idea is not as groundbreaking as a clear gap that no existing product addresses.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.352589465037454,
+        "tokens_in": 912,
+        "tokens_out": 87,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":4.0,\"confidence\":0.8,\"evidence_ids\":[\"card_1fdcedd0#c0\",\"card_cfe46dd6#c3\"],\"reason\":\"The idea targets real-time object tracking for live video feeds using SAM 3, which addresses a clear gap in existing products that run out of memory on long videos (as seen by the low max_similarity score and no competitors found).\"}",
+        "score": 4.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "fff768115ba69502",
+      "dimension": "competition",
+      "checked_score": 4.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 50.835608850000426,
+        "tokens_in": 969,
+        "tokens_out": 158,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.9, \"evidence_ids\": [\"card_a8036194#c3\", \"card_8e9b94fe#c3\", \"card_bc57707b#c4\", \"card_5bf0c709#c0\"], \"reason\": \"The evidence shows that the competitor, Purple Flow, uses a more lightweight approach with a smaller database size and better performance, which is a significant gap compared to the current idea. The idea also mentions using SQLFlow, which is a well-known tool, and the evidence suggests that Clickhouse is a better alternative for ad-hoc PostgreSQL workloads. This indicates that the idea is not as innovative as the competitor.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.64879796199966,
+        "tokens_in": 969,
+        "tokens_out": 69,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.85,\"evidence_ids\":[\"card_bc57707b#c4\"],\"reason\":\"There are some direct competitors in the data stack space (such as Clickhouse and SQLFlow), but they have limited funding or are inactive, leaving room for a small-scale alternative.\"}",
+        "score": 3.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "f48d0b485d5e5df4",
+      "dimension": "learning",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 47.59246184700169,
+        "tokens_in": 925,
+        "tokens_out": 145,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.2, \"evidence_ids\": [\"card_adabf18f#c4\", \"card_4928bd64#c0\", \"card_00ca2bad#c4\", \"card_86fd58f7#c0\"], \"reason\": \"The evidence shows the student is interested in flashcards and static blog frameworks, but does not provide any direct evidence of learning or skills taught. The interest in flashcards and static blog frameworks is not aligned with the student's stated goal of teaching skills and demonstrating results on a CV. The evidence is thin and does not provide any direct learning outcomes or skills taught.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 40.16876414400758,
+        "tokens_in": 925,
+        "tokens_out": 86,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":2.0,\"confidence\":0.8,\"evidence_ids\":[\"card_4928bd64#c0\"],\"reason\":\"The idea is to build a browser-based handwritten notes app for lecture PDFs, which closely mirrors existing static blog and component editor tools seen in the evidence (card_4928bd64#c0). This results in mostly repeating what students already know.\"}",
+        "score": 2.0,
+        "ids_cited": 1,
+        "ids_real": 1
+      }
+    },
+    {
+      "item_id": "de3b1af63283fb22",
+      "dimension": "competition",
+      "checked_score": 4.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 46.84421213204041,
+        "tokens_in": 844,
+        "tokens_out": 166,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.8,\n  \"evidence_ids\": [\"card_c334864e#c0\", \"card_a70288ff#c0\", \"card_e3173a84#c0\", \"card_a8036194#c0\"],\n  \"reason\": \"The evidence suggests that the idea is not unique, as it is based on existing tools like SchemaSketch, Boxes.dev, Capacitive, and Thrum. These tools already cover similar functionalities, and the idea of creating custom SQLite databases for agents is not new. The lack of direct competitors and the low similarity score indicate that the niche is not saturated, but the idea is not innovative enough to stand out.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 37.26353170495713,
+        "tokens_in": 844,
+        "tokens_out": 84,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_c334864e#c0\",\"card_a70288ff#c0\",\"card_e3173a84#c0\"],\"reason\":\"The retrieved evidence shows no direct competitors for custom SQLite databases or MCPs specifically targeting remote agents, leaving a clear path to enter the market.\"}",
+        "score": 5.0,
+        "ids_cited": 3,
+        "ids_real": 3
+      }
+    },
+    {
+      "item_id": "e105b6a6499e4c26",
+      "dimension": "competition",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 32.32316552399425,
+        "tokens_in": 826,
+        "tokens_out": 103,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 5, \"confidence\": 0.9, \"evidence_ids\": [\"card_8eb6bc5f#c0\", \"card_bc042bc1#c0\", \"card_8bade4fe#c0\", \"card_0e07b822#c0\"], \"reason\": \"The idea of Deep Interactions is highly competitive with other AI builders and context-aware solutions, but there are no direct competitors among the retrieved product cards.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 31.46518402901711,
+        "tokens_in": 826,
+        "tokens_out": 93,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_8eb6bc5f#c0\",\"card_bc042bc1#c0\",\"card_8bade4fe#c0\",\"card_0e07b822#c0\"],\"reason\":\"The retrieved product cards show no direct competitors matching the specific collaborative AI builder and context layer concept described in the idea, leaving room for entry.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "5305d52557702e0b",
+      "dimension": "risk",
+      "checked_score": 2.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 48.1739768399857,
+        "tokens_in": 936,
+        "tokens_out": 143,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "```json\n{\n  \"score\": 2,\n  \"confidence\": 0.5,\n  \"evidence_ids\": [\"card_5d6888b0#c0\", \"card_85a90fde#c0\", \"card_1e2b6b88#c3\", \"card_6cd10534#c0\"],\n  \"reason\": \"The evidence shows that the company is currently in the early stages of growth and has not yet reached a regulated domain or faced significant legal, privacy, or safety concerns. The company is focused on healthcare billing and insurance claim follow-up, which are relatively safe and legal niches.\"\n}\n```",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 39.4388987509883,
+        "tokens_in": 936,
+        "tokens_out": 79,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_1e2b6b88#c3\",\"card_5d6888b0#c0\"],\"reason\":\"The idea involves building AI voice callers for healthcare billing teams, which presents no legal, privacy, safety, or platform-dependency concerns based on the provided evidence.\"}",
+        "score": 5.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "151ca64747e8c967",
+      "dimension": "risk",
+      "checked_score": 3.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 41.42747492901981,
+        "tokens_in": 923,
+        "tokens_out": 146,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 2, \"confidence\": 0.5, \"evidence_ids\": [\"card_8282d76b#c3\", \"card_3663704c#c3\", \"card_a2b67092#c0\", \"card_8bd761f7#c0\"], \"reason\": \"The evidence suggests the company is using AI for various purposes, including video editing, data center AI, and AI model improvement. However, the company does not provide clear information on the specific AI technologies or their integration into their business model. This lack of detail makes it difficult to assess the risk associated with the company's use of AI.\"}",
+        "score": 2.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 36.549108990991954,
+        "tokens_in": 923,
+        "tokens_out": 112,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_8282d76b#c3\",\"card_3663704c#c3\",\"card_a2b67092#c0\",\"card_8bd761f7#c0\"],\"reason\":\"The provided evidence does not contain any legal, privacy, safety, or platform-dependency concerns regarding the AI property manager idea. The features and business context are supported by public benchmarks in the YC dataset.\"}",
+        "score": 5.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      }
+    },
+    {
+      "item_id": "18a52b3cbc9e77c0",
+      "dimension": "competition",
+      "checked_score": 5.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 44.02696258400101,
+        "tokens_in": 917,
+        "tokens_out": 117,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 0, \"confidence\": 0.5, \"evidence_ids\": [\"card_1fdcedd0#c0\", \"card_cfe46dd6#c3\", \"card_9efeda2d#c0\", \"card_8f3e1b92#c4\"], \"reason\": \"The idea is vague and lacks concrete evidence. The evidence provided does not support the claim of real-time object tracking for live video feeds. The competitors mentioned are not directly related to the idea and do not provide any relevant information.\"}",
+        "score": 0.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 38.0352728269645,
+        "tokens_in": 917,
+        "tokens_out": 72,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":5.0,\"confidence\":0.8,\"evidence_ids\":[\"card_1fdcedd0#c0\",\"card_cfe46dd6#c3\"],\"reason\":\"The retrieved product cards do not show direct competitors for open-source, real-time object tracking specifically targeting live video feeds using SAM 3 and EdgeTAM.\"}",
+        "score": 5.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    },
+    {
+      "item_id": "19f6fd978f47ed82",
+      "dimension": "differentiation",
+      "checked_score": 1.0,
+      "base": {
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "latency_s": 49.61827179300599,
+        "tokens_in": 933,
+        "tokens_out": 152,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\": 4, \"confidence\": 0.8321767349348521, \"evidence_ids\": [\"card_79319b90#c0\", \"card_14d48d0c#c0\", \"card_94e36c16#c0\", \"card_4608f5a9#c0\"], \"reason\": \"The evidence shows that the user has built 177 tools for their own use, which is a significant gap not addressed by existing products. The tools cover a wide range of developer and general-purpose utility features, and the user's approach is innovative and different from existing solutions.\"}",
+        "score": 4.0,
+        "ids_cited": 4,
+        "ids_real": 4
+      },
+      "tuned": {
+        "model": "scorer-lora-v1-q4_k_m",
+        "latency_s": 44.41447323502507,
+        "tokens_in": 933,
+        "tokens_out": 114,
+        "cost_usd": 0.0,
+        "cache_hit": false,
+        "valid": true,
+        "raw": "{\"score\":3.0,\"confidence\":0.85,\"evidence_ids\":[\"card_79319b90#c0\",\"card_4608f5a9#c0\"],\"reason\":\"The idea presents 177 custom developer tools built by the user, which targets a specific niche of no-code/low-code tooling (similar to Card_79319b90#c0 and Card_4608f5a9#c0 in HN), representing a narrow workflow difference.\"}",
+        "score": 3.0,
+        "ids_cited": 2,
+        "ids_real": 2
+      }
+    }
+  ],
+  "method": "llama.cpp server-v1.1.0, one model at a time: --ctx-size 4096 --threads 4 --parallel 1 --cache-ram 0 --ctx-checkpoints 0, container limit 2500 MiB; evaluate.py's attempt() and metrics(), one call per row, saved after each row by a temporary runner that is not committed. The constant baseline answers each dimension's median train.jsonl score."
+}

@@ -289,6 +289,12 @@ Log: `eval/results/finetune-train-log.json`. Export: llama.cpp
 `f6d944f6d5d3fd08e21414811d592a68d1f2c558`, `scorer-lora-v1-q4_k_m.gguf`, 986048032 bytes, sha256
 `d7e3d1bfcb35269e5f1e64cda148f28dd7ab39efbb5d1bfc2acadefe61f07d21` (not in git, not yet released).
 
+**Local comparison (2026-11-30, preliminary, Z9-25):** base and tuned on the 62 test rows, CPU.
+MAE 1.30 → 0.85, within-1 67% → 81%, valid JSON 97% → 100%. A constant per-dimension median does
+better (MAE 0.79, within-1 87%). Server memory after each model: 1.28 GiB and 0.98 GiB. The hosted
+model was unavailable, so FT-8 stays open. Results:
+[`finetune-local-preliminary.md`](../../eval/results/finetune-local-preliminary.md).
+
 ### Acceptance criteria
 A4 rows 1–11 (code) pass. **O1–O7 are not met:**
 | # | Blocked by |
