@@ -1,12 +1,27 @@
 # Contribution Table
 
-> Required by SUB-5 (template Guide §11.2). Filled at the end of the project from `git shortlog -sn --no-merges` and the PR list (`gh pr list --state merged --json author,number,title --limit 200`). **Must match the git history.** Signed by both members.
+Working snapshot for SUB-5. Git counts cover non-merge commits reachable from
+`origin/main` at `e1dd894`. The A10 branch adds 18 Ahmad commits beyond that
+main snapshot. It does not contain Zain’s unmerged Z9–Z11 work, so the A10
+count is listed only for Ahmad.
 
-| Area | Member 1 — Zain (roll no.: ______) | Member 2 — Ahmad (roll no.: ______) |
-|------|-------------------------------------|--------------------------------------|
+GitHub counts come from the PR inventory taken before opening A11. Reviewed
+means the member submitted an approval, change request or review comment on
+a distinct PR. A pending review request does not count.
+
+| Area | Member 1 — Muhammad Zain (roll no. pending) | Member 2 — Ahmad Jamal (roll no. pending) |
+|---|---|---|
 | Modules owned | M3, M8, M9, M10, M10t, M11, M12, M13, `libs/common` | M1, M2, M4, M5, M6, M6i, M7, M14 |
-| Pull requests authored / reviewed | __ / __ | __ / __ |
-| Commits (non-merge) | __ | __ |
-| Approximate hours | __ | __ |
-| Shared work | labelled set (independent labels), fine-tuning label checks, report sections a/c/e/f/b/h | labelled set (independent labels), fine-tuning label checks, report sections b/d/g/h |
-| Signature | | |
+| PRs authored | 11 merged, 4 open | 7 merged, 4 open |
+| Merged PR numbers | #1, #3, #5, #7, #9, #11, #13, #15, #17, #19, #26 | #28, #30, #32, #33, #36, #38, #40 |
+| Open PR numbers at snapshot | #21, #23, #25, #44 | #41, #42, #43, #45 |
+| PRs reviewed | 6 (#28, #32, #33, #36, #38, #40) | 0 submitted reviews recorded in this snapshot |
+| Non-merge commits on main | 115 | 50 |
+| Non-merge commits on A10 at `56f7247` | — | 68 (includes the 50 on main) |
+| Approximate hours | Pending member entry | Pending member entry |
+| Shared work assigned | Independent labels, fine-tuning label checks, report sections a/c/e/f and b/h | Independent labels, fine-tuning label checks, report sections d/g and b/h |
+| Signature | Pending member signature | Pending member signature |
+
+Refresh the counts after merges and before signing. The snapshot records
+authorship and submitted reviews captured by GitHub, alongside the commit
+author identities in Git.

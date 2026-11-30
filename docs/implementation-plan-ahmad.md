@@ -15,7 +15,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A8 | M1 Gateway | Stacked on A7. Local acceptance verified. Calico runtime pending. |
 | A9 | M1 UI (React + Vite + TS) | Stacked on A8. Local UI acceptance verified. |
 | A10 | M14 delivery hardening | Local delivery rehearsals verified. Live Calico and Z10 inputs pending. |
-| A11 | Report + submission (shared) | Planned |
+| A11 | Report + submission (shared) | Ahmad’s working report and local evidence ready for review. Live and shared sign-off pending. |
 
 ## A0 — Platform bootstrap
 
@@ -141,3 +141,4 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 - Inputs: —
 - Handoff: —
 - Planned scope: Report + submission (shared)
+- Evidence and open gates: [A11 submission evidence](specs/A11-submission-evidence.md)

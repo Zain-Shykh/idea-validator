@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Idea Validator | CS4032 working report</title>
+<style>
+  @page { size: A4; margin: 17mm 17mm 16mm; }
+  * { box-sizing: border-box; }
+  :root { color: #192b38; font: 10.5pt/1.43 "DejaVu Sans", sans-serif; }
+  body { margin: 0; }
+  article { break-after: page; }
+  article:last-child { break-after: auto; }
+  h1 { font-size: 31pt; letter-spacing: -.04em; line-height: 1.05; margin: 8pt 0; }
+  h2 { font-size: 20pt; letter-spacing: -.025em; margin: 7pt 0 11pt; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; }
+  p { margin: 0 0 8pt; }
+  .eyebrow { color: #276157; font-weight: bold; font-size: 9pt; }
+  .status { background: #edf4f1; padding: 8pt 10pt; border-left: 3pt solid #3a7266; margin: 10pt 0; }
+  table { width: 100%; border-collapse: collapse; margin: 7pt 0 10pt; font-size: 9pt; }
+  th, td { vertical-align: top; text-align: left; padding: 5pt 6pt; border-bottom: .5pt solid #cdd9d7; }
+  th { background: #edf4f1; color: #163e37; }
+  .numbers :is(td, th):not(:first-child) { text-align: right; }
+  .number { font-variant-numeric: tabular-nums; }
+  .source { color: #435667; font-size: 8.6pt; }
+  a { color: #235e55; }
+  figure { margin: 10pt 0; }
+  figcaption { color: #435667; font-size: 8.6pt; margin-top: 4pt; }
+  svg { width: 100%; display: block; }
+  svg rect { fill: #f1f6f4; stroke: #628c82; stroke-width: 1.5; }
+  svg text { fill: #162f32; font-family: "DejaVu Sans", sans-serif; font-size: 15px; text-anchor: middle; }
+  svg .edge { stroke: #476a64; stroke-width: 1.7; fill: none; marker-end: url(#arrow); }
+  svg .small { font-size: 12px; }
+</style>
+<body>
+<article>
+  <p class="eyebrow">CS4032 · Working report · A11 contribution</p>
+  <h1>Idea Validator</h1>
+  <p class="status">Submission draft. This revision contains Ahmad’s sections d and g and shared material for b and h. Sections a, c, e and f await Zain’s report contributions. Screenshots and contribution records are separate appendices.</p>
+  <h2>b. Modules and architecture</h2>
+  <p>The UI sends authenticated browser requests and progress subscriptions to the Gateway. The Orchestrator persists run checkpoints in Profile, coordinates evidence collection and scoring, and publishes progress to Redis. Verdict applies configured rules to the six dimension scores.</p>
+  <figure>
+    <svg viewBox="0 0 650 240" role="img" aria-label="Browser through Gateway to Profile and Orchestrator. Orchestrator coordinates agents, Verdict, the knowledge base, and AgentOps. Scouts use Tools for external access.">
+      <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#476a64"/></marker></defs>
+      <rect x="12" y="22" width="125" height="36" rx="5"/><text x="74" y="45">Browser UI</text>
+      <rect x="175" y="22" width="125" height="36" rx="5"/><text x="238" y="45">Gateway</text>
+      <rect x="350" y="22" width="137" height="36" rx="5"/><text x="419" y="45">Orchestrator</text>
+      <rect x="525" y="22" width="112" height="36" rx="5"/><text x="581" y="45">AgentOps</text>
+      <rect x="175" y="96" width="125" height="36" rx="5"/><text x="238" y="119">Profile</text>
+      <rect x="350" y="96" width="137" height="36" rx="5"/><text x="419" y="119">Agents + Verdict</text>
+      <rect x="525" y="96" width="112" height="36" rx="5"/><text x="581" y="112">Redis</text><text class="small" x="581" y="126">events / cache</text>
+      <rect x="12" y="172" width="125" height="36" rx="5"/><text x="74" y="195">PostgreSQL</text>
+      <rect x="175" y="172" width="125" height="36" rx="5"/><text x="238" y="195">KB + Analyst</text>
+      <rect x="350" y="172" width="137" height="36" rx="5"/><text x="419" y="195">Scouts</text>
+      <rect x="525" y="172" width="112" height="36" rx="5"/><text x="581" y="187">Tools</text><text class="small" x="581" y="201">external access</text>
+      <path class="edge" d="M137 40H173"/><path class="edge" d="M300 40H348"/>
+      <path class="edge" d="M487 40H523"/><path class="edge" d="M238 58V94"/>
+      <path class="edge" d="M350 54L282 94"/><path class="edge" d="M418 58V94"/>
+      <path class="edge" d="M487 49L560 94"/><path class="edge" d="M360 132L290 170"/>
+      <path class="edge" d="M214 132L136 170"/><path class="edge" d="M175 189H139"/>
+      <path class="edge" d="M350 189H302"/><path class="edge" d="M487 189H523"/>
+    </svg>
+    <figcaption>Figure 1. Runtime paths. PostgreSQL hosts the app, knowledge and operations data. M5 Tools owns external provider access.</figcaption>
+  </figure>
+  <table><thead><tr><th>Modules</th><th>Responsibility</th></tr></thead><tbody>
+    <tr><td>M1–M3</td><td>Browser and API boundary, durable profiles and checkpoints, and Validate/Discover orchestration.</td></tr>
+    <tr><td>M4–M7</td><td>Public-source collection, bounded provider access, hybrid retrieval and niche or gap analysis.</td></tr>
+    <tr><td>M8–M13</td><td>Ideation, dimension scoring and model serving, deterministic verdicts, claim criticism and operational traces.</td></tr>
+    <tr><td>M14</td><td>Pull request checks, release packaging, test-cluster deployment and nightly evaluation wiring.</td></tr>
+  </tbody></table>
+  <p class="source">Source: <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/architecture/architecture.md">architecture, modules and runtime flows</a>.</p>
+</article>
+
+<article>
+  <p class="eyebrow">CS4032 · Working report</p>
+  <h2>d. Knowledge base</h2>
+  <p>Scouts collect public records through Tools. Ingestion normalizes canonical URLs and source IDs, groups duplicates, and stores provenance. The pinned pgvector snapshot uses a distinct card identifier for each product and stable citation IDs for its chunks.</p>
+  <table class="numbers"><thead><tr><th>Public source</th><th>Stored raw items</th><th>Searchable cards</th><th>Chunks</th></tr></thead><tbody>
+    <tr><td>Hacker News</td><td>709</td><td>658</td><td>800</td></tr>
+    <tr><td>GitHub</td><td>378</td><td>376</td><td>668</td></tr>
+    <tr><td>Y Combinator</td><td>615</td><td>614</td><td>828</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>1,702</strong></td><td><strong>1,648</strong></td><td><strong>2,296</strong></td></tr>
+  </tbody></table>
+  <p>Snapshot <code>cards-20261129.jsonl.gz</code> restored index <code>kb-61</code> on a fresh disposable PostgreSQL database. A repeated seed added zero cards. The exported data audit removed contact-bearing records.</p>
+  <h3>Retrieval comparison</h3>
+  <p>All four variants use the same frozen corpus and candidate pools. Pool-relative recall, MRR and nDCG were calculated after resolving chunks to cards. ChatGPT judged 365 blinded query–card pairs across 24 queries. Only 12 pools contained judged positives. The results are provisional and the required quality gate remains inactive.</p>
+  <table class="numbers"><thead><tr><th>Method</th><th>Recall@5</th><th>Recall@10</th><th>MRR</th><th>nDCG@10</th></tr></thead><tbody>
+    <tr><td>Keyword</td><td>0.0500</td><td>0.0833</td><td>0.0833</td><td>0.0717</td></tr>
+    <tr><td>Vector</td><td>0.4544</td><td>0.5671</td><td>0.5931</td><td>0.5300</td></tr>
+    <tr><td>Reciprocal rank fusion</td><td>0.5044</td><td>0.5837</td><td>0.6209</td><td>0.5547</td></tr>
+    <tr><td>Fusion with MiniLM</td><td>0.7036</td><td>0.9345</td><td>0.6479</td><td>0.7114</td></tr>
+  </tbody></table>
+  <p>Keyword search produced no hits for 23 of 24 queries under the production parser. MiniLM improved the pooled ranking metrics. Zero-positive pools still leave open whether relevant cards exist outside their candidates. Independent judgments and adjudication are required before treating these numbers as a baseline.</p>
+  <h3>Discover evidence</h3>
+  <p>The seeded analyst measured 35 niches and 75 gap records across eight niches. The documented no-match workflow ended without generated ideas. This shows how Discover behaves when the requested niche has no usable gap evidence.</p>
+  <p class="source">Sources: <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/specs/A4-knowledge-base.md">A4 corpus and seed</a>, <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/eval/retrieval/results/README.md">A5 retrieval data</a>, <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/evidence/a6-seed-smoke.json">A6 seeded observations</a>.</p>
+</article>
+
+<article>
+  <p class="eyebrow">CS4032 · Working report</p>
+  <h2>g. Delivery and Kubernetes</h2>
+  <p>The verified submission stack has separate A7 Profile, A8 Gateway, A9 UI and A10 delivery drafts. GitHub reports <code>main</code> as protected. The integration token could not read the detailed protection settings.</p>
+  <table><thead><tr><th>Stage</th><th>Behavior</th><th>Observed evidence</th></tr></thead><tbody>
+    <tr><td>PR checks</td><td>Python and UI checks, contract drift, strict manifests, separate image builds and Trivy scans.</td><td>Final A10 CI passed 1,898 Python tests, 16 delivery tests and all 14 source image build/scan jobs.</td></tr>
+    <tr><td>Jenkins release</td><td>Trusted main checkout, commit-SHA image tags and scan gate, publication, scoped apply, TLS smoke and accepted release marker. If smoke fails, restore the prior workload definitions while retaining persistent volumes.</td><td>Final A10 SHA: local builds #5 and #6 succeeded and failed intentionally, respectively. The failed build skipped publication and deployment.</td></tr>
+    <tr><td>Test cluster</td><td>Label-checked namespace, default deny and DNS allowances, backend peer rules, Tool-only internet egress, TLS Ingress and Gateway CPU autoscaler.</td><td>304 overlay resources and 61 candidate release resources passed strict validation. Live policy enforcement, publish, rollout, rollback and scaling await a usable Calico host.</td></tr>
+    <tr><td>Nightly evaluation</td><td>Only the accepted deployment revision is eligible. The Job compares a report with the approved baseline and distinguishes regression from missing prerequisites.</td><td>A10 preflight exited 2 before contacting a cluster. The Z10 Job, image source, resolved labels and real baseline are absent from the A10 checkout.</td></tr>
+  </tbody></table>
+  <h3>How resource evidence will be measured</h3>
+  <p>The collection driver records per-container <code>kubectl top</code> output and HPA CPU metrics from the dedicated test cluster. Sample idle and repeatable workflow load, retain CPU and memory peaks, and compare the observed values with requests, limits, throttling, restarts and the load profile. Sample model-serving memory from a cold start so the model is included.</p>
+  <p>The checked-in requests and limits for Ahmad’s workloads retain their prior values. The executor had two CPUs and no current Kubernetes context. The documented Calico setup failed on available CPU, then exhausted Docker storage during a reduced attempt. Local integration, Jenkins rehearsals and rendered manifests provide separate evidence.</p>
+  <p class="source">Sources: <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/specs/A10-delivery-hardening.md">A10 acceptance record</a>, <a href="https://github.com/Zain-Shykh/idea-validator/actions/runs/46485881072">final A10 CI</a>, <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/specs/A9-ui.md">Calico attempt</a>.</p>
+</article>
+
+<article>
+  <p class="eyebrow">CS4032 · Working report</p>
+  <h2>h. Limits and next steps</h2>
+  <table><thead><tr><th>Open item</th><th>Acceptance dependency</th></tr></thead><tbody>
+    <tr><td>Cluster and resource evidence</td><td>Use an authorized dedicated Calico cluster with adequate disk and CPU. First verify A7 migration, trusted access and restart persistence. Then verify A8 TLS, cross-owner denial and SSE replay, followed by A10 live rollouts, policy, HPA and container measurements.</td></tr>
+    <tr><td>Nightly evaluation and tuning</td><td>Z10’s Job and image source, resolved labels and an approved real baseline must be available. The evaluator needs server-issued A7 identities and saved profiles. The current Z10 branch supplies synthetic identities. Leave model and verdict measurements to the Z10 owner.</td></tr>
+    <tr><td>Retrieval baseline</td><td>Obtain independent judgments, adjudicate the pooled relevance, and approve expected cards before activating the quality gate. The provisional comparison measures a fixed snapshot.</td></tr>
+    <tr><td>Submission assembly</td><td>Integrate the accepted stacks and Zain’s report sections and evidence. Both contributors must enter their own signatures, roll numbers and approximate hours. The current contribution snapshot distinguishes merged history from the A10 draft.</td></tr>
+  </tbody></table>
+  <h3>Reserved report sections</h3>
+  <p><strong>a. Summary and architecture changes.</strong> Zain’s section pending.</p>
+  <p><strong>c. Verdict design and tuning.</strong> Zain’s worked example and before/after confusion matrices pending.</p>
+  <p><strong>e. Fine-tuning.</strong> Zain’s settings, comparison and failure case pending.</p>
+  <p><strong>f. AgenticOps results.</strong> Zain’s trace, budget, behavior, drift and dashboard evidence pending.</p>
+  <p class="source">Companion records: <a href="https://github.com/Zain-Shykh/idea-validator">repository</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/23">Z10 draft</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/25">Z11 draft</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/45">A10 draft</a>.</p>
+</article>
+</body>
+</html>
