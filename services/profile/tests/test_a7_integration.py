@@ -2,19 +2,23 @@
 
 import asyncio
 import os
+import subprocess
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, contextmanager
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 import httpx
 import pytest
+from orchestrator_factories import IDEA_TEXT, IDEA_TITLE, Orchestrator, Stack
 from pydantic import SecretStr
 from redis.asyncio import Redis
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from verdict_factories import make_request
 
+from agentops.migrate import upgrade as upgrade_ops
 from common.cache_keys import verdict_key
 from common.context import user_id_var
 from common.contracts.core import (
@@ -22,6 +26,7 @@ from common.contracts.core import (
     Budget,
     IdeaInput,
     PendingInput,
+    RunEventType,
     RunState,
     StudentProfile,
     Verdict,
@@ -40,6 +45,7 @@ from common.contracts.profile import (
     VerdictStore,
 )
 from common.http import ServiceError
+from kb.migrate import upgrade as upgrade_kb
 from orchestrator.repositories.profile import ProfileStore
 from orchestrator.services.downstream import Peers
 from orchestrator.services.state_machine import Checkpoint
@@ -69,6 +75,8 @@ def settings() -> ProfileSettings:
             quoted = conn.dialect.identifier_preparer.quote(url.database)
             conn.execute(text(f"CREATE DATABASE {quoted}"))
     admin.dispose()
+    upgrade_kb(url)
+    upgrade_ops(url)
     engine = create_engine(url, hide_parameters=True)
     with engine.begin() as conn:
         conn.execute(text("CREATE SCHEMA IF NOT EXISTS a7_test_sentinel"))
@@ -80,6 +88,8 @@ def settings() -> ProfileSettings:
     upgrade(url)
     with engine.connect() as conn:
         assert conn.scalar(text("SELECT id FROM a7_test_sentinel.probe")) == 7
+        assert conn.scalar(text("SELECT version_num FROM kb.alembic_version")) == "kb_0002"
+        assert conn.scalar(text("SELECT version_num FROM public.alembic_version")) == "0001"
     engine.dispose()
     return ProfileSettings(database_url=SecretStr(db), redis_url=SecretStr(redis))
 
@@ -97,6 +107,19 @@ def owned_by(user_id: str):
 async def client_for(
     settings: ProfileSettings,
 ) -> AsyncIterator[tuple[ProfileStore, httpx.AsyncClient]]:
+    endpoint = os.getenv("A7_TEST_PROFILE_URL")
+    if (
+        endpoint
+        and settings.redis_url == SecretStr(os.environ["A7_TEST_REDIS_URL"])
+        and settings.database_url == SecretStr(os.environ["A7_TEST_DATABASE_URL"])
+    ):
+        peers = Peers(OrchestratorSettings(profile_url=endpoint))
+        try:
+            async with httpx.AsyncClient(base_url=endpoint) as client:
+                yield ProfileStore(peers), client
+        finally:
+            await peers.aclose()
+        return
     app = build_app(settings)
     async with app.router.lifespan_context(app):
         transport = httpx.ASGITransport(app=app)
@@ -106,6 +129,27 @@ async def client_for(
                 yield ProfileStore(peers), client
         finally:
             await peers.aclose()
+
+
+async def restart_profile() -> None:
+    endpoint = os.getenv("A7_TEST_PROFILE_URL")
+    if not endpoint:
+        return  # client_for recreates the ASGI app on the next entry
+    container = os.environ["A7_TEST_PROFILE_CONTAINER"]
+    assert container.startswith("idea-validator-a7-")
+    assert urlsplit(endpoint).hostname in {"127.0.0.1", "localhost"}
+    await asyncio.to_thread(
+        subprocess.run, ["docker", "restart", container], check=True, capture_output=True
+    )
+    async with httpx.AsyncClient(base_url=endpoint, timeout=2) as http:
+        async with asyncio.timeout(20):
+            while True:
+                try:
+                    if (await http.get("/ready")).status_code == 200:
+                        return
+                except httpx.TransportError:
+                    pass
+                await asyncio.sleep(0.2)
 
 
 async def register(client: httpx.AsyncClient) -> User:
@@ -127,7 +171,7 @@ async def create_profile(client: httpx.AsyncClient, user: User) -> StudentProfil
     response = await client.put(
         f"/internal/profiles/{user.user_id}",
         json=payload.model_dump(mode="json"),
-        headers={"X-User-Id": user.user_id},
+        headers={"X-User-Id": user.user_id, "Idempotency-Key": "create-profile"},
     )
     response.raise_for_status()
     return StudentProfile.model_validate(response.json())
@@ -224,6 +268,7 @@ async def test_real_m3_peer_restart_ownership_and_cache(settings: ProfileSetting
         headers = {"X-User-Id": stranger.user_id}
         assert (await http.get(f"/internal/ideas/{idea.id}", headers=headers)).status_code == 404
 
+    await restart_profile()
     async with client_for(settings) as (store, http):
         headers = {"X-User-Id": owner.user_id}
         with owned_by(owner.user_id):
@@ -254,13 +299,12 @@ async def test_real_m3_peer_restart_ownership_and_cache(settings: ProfileSetting
                 run_id,
                 RunUpdate(status=newer.status, state=newer.model_dump(mode="json")),
             )
-            try:
+            with pytest.raises(ServiceError) as stale:
                 await store.update_run(
                     run_id,
                     RunUpdate(status=waiting.status, state=waiting.model_dump(mode="json")),
                 )
-            except ServiceError as exc:
-                assert exc.status == 409
+            assert stale.value.status == 409
             assert Checkpoint.model_validate((await store.get_run(run_id)).state) == newer
             verdict = await verdict_for(idea, run_id, profile)
             payload = VerdictStore(idea_version_id=idea.versions[0].id, verdict=verdict)
@@ -308,6 +352,16 @@ async def test_real_m3_peer_restart_ownership_and_cache(settings: ProfileSetting
         )
         compare.raise_for_status()
         result = CompareResponse.model_validate(compare.json())
+        stranger_headers = {"X-User-Id": stranger.user_id}
+        stranger_history = await http.get("/internal/history", headers=stranger_headers)
+        assert stranger_history.status_code == 200 and stranger_history.json() == []
+        assert (
+            await http.get(
+                "/internal/compare", params={"a": idea.id, "b": idea.id}, headers=stranger_headers
+            )
+        ).status_code == 404
+        versions = await http.get(f"/internal/ideas/{idea.id}/versions", headers=headers)
+        assert versions.json() == [v.model_dump(mode="json") for v in idea.versions]
         assert result.a == result.b
         assert (result.a.idea_id, result.a.version, result.a.scores) == (idea.id, 1, verdict.scores)
         assert settings.redis_url is not None
@@ -315,11 +369,14 @@ async def test_real_m3_peer_restart_ownership_and_cache(settings: ProfileSetting
             keys = [name async for name in redis.scan_iter(match=f"*{key.split(':')[-1]}*")]
             assert len(keys) == 1
             assert 0 < await redis.ttl(keys[0]) <= 7 * 24 * 3600
-            assert await redis.expire(keys[0], 0)
+            assert await redis.expire(keys[0], 1)
+            await asyncio.sleep(1.1)
+            assert not await redis.exists(keys[0])
         with owned_by(owner.user_id):
             missed = await store.cached_verdict(key)
             assert not missed.hit and missed.verdict is None
 
+    await restart_profile()
     async with client_for(settings) as (store, _):
         with owned_by(owner.user_id):
             assert await store.stored_verdict(idea.id, 1) == payload
@@ -463,3 +520,90 @@ async def test_redis_outage_fails_readiness_and_never_returns_hit(
             with pytest.raises(ServiceError) as unavailable:
                 await store.cached_verdict(key_for(idea, profile.version))
             assert unavailable.value.status == 503
+
+
+async def test_validate_workflow_uses_real_cache_and_profile_version(
+    settings: ProfileSettings,
+) -> None:
+    async with client_for(settings) as (store, http):
+        user = await register(http)
+        saved_profile = await create_profile(http, user)
+        with owned_by(user.user_id):
+            idea = await store.create_idea(
+                IdeaCreate(user_id=user.user_id, title=IDEA_TITLE, text=IDEA_TEXT, source="own"),
+                "validate-cache",
+            )
+        stack = Stack()
+
+        async def profile_peer(request: httpx.Request) -> httpx.Response:
+            return await http.request(
+                request.method,
+                request.url.raw_path.decode(),
+                headers=request.headers,
+                content=request.content,
+            )
+
+        stack.overrides["profile", "/"] = profile_peer
+        m3 = Orchestrator(stack)
+        m3.client.headers["X-User-Id"] = user.user_id
+
+        async def run(profile: StudentProfile) -> Verdict:
+            response = await m3.client.post(
+                "/runs",
+                json={
+                    "workflow": "validate",
+                    "user_id": user.user_id,
+                    "idea_version_id": idea.versions[0].id,
+                    "profile": profile.model_dump(mode="json"),
+                },
+            )
+            assert response.status_code == 202, response.text
+            run_id = response.json()["run_id"]
+            await m3.wait(run_id)
+            with owned_by(user.user_id):
+                completed = await store.get_run(run_id)
+            assert completed.status == RunState.COMPLETED, completed.state
+            assert completed.result is not None
+            return Verdict.model_validate(completed.result["verdicts"][0])
+
+        try:
+            first = await run(saved_profile)
+            second = await run(saved_profile)
+            assert not first.from_cache
+            assert second.from_cache
+            assert m3.of_type(second.run_id, RunEventType.CACHE_HIT)
+            changed = saved_profile.model_copy(
+                update={"hours_per_week": saved_profile.hours_per_week + 1}
+            )
+            change = await http.put(
+                f"/internal/profiles/{user.user_id}",
+                headers={"X-User-Id": user.user_id},
+                json=changed.model_dump(mode="json"),
+            )
+            change.raise_for_status()
+            updated = StudentProfile.model_validate(change.json())
+            assert updated.version == saved_profile.version + 1
+            assert await create_profile(http, user) == saved_profile
+            with owned_by(user.user_id):
+                assert await store.profile(user.user_id) == updated
+            third = await run(updated)
+            assert not third.from_cache
+            assert not any(
+                event.data == {"tool": "verdict_cache"}
+                for event in m3.of_type(third.run_id, RunEventType.CACHE_HIT)
+            )
+        finally:
+            await m3.client.aclose()
+
+
+async def test_postgres_outage_returns_shared_error_and_unready(settings: ProfileSettings) -> None:
+    offline = settings.model_copy(
+        update={"database_url": SecretStr("postgresql+psycopg://127.0.0.1:1/a7_test")}
+    )
+    async with client_for(offline) as (_, http):
+        assert (await http.get("/health")).status_code == 200
+        assert (await http.get("/ready")).status_code == 503
+        uid = str(uuid4())
+        response = await http.get(f"/internal/profiles/{uid}", headers={"X-User-Id": uid})
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "STORE_UNAVAILABLE"

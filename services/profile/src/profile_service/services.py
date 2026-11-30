@@ -1,6 +1,5 @@
 """Typed Profile operations over owner-scoped transactions."""
 
-import json
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -33,7 +32,18 @@ from common.contracts.profile import (
     VerdictStored,
 )
 from common.service import ApiError
-from profile_service.repositories import Repository, lock, query
+from profile_service.repositories import (
+    Repository,
+    append_turn,
+    idea_at,
+    insert_version,
+    load,
+    lock,
+    missing,
+    owned,
+    query,
+    verdict_at,
+)
 
 HASHER = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 TOKEN = re.compile(r"[A-Za-z0-9_.:-]{1,160}")
@@ -44,10 +54,6 @@ TRANSITIONS = {
     RunState.AWAITING_INPUT: {RunState.RUNNING, *TERMINAL},
     RunState.AWAITING_APPROVAL: {RunState.RUNNING, *TERMINAL},
 }
-
-
-def missing() -> ApiError:
-    return ApiError(404, "NOT_FOUND", "Record not found")
 
 
 def conflict(message: str) -> ApiError:
@@ -70,25 +76,6 @@ def owner(expected: str | None = None) -> str:
 @cache
 def dummy_hash() -> str:
     return HASHER.hash("unregistered-account-verification")
-
-
-def load[T: BaseModel](model: type[T], body: object) -> T:
-    if body is None:
-        raise missing()
-    return model.model_validate(body)
-
-
-def owned(conn: Connection, table: str, identity: str, uid: str) -> dict:
-    # table is supplied only by service code.
-    value = query(
-        conn,
-        f"SELECT body FROM profile.{table} WHERE id=:id AND owner=:owner",
-        id=identity,
-        owner=uid,
-    ).scalar()
-    if value is None:
-        raise missing()
-    return dict(value)
 
 
 class ProfileService:
@@ -147,39 +134,7 @@ class ProfileService:
     ) -> T:
         if key is not None and not TOKEN.fullmatch(key):
             raise ApiError(422, "INVALID_KEY", "Invalid idempotency key")
-        with self.repository.engine.begin() as conn:
-            lock(conn, f"profile-owner:{uid}")
-            values = {"uid": uid, "scope": scope, "key": key}
-            if key is not None:
-                prior = (
-                    query(
-                        conn,
-                        """
-                    SELECT request,response FROM profile.receipts
-                    WHERE owner=:uid AND scope=:scope AND key=:key
-                """,
-                        **values,
-                    )
-                    .mappings()
-                    .first()
-                )
-                if prior:
-                    if prior["request"] != request.model_dump(mode="json"):
-                        raise conflict("Idempotency key was used for a different request")
-                    return load(result, prior["response"])
-            reply = action(conn)
-            if key is not None:
-                query(
-                    conn,
-                    """
-                    INSERT INTO profile.receipts VALUES
-                    (:uid,:scope,:key,CAST(:request AS jsonb),CAST(:response AS jsonb))
-                """,
-                    **values,
-                    request=request.model_dump_json(),
-                    response=reply.model_dump_json(),
-                )
-            return reply
+        return self.repository.write(uid, scope, key, request, result, action)
 
     def profile(self, user_id: str) -> StudentProfile:
         uid = owner(user_id)
@@ -195,7 +150,7 @@ class ProfileService:
                 ).scalar(),
             )
 
-    def save_profile(self, user_id: str, body: StudentProfile) -> StudentProfile:
+    def save_profile(self, user_id: str, body: StudentProfile, key: str | None) -> StudentProfile:
         uid = owner(user_id)
         if body.user_id != uid:
             raise missing()
@@ -226,37 +181,7 @@ class ProfileService:
             )
             return updated
 
-        return self.write(uid, "profile", None, body, StudentProfile, save)
-
-    @staticmethod
-    def idea_at(conn: Connection, idea_id: str, uid: str) -> Idea:
-        body = owned(conn, "ideas", idea_id, uid)
-        versions = (
-            query(
-                conn,
-                """
-            SELECT body FROM profile.idea_versions WHERE idea_id=:idea ORDER BY n
-        """,
-                idea=idea_id,
-            )
-            .scalars()
-            .all()
-        )
-        return Idea.model_validate({**body, "versions": versions})
-
-    @staticmethod
-    def insert_version(conn: Connection, version: IdeaVersion) -> None:
-        query(
-            conn,
-            """
-            INSERT INTO profile.idea_versions VALUES(:id,:idea,:n,:parent,CAST(:body AS jsonb))
-        """,
-            id=version.id,
-            idea=version.idea_id,
-            n=version.version,
-            parent=version.parent_version_id,
-            body=version.model_dump_json(),
-        )
+        return self.write(uid, "profile", key, body, StudentProfile, save)
 
     def create_idea(self, body: IdeaCreate, key: str | None) -> Idea:
         uid = owner(body.user_id)
@@ -288,7 +213,7 @@ class ProfileService:
                 origin="initial",
                 created_at=now,
             )
-            self.insert_version(conn, version)
+            insert_version(conn, version)
             return idea.model_copy(update={"versions": [version]})
 
         return self.write(uid, "ideas", key, body, Idea, create)
@@ -296,7 +221,7 @@ class ProfileService:
     def idea(self, idea_id: str) -> Idea:
         uid = owner()
         with self.repository.engine.connect() as conn:
-            return self.idea_at(conn, idea_id, uid)
+            return idea_at(conn, idea_id, uid)
 
     def idea_of_version(self, version_id: str) -> Idea:
         uid = owner()
@@ -312,13 +237,13 @@ class ProfileService:
             ).scalar()
             if idea_id is None:
                 raise missing()
-            return self.idea_at(conn, idea_id, uid)
+            return idea_at(conn, idea_id, uid)
 
     def add_version(self, idea_id: str, body: IdeaVersionCreate, key: str | None) -> IdeaVersion:
         uid = owner()
 
         def add(conn: Connection) -> IdeaVersion:
-            idea = self.idea_at(conn, idea_id, uid)
+            idea = idea_at(conn, idea_id, uid)
             if body.origin == "initial" or body.parent_version_id is None:
                 raise ApiError(
                     422, "INVALID_PARENT", "A revision needs a parent and revision origin"
@@ -332,7 +257,7 @@ class ProfileService:
                 version=idea.versions[-1].version + 1,
                 created_at=datetime.now(UTC),
             )
-            self.insert_version(conn, version)
+            insert_version(conn, version)
             return version
 
         return self.write(uid, f"version:{idea_id}", key, body, IdeaVersion, add)
@@ -353,7 +278,7 @@ class ProfileService:
                 .scalars()
                 .all()
             )
-            return [self.idea_at(conn, idea_id, uid) for idea_id in ids]
+            return [idea_at(conn, idea_id, uid) for idea_id in ids]
 
     def create_run(self, body: RunCreate) -> RunRecord:
         uid = owner(body.user_id)
@@ -460,10 +385,15 @@ class ProfileService:
         if state.get("parent_run_id", old.parent_run_id) != old.parent_run_id:
             raise ApiError(422, "INVALID_CHECKPOINT", "Checkpoint parent run does not match")
         idea_id, version_id = state.get("idea_id"), state.get("idea_version_id")
-        if idea_id is not None:
+        source_run = state.get("source_run_id")
+        if source_run is not None:
+            if not isinstance(source_run, str):
+                raise ApiError(422, "INVALID_CHECKPOINT", "Invalid cache source run")
+            owned(conn, "runs", source_run, uid)
+        if idea_id is not None or version_id is not None or old.state.get("idea_id") is not None:
             if not isinstance(idea_id, str) or not isinstance(version_id, str):
                 raise ApiError(422, "INVALID_CHECKPOINT", "Checkpoint needs an idea and version")
-            idea = ProfileService.idea_at(conn, idea_id, uid)
+            idea = idea_at(conn, idea_id, uid)
             version = next((v for v in idea.versions if v.id == version_id), None)
             if version is None:
                 raise missing()
@@ -473,7 +403,7 @@ class ProfileService:
                 raise conflict("Checkpoint cannot move to a different idea")
             pending = state.get("pending")
             if isinstance(pending, dict) and pending.get("kind") == "question":
-                ProfileService.append_turn(
+                append_turn(
                     conn,
                     uid,
                     old.run_id,
@@ -484,7 +414,7 @@ class ProfileService:
                     },
                 )
             if state.get("clarified") and version.origin == "clarify":
-                ProfileService.append_turn(
+                append_turn(
                     conn,
                     uid,
                     old.run_id,
@@ -494,32 +424,6 @@ class ProfileService:
                         "idea_version_id": version.id,
                     },
                 )
-
-    @staticmethod
-    def append_turn(conn: Connection, uid: str, run_id: str, idea_id: str, turn: dict) -> None:
-        params = {"idea": idea_id, "run": run_id, "uid": uid}
-        turns = (
-            query(
-                conn,
-                """
-            SELECT body FROM profile.conversations
-            WHERE idea_id=:idea AND run_id=:run AND owner=:uid
-        """,
-                **params,
-            ).scalar()
-            or []
-        )
-        if turn in turns:
-            return
-        query(
-            conn,
-            """
-            INSERT INTO profile.conversations VALUES(:idea,:run,:uid,CAST(:body AS jsonb))
-            ON CONFLICT(idea_id,run_id) DO UPDATE SET body=EXCLUDED.body
-        """,
-            **params,
-            body=json.dumps([*turns, turn]),
-        )
 
     def conversation(self, idea_id: str, run_id: str) -> list[dict]:
         uid = owner()
@@ -604,7 +508,7 @@ class ProfileService:
         card = body.verdict
 
         def save(conn: Connection) -> VerdictStored:
-            idea = self.idea_at(conn, card.idea_id, uid)
+            idea = idea_at(conn, card.idea_id, uid)
             run = load(RunRecord, owned(conn, "runs", card.run_id, uid))
             if not any(
                 v.id == body.idea_version_id and v.version == card.version for v in idea.versions
@@ -634,27 +538,10 @@ class ProfileService:
 
         return self.write(uid, "verdict", key, body, VerdictStored, save)
 
-    @staticmethod
-    def verdict_at(conn: Connection, uid: str, idea_id: str, version: int | None) -> VerdictStore:
-        return load(
-            VerdictStore,
-            query(
-                conn,
-                """
-            SELECT d.body FROM profile.verdicts d JOIN profile.idea_versions v ON v.id=d.version_id
-            WHERE d.owner=:uid AND d.idea_id=:idea AND (CAST(:n AS integer) IS NULL OR v.n=:n)
-            ORDER BY v.n DESC,d.id DESC LIMIT 1
-        """,
-                uid=uid,
-                idea=idea_id,
-                n=version,
-            ).scalar(),
-        )
-
     def verdict(self, idea_id: str, version: int) -> VerdictStore:
         uid = owner()
         with self.repository.engine.connect() as conn:
-            return self.verdict_at(conn, uid, idea_id, version)
+            return verdict_at(conn, uid, idea_id, version)
 
     def verdict_from_run(self, run_id: str) -> VerdictStore:
         uid = owner()
@@ -678,8 +565,8 @@ class ProfileService:
         ) as conn:
 
             def comparison(identity: str) -> ComparedIdea:
-                idea = self.idea_at(conn, identity, uid)
-                card = self.verdict_at(conn, uid, identity, None).verdict
+                idea = idea_at(conn, identity, uid)
+                card = verdict_at(conn, uid, identity, None).verdict
                 return ComparedIdea(
                     idea_id=idea.id,
                     title=idea.title,

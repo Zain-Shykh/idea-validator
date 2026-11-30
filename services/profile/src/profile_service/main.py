@@ -1,9 +1,13 @@
 """M2 internal Profile routes and explicit A1 fixture selection."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import FastAPI, Header, Request, Response
+from redis.exceptions import RedisError
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.concurrency import run_in_threadpool
 
 from common.contracts.core import StudentProfile, Verdict
 from common.contracts.profile import (
@@ -51,9 +55,22 @@ def build_app(settings: ProfileSettings | None = None) -> FastAPI:
         return service
 
     def ready() -> bool:
-        return repository is not None and repository.ready() and cache.ready()
+        try:
+            return repository is not None and repository.ready() and cache.ready()
+        except (SQLAlchemyError, RedisError):
+            return False
 
-    api = create_app("profile", ready, settings=settings)
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            if repository is not None:
+                await run_in_threadpool(repository.engine.dispose)
+            if cache.client is not None:
+                await run_in_threadpool(cache.client.close)
+
+    api = create_app("profile", ready, settings=settings, lifespan=lifespan)
 
     @api.exception_handler(SQLAlchemyError)
     async def storage_error(_request: Request, _error: SQLAlchemyError) -> Response:
@@ -72,8 +89,8 @@ def build_app(settings: ProfileSettings | None = None) -> FastAPI:
         return stored().profile(user_id)
 
     @api.put("/internal/profiles/{user_id}")
-    def replace_profile(user_id: str, body: StudentProfile) -> StudentProfile:
-        return stored().save_profile(user_id, body)
+    def replace_profile(user_id: str, body: StudentProfile, key: RetryKey = None) -> StudentProfile:
+        return stored().save_profile(user_id, body, key)
 
     @api.post("/internal/ideas", status_code=201)
     def create_idea(body: IdeaCreate, key: RetryKey = None) -> Idea:
@@ -86,6 +103,10 @@ def build_app(settings: ProfileSettings | None = None) -> FastAPI:
     @api.get("/internal/ideas/{idea_id}")
     def idea(idea_id: str) -> Idea:
         return stored().idea(idea_id)
+
+    @api.get("/internal/ideas/{idea_id}/versions")
+    def versions(idea_id: str) -> list[IdeaVersion]:
+        return stored().idea(idea_id).versions
 
     @api.post("/internal/ideas/{idea_id}/versions")
     def add_version(idea_id: str, body: IdeaVersionCreate, key: RetryKey = None) -> IdeaVersion:
