@@ -58,7 +58,7 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | [~] | U6 | Verdict card: verdict, gates, six scores + evidence links, weights, confidence, stability | Both | Z2, A9 | Z2 card; Z7 stores and publishes it with evidence ids (`test_validate.py::test_happy_path`); UI A9 |
 | [~] | U7 | What would make this GO: concrete changes, apply one, v2 computed by engine | Both | Z2, Z8, A9 | Z8: proposals from M11, apply makes v+1 and a new Validate run (`services/orchestrator/tests/unit/test_whatif.py`); UI A9 |
 | [~] | U8 | Challenge a claim: critic defends or removes | Both | Z6, Z8, A9 | Z8: defended or removed, M11 recomputes (`services/orchestrator/tests/unit/test_challenge.py`, `eval/behaviour/test_discover.py` with real M12 and M11); UI A9 |
-| [ ] | U9 | History, versions, compare two ideas on six dimensions | Ahmad | A7, A9 | |
+| [~] | U9 | History, versions, compare two ideas on six dimensions | Ahmad | A7, A9 | A7 owner-scoped history, versions and comparison verified. UI remains A9. |
 | [~] | U10 | INSUFFICIENT EVIDENCE card says what was missing, does not guess | Both | Z2, A9 | Z2 `missing`; Z7 carries it through a declined deep search (`test_budget.py`); UI A9 |
 
 ## Workflows
@@ -85,12 +85,12 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M2-1 | Postgres: users, profiles, ideas, versions, runs | Ahmad | A7 | |
-| [ ] | M2-2 | Redis cache for verdicts and retrieval with TTL | Ahmad | A7, A4 | |
-| [ ] | M2-3 | Migrations | Ahmad | A7 | |
-| [~] | M2-4 | Cache keys include profile + rubric versions | Both | Z0, Z7, A7 | Z0 `verdict_key`; Z7 builds it with all versions (`test_cache.py`); M2 storage A7 |
-| [~] | M2-5 | Cache hits visible | Both | Z3, Z7, A9 | Z3 metrics; Z7 `cache_hit` events, trace records and `from_cache` (`test_cache.py`); M2 and UI badge later |
-| [ ] | M2-6 | Layered backend (routes, services, repositories) | Ahmad | A7 | |
+| [x] | M2-1 | Postgres: users, profiles, ideas, versions, runs | Ahmad | A7 | A7 PostgreSQL integration, checkpoint and restart proof |
+| [~] | M2-2 | Redis cache for verdicts and retrieval with TTL | Ahmad | A7, A4 | A7 verdict TTL/expiry verified. Retrieval cache pending. |
+| [x] | M2-3 | Migrations | Ahmad | A7 | A7 Alembic migration, repeat upgrade and KB/Ops coexistence |
+| [x] | M2-4 | Cache keys include profile + rubric versions | Both | Z0, Z7, A7 | Z0 key isolation for every input, A7 real Redis version misses |
+| [~] | M2-5 | Cache hits visible | Both | Z3, Z7, A9 | M3 cache-hit event and A7 Profile counters verified. UI badge remains A9. |
+| [x] | M2-6 | Layered backend (routes, services, repositories) | Ahmad | A7 | A7 internal routes, service rules and PostgreSQL repository |
 
 ## M3 Orchestrator
 
@@ -232,7 +232,7 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | [x] | DATA-6 | Trace record schema | Zain | Z0 | `test_contracts.py::test_guide_example_validates` |
 | [~] | DATA-7 | Fine-tuning JSONL format | Zain | Z9 | Z0: `FineTuneExample` schema; data in Z9 |
 | [x] | DATA-8 | Rubric files: anchors 0–5 + example per level | Zain | Z3 | `rubrics/*.yaml`, `test_registry.py::test_repo_rubrics_are_complete` |
-| [ ] | DATA-9 | Storage model (app, kb, ops, Redis, files) | Both | A4, A7, Z3 | |
+| [~] | DATA-9 | Storage model (app, kb, ops, Redis, files) | Both | A4, A7, Z3 | A7 app and Redis, A4 KB and Z3 Ops. Cluster runtime verification pending. |
 
 ## API
 
@@ -244,7 +244,7 @@ _Last updated 2026-11-29. A4 corpus and clean/repeat seed verified locally. Live
 | [~] | API-P4 | GET /runs/{id}, /runs/{id}/events (SSE) | Both | A8, Z7 | Z7: M3 `GET /runs/{id}` and the event stream; gateway and SSE A8 |
 | [~] | API-P5 | POST /runs/{id}/answer, /approve | Both | A8, Z7 | Z7: M3 answer and approve (`test_api.py`); gateway A8 |
 | [~] | API-P6 | POST /ideas/{id}/challenge, /whatif | Both | A8, Z8 | Z8: M3 side (`test_challenge.py`, `test_whatif.py`); gateway A8 |
-| [ ] | API-P7 | GET /ideas, /ideas/{id}/versions, /compare | Ahmad | A7, A8 | |
+| [~] | API-P7 | GET /ideas, /ideas/{id}/versions, /compare | Ahmad | A7, A8 | A7 internal read routes verified. Gateway routing remains A8. |
 | [~] | API-P8 | GET /metrics | Both | Z0, A8 | Z0: `/metrics` in `create_app`; gateway in A8 |
 | [x] | API-I1 | M5 POST /fetch | Ahmad | A2 | Typed POST /fetch with source policy, sanitisation and Content-Location. |
 | [x] | API-I2 | M6 POST /search | Ahmad | A4 | Real M3 and M9 client coverage against pgvector. |

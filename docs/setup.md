@@ -121,13 +121,61 @@ The default Dev Compose UI is at `http://127.0.0.1:5173/` when started for
 manual use. The Vite development server also uses that port and proxies
 `/api` to the local gateway at :8001.
 
-The Compose and dev Kubernetes configurations opt into `GATEWAY_DEMO_MODE`
+The A1 Compose override and dev Kubernetes fixture opt into `GATEWAY_DEMO_MODE`
 and `PROFILE_DEMO_MODE`. The images default to disabled. The fixture stores
 ideas, approvals, run checkpoints and verdicts in memory. Gateway sessions
 use signed HttpOnly same-site cookies with a key held by the gateway process.
 Both services run one replica and reset on restart. Keep this fixture on a
-dedicated development host. A7 and A8 provide durable storage and production
-auth. A2 provides external calls. A9 supplies the full UI.
+dedicated development host. A7 provides durable storage, A8 owns public
+authentication and A9 supplies the full UI.
+
+### A7 real Profile
+
+Run the Profile slice with `docker compose up -d --build --wait profile`.
+Compose starts PostgreSQL and Redis, runs the Alembic migration in
+`profile-migrate`, and then starts Profile on loopback port 8002.
+Use the existing `POSTGRES_*` and `REDIS_PASSWORD` settings, and optionally
+`APP_DB` (default `app`). `PROFILE_CACHE_TTL_S` defaults to 604800 seconds.
+`/ready` checks the Profile migration and authenticated Redis access.
+
+Use a disposable Compose project for tests. The following assumes the default
+Profile loopback port is free. Keep this environment file local.
+
+```bash
+a7_env=$(mktemp)
+chmod 600 "$a7_env"
+cat > "$a7_env" <<EOF
+APP_DB=a7_profile_test
+POSTGRES_HOST_PORT=55488
+REDIS_HOST_PORT=56388
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+REDIS_PASSWORD=$(openssl rand -hex 24)
+EOF
+docker compose --env-file "$a7_env" -p idea-validator-a7-test up -d --build --wait profile
+set -a
+source "$a7_env"
+set +a
+A7_TEST_DATABASE_URL="postgresql+psycopg://ideaval:${POSTGRES_PASSWORD}@127.0.0.1:${POSTGRES_HOST_PORT}/${APP_DB}" \
+A7_TEST_REDIS_URL="redis://:${REDIS_PASSWORD}@127.0.0.1:${REDIS_HOST_PORT}/0" \
+A7_TEST_PROFILE_URL=http://127.0.0.1:8002 \
+A7_TEST_PROFILE_CONTAINER=idea-validator-a7-test-profile-1 \
+.venv/bin/python -m pytest -q -m integration services/profile/tests
+docker compose --env-file "$a7_env" -p idea-validator-a7-test down --volumes
+rm "$a7_env"
+unset POSTGRES_PASSWORD REDIS_PASSWORD
+```
+
+The test suite requires a PostgreSQL database ending in `_test` and the project
+pgvector image. Omitting the Profile URL runs equivalent ASGI app instances
+against the supplied stores. The URL enables actual HTTP and container restarts.
+
+On the dedicated Calico development host, build `idea-validator-profile:a7-local`
+from `services/profile/Dockerfile`, load it into the cluster's node runtime,
+and apply `k8s/overlays/a7`. Create the existing `db` and `redis` Secrets
+as in §6 before starting Profile. The A7 overlay selects the real Profile
+and disables Gateway's signed fixture session. Use the internal service from
+a trusted backend until A8 supplies public auth. The existing dev overlay
+still selects the A1 fixture.
 
 ### Isolated integration tests
 
@@ -453,7 +501,7 @@ pytest -q services/critic eval/behaviour           # no model needed
 pytest -q services/ideation eval/behaviour         # no model, no M6 needed
 ```
 
-**Orchestrator (M3)** needs Redis, M2 (`PROFILE_URL`), M6 (`KB_URL`), M8, M9, M11 and M12; a Discover run also needs M7 (`ANALYST_URL`). A1 supplies dev stubs and the Validate demo above. The tests exercise both workflows against fakes. `POST /ideas/{id}/challenge` and `/whatif` need `X-User-Id` too. Set `ORCH_READY_REQUIRES=profile,verdict` for Compose when using M2. The A1 smoke and dev overlay already set it. `POST /runs` and calls to `/runs/{id}` need the `X-User-Id` header. Run one replica.
+**Orchestrator (M3)** needs Redis, M2 (`PROFILE_URL`), M6 (`KB_URL`), M8, M9, M11 and M12; a Discover run also needs M7 (`ANALYST_URL`). A1 supplies dev stubs and the Validate demo above. The tests exercise both workflows against fakes. `POST /ideas/{id}/challenge` and `/whatif` need `X-User-Id` too. Compose, the A1 smoke and the dev overlay set `ORCH_READY_REQUIRES=profile,verdict`. `POST /runs` and calls to `/runs/{id}` need the `X-User-Id` header. Run one replica.
 ```bash
 pytest -q services/orchestrator eval/behaviour     # no model, no M2 needed
 docker compose up -d redis && pytest -q -m integration services/orchestrator
