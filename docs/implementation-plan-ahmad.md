@@ -11,7 +11,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A4 | M6 KB + M6i ingestion | In review. Local S3 corpus and seed verified. Calico Jobs pending. |
 | A5 | Retrieval evaluation | Provisional comparison scored. Independent human judgments and CI activation pending. |
 | A6 | M7 Niche & Trend Analyst | In progress |
-| A7 | M2 Profile/Session/Cache | Planned |
+| A7 | M2 Profile/Session/Cache | Draft PR #41. Calico runtime acceptance pending. |
 | A8 | M1 Gateway | Planned |
 | A9 | M1 UI (React + Vite + TS) | Planned |
 | A10 | M14 delivery hardening | Planned |
@@ -111,6 +111,7 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 - Inputs: contracts `profile.py` (Ahmad)
 - Handoff: real store for M3 (S4)
 - Planned scope: M2 Profile/Session/Cache: `app` DB + Alembic, layered routes/services/repositories, users/profiles/ideas/versions/runs/verdicts/approvals/conversations, verdict cache API, compare
+- Local acceptance and A8 interface handoff are in the [A7 spec](specs/A7-profile-session-cache.md).
 
 ## A8 — M1 Gateway
 
