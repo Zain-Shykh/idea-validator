@@ -20,5 +20,8 @@ and lower on none: by 1 on `7f78bf63` and `16abffe7`, by 2 on `88e2e178`, `cba55
    list no risk hits. The prompt calls these features facts the model may rely on, so a missed
    healthcare match may push the score up. The risk word rules are in M9 (`validators/services/features.py`).
 
+**Update:** the hosted model (`gemini-3.1-flash-lite`) got the same input and answered 2, naming the
+healthcare risk. The same text is now in `eval/results/finetune-comparison.md`; edit it there.
+
 **Next experiments:** fix or confirm the `regulated_domain` rules and rescore the `risk` rows;
 check and rebalance the `risk` training labels before another training run.

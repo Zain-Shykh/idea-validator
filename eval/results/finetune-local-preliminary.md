@@ -1,5 +1,7 @@
 # Base vs fine-tuned scorer (preliminary)
 
+> Superseded by the three-model [`finetune-comparison.md`](finetune-comparison.md).
+
 **Not the FT-8 comparison:** the hosted model (`gemini/gemini-flash-latest`) answered with
 `ServiceUnavailableError`. **The 62 test labels are AI-checked, not hand-checked** (Z9-23). This
 summary was written by Claude Sonnet 5.5; no person has reviewed it. Data and method:

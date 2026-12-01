@@ -292,8 +292,12 @@ Log: `eval/results/finetune-train-log.json`. Export: llama.cpp
 **Local comparison (2026-11-30, preliminary, Z9-25):** base and tuned on the 62 test rows, CPU.
 MAE 1.30 → 0.85, within-1 67% → 81%, valid JSON 97% → 100%. A constant per-dimension median does
 better (MAE 0.79, within-1 87%). Server memory after each model: 1.28 GiB and 0.98 GiB. The hosted
-model was unavailable, so FT-8 stays open. Results:
+model was unavailable at that time. Results:
 [`finetune-local-preliminary.md`](../../eval/results/finetune-local-preliminary.md).
+
+**Three-model comparison (2026-12-01, Z9-27):** hosted `gemini-3.1-flash-lite`, 62 of 62 valid.
+MAE base 1.30, tuned 0.85, hosted 0.74 (constant guess 0.79). The failure case is written by AI and
+awaits a person. Results and caveats: [`finetune-comparison.md`](../../eval/results/finetune-comparison.md).
 
 ### Acceptance criteria
 A4 rows 1–11 (code) pass. **O1–O7 are not met:**
