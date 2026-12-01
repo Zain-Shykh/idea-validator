@@ -9,6 +9,13 @@ services:
       - "127.0.0.1:8001:8000"
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      GATEWAY_DEMO_MODE: ${GATEWAY_DEMO_MODE:-true}
+      GATEWAY_DEMO_MODE: ${GATEWAY_DEMO_MODE:-false}
       ORCHESTRATOR_URL: ${ORCHESTRATOR_URL:-http://orchestrator:8000}
       PROFILE_URL: ${PROFILE_URL:-http://profile:8000}
+      KB_URL: ${KB_URL:-http://kb:8000}
+      AGENTOPS_URL: ${AGENTOPS_URL:-http://agentops:8000}
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}

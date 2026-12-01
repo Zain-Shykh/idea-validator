@@ -430,7 +430,7 @@ flowchart LR
 
 **Acceptance criteria.**
 - [x] `all.jsonl` ≥ 300 examples in the DATA-7 format; all six dimensions and all levels 0–5 present (report counts). — *402 rows, `jobs/finetune/data/report.json`; drafted labels, not hand-checked*
-- [ ] ≥ 60 examples marked `checked_by` (with both names present); checked examples are the test set. — *not met: 62 rows are AI-checked, no human checks (Z9-23, D-032)*
+- [ ] ≥ 60 examples marked `checked_by` (with both names present); checked examples are the test set. — *not met: 62 rows are AI-checked, no human checks (Z9-23, D-033)*
 - [x] Split test proves no idea leakage and no labelled-set ideas in training. — *passes on the real split (`test_committed_data.py`)*
 - [x] Training settings and loss curves committed; notebook runs top-to-bottom on a free T4. — *`eval/results/finetune-train-log.json`; Colab T4, 2 epochs (Z9-24). A clone cell was added in the browser, as the notebook's first cell describes*
 - [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *partial: size check passes; GGUF [release asset](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) published, digest matches; no model image (disk filled during the build)*

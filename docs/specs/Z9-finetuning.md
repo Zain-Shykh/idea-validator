@@ -271,7 +271,7 @@ drafted (rate limit). 402 usable; first 360 assembled, then all 402 (`--target 5
 overall, but **not per dimension**: demand_pain has only levels 0–2, competition only 3–5, learning
 no 5, differentiation almost no 5. The tuned model gets no examples of the missing cells.
 
-**Checks (2026-11-30, Z9-23, D-032):** the test labels are **AI-checked, not hand-checked**. Claude
+**Checks (2026-11-30, Z9-23, D-033):** the test labels are **AI-checked, not hand-checked**. Claude
 Sonnet 5.5 reviewed 71 rows (15 whole ideas): 33 accepted, 29 fixed (20 score changes), 9 rejected.
 Split with `split.py --ai-checked`: 293 train, 38 validation, 62 test rows (68 / 8 / 15 ideas).
 

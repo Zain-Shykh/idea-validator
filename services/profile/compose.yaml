@@ -1,12 +1,35 @@
 # Local development (LOC-2).
+x-profile: &profile
+  build:
+    context: ../..
+    dockerfile: services/profile/Dockerfile
+  image: idea-validator-profile:${IMAGE_TAG:-dev}
+  environment:
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    POSTGRES_HOST: postgres
+    POSTGRES_USER: ${POSTGRES_USER:-ideaval}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+    APP_DB: ${APP_DB:-app}
+    REDIS_HOST: redis
+    REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    PROFILE_DEMO_MODE: ${PROFILE_DEMO_MODE:-false}
+    PROFILE_CACHE_TTL_S: ${PROFILE_CACHE_TTL_S:-604800}
+
 services:
+  profile-migrate:
+    <<: *profile
+    command: [python, -m, profile_service.migrate]
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
   profile:
-    build:
-      context: ../..
-      dockerfile: services/profile/Dockerfile
-    image: idea-validator-profile:${IMAGE_TAG:-dev}
+    <<: *profile
     ports:
       - "127.0.0.1:8002:8000"
-    environment:
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      PROFILE_DEMO_MODE: ${PROFILE_DEMO_MODE:-true}
+    depends_on:
+      profile-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy

@@ -24,6 +24,8 @@ jobs:
           python -m venv .venv
           .venv/bin/python -m pip install --no-cache-dir -r requirements-dev.txt
           .venv/bin/python -m pip install --no-cache-dir -e libs/common
+      - name: Delivery guard and rollback tests
+        run: .venv/bin/python -m unittest discover -s ci/delivery/tests -v
       - name: Default pytest selection
         run: .venv/bin/python -m pytest -q
       - name: Ruff lint and format
@@ -31,11 +33,33 @@ jobs:
           .venv/bin/python -m ruff check .
           .venv/bin/python -m ruff format --check .
       - name: Type checks
-        run: .venv/bin/python -m mypy libs services
+        run: .venv/bin/python -m mypy libs services ci/delivery
       - name: Registry and contract exports
         run: |
           .venv/bin/python scripts/check_registry.py
           .venv/bin/python -m common.contracts.export --check
+
+  ui:
+    name: UI checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: services/ui/package-lock.json
+      - working-directory: services/ui
+        run: |
+          npm ci --no-fund
+          npm run contracts:check
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
 
   platform:
     name: Platform manifests
@@ -57,8 +81,15 @@ jobs:
           echo '9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  kubeconform.tar.gz' | sha256sum --check
           tar -xzf kubeconform.tar.gz kubeconform
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Render and validate dev overlay
-        run: scripts/validate_manifests.sh
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Render and validate overlays and the SHA release
+        run: |
+          python -m pip install pyyaml==6.0.4
+          scripts/validate_manifests.sh
+          python -m ci.delivery.release render --revision "$(git rev-parse HEAD)" --manifest "$RUNNER_TEMP/release.yaml"
+          scripts/validate_manifests.sh "$RUNNER_TEMP/release.yaml"
 
   discover:
     name: Discover source images

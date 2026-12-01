@@ -109,7 +109,7 @@ data/snapshots/  card data snapshot                 scripts/            helper s
 | [`docs/conventions.md`](docs/conventions.md) | Code, test, Docker, K8s conventions |
 | [`docs/setup.md`](docs/setup.md) | Machine setup |
 | [`docs/ai-usage-log.md`](docs/ai-usage-log.md) | AI-usage log |
-| [`docs/report/`](docs/report/), [`docs/evidence/`](docs/evidence/) | Final report, screenshots and measurements |
+| [Working report](docs/report/report.pdf), [submission evidence](docs/report/evidence-status.md) | Report draft, screenshots and remaining acceptance gates |
 
 ## Contributing
 

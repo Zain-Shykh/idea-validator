@@ -37,4 +37,4 @@ models
 *.safetensors
 
 !services/ui/tests
-!services/ui/tests/api.test.ts
+!services/ui/tests/**

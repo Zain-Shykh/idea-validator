@@ -11,11 +11,11 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 | A4 | M6 KB + M6i ingestion | In review. Local S3 corpus and seed verified. Calico Jobs pending. |
 | A5 | Retrieval evaluation | Provisional comparison scored. Independent human judgments and CI activation pending. |
 | A6 | M7 Niche & Trend Analyst | In progress |
-| A7 | M2 Profile/Session/Cache | Planned |
-| A8 | M1 Gateway | Planned |
-| A9 | M1 UI (React + Vite + TS) | Planned |
-| A10 | M14 delivery hardening | Planned |
-| A11 | Report + submission (shared) | Planned |
+| A7 | M2 Profile/Session/Cache | Draft PR #41. Calico runtime acceptance pending. |
+| A8 | M1 Gateway | Stacked on A7. Local acceptance verified. Calico runtime pending. |
+| A9 | M1 UI (React + Vite + TS) | Stacked on A8. Local UI acceptance verified. |
+| A10 | M14 delivery hardening | Local delivery rehearsals verified. Live Calico and Z10 inputs pending. |
+| A11 | Report + submission (shared) | Ahmad’s working report and local evidence ready for review. Live and shared sign-off pending. |
 
 ## A0 — Platform bootstrap
 
@@ -111,26 +111,28 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 - Inputs: contracts `profile.py` (Ahmad)
 - Handoff: real store for M3 (S4)
 - Planned scope: M2 Profile/Session/Cache: `app` DB + Alembic, layered routes/services/repositories, users/profiles/ideas/versions/runs/verdicts/approvals/conversations, verdict cache API, compare
+- Local acceptance and A8 interface handoff are in the [A7 spec](specs/A7-profile-session-cache.md).
 
 ## A8 — M1 Gateway
 
 - Requirements: M1-2..5/7/8, API-P1..8, K8S-6
 - Inputs: `FakeOrchestrator` until Z7
 - Handoff: S4
+- Local verification and cluster prerequisites: [A8 spec](specs/A8-gateway.md).
 - Planned scope: M1 Gateway: register/login (argon2 + JWT), rate limits, validation, proxy to M2/M3, SSE from Redis Streams, `/metrics`, `/ops/summary`, HPA
 
 ## A9 — M1 UI (React + Vite + TS)
 
 - Requirements: U1–U10 (UI side), M1-1/2/6, CI-3
 - Inputs: SSE fixture until Z7
-- Handoff: screenshots SS-8..15
+- Handoff: screenshots SS-8..15 and [A9 verification](specs/A9-ui.md)
 - Planned scope: M1 UI (React + Vite + TS): login, profile, Discover, Validate chat + clarify, live agent feed + spend, approval prompt, verdict card (gates, six scores + evidence links, weights, confidence, stability, BORDERLINE flips), challenge, what-if → v2, history + compare, INSUFFICIENT EVIDENCE view, Ops dashboard; runtime `config.js`; component tests
 
 ## A10 — M14 delivery hardening
 
 - Requirements: M14-1..5, JEN-1..4, K8S-1..12, DOCK-4
 - Inputs: Z10 eval Job
-- Handoff: SS-1..7
+- Handoff: SS-1..7 and [A10 acceptance](specs/A10-delivery-hardening.md)
 - Planned scope: M14 delivery hardening: full Jenkinsfile (build+tag SHA, push, deploy, smoke, nightly eval), rollout + rollback demo, HPA demo, NetworkPolicy test evidence, requests/limits from `kubectl top`, green + failing runs, Trivy clean
 
 ## A11 — Report + submission (shared)
@@ -139,3 +141,4 @@ Sources: [Work distribution](work-distribution.md) §4 and [workflow](workflow.m
 - Inputs: —
 - Handoff: —
 - Planned scope: Report + submission (shared)
+- Evidence and open gates: [A11 submission evidence](specs/A11-submission-evidence.md)
