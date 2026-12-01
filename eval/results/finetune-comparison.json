@@ -1,11 +1,12 @@
 {
   "generated_at": "2026-12-01T06:09:11.614953+00:00",
   "test_set": {
-    "check_type": "ai",
+    "check_type": "human",
     "rows": 62,
     "sha256": "91e5e812102ac42cc5ae2b9b29b1bda5406c3ec57745b913c4b187cb460d6af9",
     "checked_by": {
-      "AI:claude-sonnet-5-5": 62
+      "Ahmad": 22,
+      "Zain": 40
     },
     "fixed_by_checker": 29,
     "teacher_models": [

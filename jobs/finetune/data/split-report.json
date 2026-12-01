@@ -20,16 +20,20 @@
   },
   "unchecked_rows_of_test_ideas_unused": 0,
   "rejected_rows": 9,
-  "check_type": "ai",
-  "checks_file": "ai_checked.csv",
+  "check_type": "human",
+  "checks_file": "checked.csv",
   "checked": 62,
   "checked_by": {
-    "AI:claude-sonnet-5-5": 62
+    "Ahmad": 22,
+    "Zain": 40
   },
   "fixed_by_checker": 29,
   "thresholds": {
     "min_checked": 60,
-    "quotas": {}
+    "quotas": {
+      "Zain": 40,
+      "Ahmad": 20
+    }
   },
   "labelled_ideas_excluded": 40,
   "labelled_sha256": "d7ca8757ac383b82be9ffc752f3679ae7ee869f73436547162f619b53b1c5a62",

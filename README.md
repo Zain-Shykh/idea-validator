@@ -74,7 +74,7 @@ Checks: `ruff check . && ruff format --check . && mypy libs services jobs/finetu
 
 Tests: `pytest -q` (unit + contract) · `pytest -m integration` (needs `docker compose up -d postgres redis`; the AgentOps tests also need `AGENTOPS_TEST_DATABASE_URL`, docs/setup.md §5) · UI: `cd services/ui && npm test`.
 
-Fine-tuning the scorer (data scripts, Colab notebook, comparison): [`jobs/finetune/README.md`](jobs/finetune/README.md). The dataset and split exist (test labels AI-checked, not hand-checked); the tuned model is trained but not yet compared or served.
+Fine-tuning the scorer (data scripts, Colab notebook, comparison): [`jobs/finetune/README.md`](jobs/finetune/README.md). The test labels were proposed by an AI and approved by both of us; the tuned model is trained, compared and released, but not yet served.
 
 For Scout sources, a bounded live sample, scheduled Job verification and the A4 receiver, see [A3 Scouts setup](docs/setup.md#a3-scouts-and-the-a4-receiver).
 

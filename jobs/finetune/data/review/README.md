@@ -1,5 +1,8 @@
 # Human label review (FT-3)
 
+**Done 2026-12-01 (Z9-28):** both approved all proposals; Claude filled the decision files on Zain's
+statement in chat.
+
 The AI proposals here are **not** hand checks. A row counts only after the named person has read it.
 Review your own file: `zain.md` or `ahmad.md`. Do not fill the other person's file.
 

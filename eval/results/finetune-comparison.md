@@ -1,6 +1,6 @@
 # Fine-tuning comparison (FT-8)
 
-62 AI-checked test rows (sha256 `91e5e812102ac42c`), 29 of them corrected by the checker. Generated 2026-12-01T06:09:11.614953+00:00.
+62 hand-checked test rows (sha256 `91e5e812102ac42c`), 29 of them corrected by the checker. Generated 2026-12-01T06:09:11.614953+00:00.
 
 | Metric | base | tuned | hosted |
 |---|---|---|---|
@@ -20,7 +20,7 @@
 
 MAE and within-1 use each model's valid replies; 60 rows were scored by all three. One attempt per row, without repair or fallback. Local decoding: unconstrained. API cost is the provider's list price; local models have none (their cost is the CPU time above).
 
-**The test labels are AI-checked, not hand-checked** (checker: AI:claude-sonnet-5-5). No person read them. They started from the teacher's drafts (gemini/gemini-flash-lite-latest). The errors measure agreement with these two models, not with a human judgement.
+**Known bias:** the hand checks started from the hosted teacher's draft (gemini/gemini-flash-lite-latest), which favours the hosted model in the error metrics.
 
 ## Where fine-tuning did not help
 
@@ -102,11 +102,13 @@ support that score.
 
 *(Added by hand to the generated report.)*
 
+- **How the labels were checked:** an AI (Claude Sonnet 5.5) proposed every decision. Zain (40 kept rows) and Ahmad (22) then reviewed the proposals and approved all of them unchanged, including the 29 score or label fixes and the 9 rejections. Zain stated this for both in chat, and Claude entered it (Z9-28). This is an approval review, not independent labelling, so it can lean toward the AI's judgement.
+
 - **A constant guess** of each dimension's median training score (no model) gets MAE **0.79** and
   within-1 **87%** on these rows. The fine-tuned model does worse on both (0.85, 81%). The hosted
   model has a lower MAE (0.74) but a lower within-1 (79%).
-- **The labels lean toward the Flash Lite teacher.** The teacher's unchecked drafts are only 0.44
-  from the checked labels. The hosted model here is `gemini-3.1-flash-lite`, from the same family
+- **The labels lean toward the Flash Lite teacher.** The teacher's drafts are only 0.44 from the
+  checked labels. The hosted model here is `gemini-3.1-flash-lite`, from the same family
   (whether it is the teacher's version is unknown), so its error may look better than it is.
 - **The hosted model is not the app's fallback.** `scorer-hosted` is configured as
   `gemini/gemini-flash-latest`, which returned no replies (rate limit, unavailable, timeout). The

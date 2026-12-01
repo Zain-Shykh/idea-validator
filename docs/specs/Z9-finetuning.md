@@ -282,6 +282,9 @@ Split with `split.py --ai-checked`: 293 train, 38 validation, 62 test rows (68 /
   needed a fix or rejection, so expect similar defects there. Common ones: reasons that credit the
   evidence with things it does not say, and scores that ignore a computed feature.
 
+**Team approval (2026-12-01, Z9-28):** replaces "AI-checked" above. Zain and Ahmad approved all 71 AI
+proposals unchanged (`checked.csv`); the split gave the same train, validation and test files.
+
 **Training (2026-11-30):** free Colab Tesla T4, 293 train and 38 validation rows, none over 2048
 tokens, 74 steps in 482 s, 2 epochs (Z9-24). Validation loss fell at every check, 1.130 → 0.852.
 Loss is measured against unchecked teacher drafts; it says nothing about scoring quality.
