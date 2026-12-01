@@ -434,7 +434,7 @@ flowchart LR
 - [x] Split test proves no idea leakage and no labelled-set ideas in training. — *passes on the real split (`test_committed_data.py`)*
 - [x] Training settings and loss curves committed; notebook runs top-to-bottom on a free T4. — *`eval/results/finetune-train-log.json`; Colab T4, 2 epochs (Z9-24). A clone cell was added in the browser, as the notebook's first cell describes*
 - [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *partial: size check passes; GGUF [release asset](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) published, digest matches; no model image (disk filled during the build)*
-- [ ] Comparison table with all six metrics for the three models committed; one "did not help" case written up. — *partial: three-model table committed (`finetune-comparison.*`, AI-checked labels, Z9-27); failure case is an AI draft awaiting a person*
+- [x] Comparison table with all six metrics for the three models committed; one "did not help" case written up. — *`finetune-comparison.*` (Z9-27); explanation drafted by AI, approved by both (Z9-29)*
 - [ ] Scorer in the cluster serves the fine-tuned model; fallback still works. — *component renders; no tuned model; fallback tested in code only*
 
 **Progress log.**
@@ -455,6 +455,7 @@ flowchart LR
 | 2026-12-01 02:52 | Release, review files | GGUF published as `scorer-lora-v1` (pre-release). Model image build filled the disk; image removed, not verified. Review sheets and a drafted failure explanation in `jobs/finetune/data/review/` await a person. Cluster step on hold (owner, disk) |
 | 2026-12-01 11:09 | Comparison | Three models on 62 rows: MAE 1.30 / 0.85 / 0.74; constant guess 0.79 (Z9-27). Next: human review of labels and failure case; cluster on hold |
 | 2026-12-01 18:36 | Checks approved | `checked.csv` written from the approved AI proposals (Z9-28); split rerun, data files unchanged. Next: failure explanation review, model image, cluster (on hold) |
+| 2026-12-01 | Explanation approved | Zain and Ahmad approved the failure explanation (Z9-29). Open: model image, cluster and fallback check (disk) |
 | 2026-11-30 00:40 | Checks | Zain's decisions on 202 rows committed (Z9-22); dataset reassembled to 402 rows; `split.py` stops with "Ahmad checked 0, needs 20" |
 
 ---

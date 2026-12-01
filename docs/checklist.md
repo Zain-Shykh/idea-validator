@@ -7,10 +7,10 @@
 
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
-| Zain | 89 | 73 | 9 |
+| Zain | 89 | 74 | 8 |
 | Ahmad | 77 | 30 | 20 |
 | Both | 54 | 1 | 32 |
-| **Total** | **220** | **104** | **61** |
+| **Total** | **220** | **105** | **60** |
 
 _Last updated 2026-12-01 (Z9 comparison run; AI-proposed test labels approved by both). A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
 
@@ -289,7 +289,7 @@ _Last updated 2026-12-01 (Z9 comparison run; AI-proposed test labels approved by
 | [x] | FT-5 | JSONL messages format | Zain | Z9 | Z9: `all.jsonl` rows validate as `FineTuneExample` and equal the served prompt (`test_build_dataset.py`) |
 | [x] | FT-6 | LoRA/QLoRA 1B–3B on free GPU; settings recorded | Zain | Z9 | Z9: real QLoRA run on a free Colab T4, 2 epochs (Z9-24); settings and loss curves in `eval/results/finetune-train-log.json`; validation loss 1.130 → 0.852 (38 unchecked drafts) |
 | [~] | FT-7 | Merge, GGUF, served behind /score; validate/retry/fallback | Zain | Z4, Z9 | Z4: GGUF served behind `/score` with validate/retry/fallback. Z9: tuned model merged and quantised to Q4_K_M, published ([release](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1)); not yet served |
-| [~] | FT-8 | Comparison table (MAE, within-1, valid JSON, real ids, latency, cost) + failure case | Zain | Z9 | Z9: `evaluate.py` (`test_evaluate.py`); three-model table committed (AI-checked labels); failure case is an AI draft awaiting a person |
+| [x] | FT-8 | Comparison table (MAE, within-1, valid JSON, real ids, latency, cost) + failure case | Zain | Z9 | Z9: `eval/results/finetune-comparison.md` (Z9-27); failure explanation drafted by AI, approved by both (Z9-29) |
 
 ## AgenticOps
 

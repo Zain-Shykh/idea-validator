@@ -1,6 +1,6 @@
 # Where fine-tuning did not help (AI draft for review)
 
-Written by Claude Sonnet 5.5. **No person has reviewed it.** It uses the preliminary base vs
+Written by Claude Sonnet 5.5. **Approved by Zain and Ahmad on 2026-12-01** (stated by Zain; Z9-29); the approved text is in `eval/results/finetune-comparison.md`. It uses the preliminary base vs
 fine-tuned run (`eval/results/finetune-local-preliminary.json`) and AI-checked labels.
 
 **Case:** row `5305d52557702e0b`, `risk`, LunaBill (AI voice callers for healthcare billing teams).

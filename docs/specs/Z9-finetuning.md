@@ -299,8 +299,8 @@ model was unavailable at that time. Results:
 [`finetune-local-preliminary.md`](../../eval/results/finetune-local-preliminary.md).
 
 **Three-model comparison (2026-12-01, Z9-27):** hosted `gemini-3.1-flash-lite`, 62 of 62 valid.
-MAE base 1.30, tuned 0.85, hosted 0.74 (constant guess 0.79). The failure case is written by AI and
-awaits a person. Results and caveats: [`finetune-comparison.md`](../../eval/results/finetune-comparison.md).
+MAE base 1.30, tuned 0.85, hosted 0.74 (constant guess 0.79). The failure case was drafted by AI and
+approved by Zain and Ahmad (Z9-29). Results and caveats: [`finetune-comparison.md`](../../eval/results/finetune-comparison.md).
 
 ### Acceptance criteria
 A4 rows 1–11 (code) pass. **O1–O7 are not met:**

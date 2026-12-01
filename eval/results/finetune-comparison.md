@@ -84,7 +84,7 @@ hosted replied:
 
     {"score": 2, "confidence": 0.9, "evidence_ids": ["card_1e2b6b88#c3", "card_6cd10534#c0"], "reason": "The idea operates in the highly regulated healthcare billing domain, involving sensitive Protected Health Information (PHI) and complex insurance compliance requirements. It faces significant competition from established players like Altair and Claim Health, and relies on deep integration with EHR systems, creating high platform-dependency and data privacy risks."}
 
-**Explanation (AI draft by Claude Sonnet 5.5, not yet reviewed by a person):** the idea places calls
+**Explanation** (drafted by Claude Sonnet 5.5; approved unchanged by Zain and Ahmad on 2026-12-01, stated by Zain in chat for both; Z9-29): the idea places calls
 about healthcare insurance claims, so its own text points to privacy and regulatory risk. The
 fine-tuned model said there was no such concern and answered 5. On the 11 `risk` rows it scored
 above the checked label on 6 and below it on none. Two possible causes, neither tested:
