@@ -1,0 +1,15 @@
+# Local development (LOC-2).
+services:
+  ui:
+    build:
+      context: ../..
+      dockerfile: services/ui/Dockerfile
+    image: idea-validator-ui:${IMAGE_TAG:-dev}
+    ports:
+      - "127.0.0.1:5173:8080"
+    environment:
+      UI_API_BASE_URL: ${UI_API_BASE_URL:-/api}
+      UI_DEMO_MODE: ${UI_DEMO_MODE:-false}
+    depends_on:
+      gateway:
+        condition: service_started

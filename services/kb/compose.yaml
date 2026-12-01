@@ -1,0 +1,31 @@
+# Local development (LOC-2).
+x-kb: &kb
+  image: idea-validator-kb:${IMAGE_TAG:-dev}
+  build:
+    context: ../..
+    dockerfile: services/kb/Dockerfile
+  environment:
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    POSTGRES_HOST: postgres
+    POSTGRES_USER: ${POSTGRES_USER:-ideaval}
+    # The same development default as the postgres service.
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+    KB_DATABASE: ${KB_DB:-kb}
+
+services:
+  kb-migrate:
+    <<: *kb
+    command: ["python", "-m", "kb.migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  kb:
+    <<: *kb
+    depends_on:
+      kb-migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8006:8000"

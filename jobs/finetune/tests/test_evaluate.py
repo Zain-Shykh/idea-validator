@@ -127,13 +127,31 @@ def test_markdown_table_leaves_the_explanation_to_a_person(tmp_path: Path) -> No
     report = run(tmp_path, three(rows))
     text = ev.markdown(report)
     for title in (
-        "MAE vs human", "Within 1 point", "Valid-JSON rate", "Real-evidence-id rate",
+        "MAE vs checked labels", "Within 1 point", "Valid-JSON rate", "Real-evidence-id rate",
         "Latency p50", "API cost per score",
     ):  # fmt: skip
         assert f"| {title}" in text
     assert "| Metric | base | tuned | hosted |" in text
     assert "FAKE: made from fake data" in text and "Known bias" in text
+    assert "4 hand-checked test rows" in text and "AI-checked" not in text
     assert ev.TODO in text and rows[0].item_id in text
+
+
+def test_markdown_says_when_an_ai_proposed_the_approved_labels(tmp_path: Path) -> None:
+    rows = make_test_set(tmp_path)
+    report = run(tmp_path, three(rows))
+    report["test_set"] |= {
+        "check_type": "ai_approved",
+        "approval": {
+            "proposed_by": "AI:some-model",
+            "approved_by": ["Zain"],
+            "approved_on": "2026-12-01",
+            "how_recorded": "Entered by a test.",
+        },
+    }
+    text = ev.markdown(report)
+    assert "AI-proposed, human-approved test rows" in text and "hand-checked" not in text
+    assert text.index("not independent labelling") < text.index("| Metric")
 
 
 def test_markdown_cannot_be_injected_by_a_reply(tmp_path: Path) -> None:

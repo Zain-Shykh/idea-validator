@@ -1,6 +1,7 @@
 """The split and its leakage assertions (spec Z9 A4 5). Fake rows and fake checks, in temporary
 folders only."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -64,7 +65,7 @@ def test_split_by_idea_with_checked_rows_as_test(tmp_path: Path) -> None:
     assert {example_id(r) for r in parts["test"]} == {r.item_id for r in rows[:66]}
     # the hand-fixed label, not the draft
     assert {label_of(r).score for r in parts["test"]} == {1.5}
-    assert report["checked_by"] == {"Ahmad": 24, "Zain": 42} and report["fixed_by_hand"] == 66
+    assert report["checked_by"] == {"Ahmad": 24, "Zain": 42} and report["fixed_by_checker"] == 66
     assert report["ideas"] == {"train": 44, "val": 5, "test": 11}
     assert sum(report["rows"].values()) == 360 and report["warnings"] == []
     assert_no_leakage(parts, items, [*_listed(tmp_path)])
@@ -225,3 +226,55 @@ def test_command_and_its_limits(tmp_path: Path, capsys: pytest.CaptureFixture[st
     capsys.readouterr()
     assert main(["--data", str(DATA_DIR), "--min-checked", "1"]) == 1
     assert "try-outs" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("ai_mode", [False, True])
+def test_ai_and_human_checks_cannot_stand_in_for_each_other(tmp_path: Path, ai_mode: bool) -> None:
+    rows = grid(20)
+    write_dataset(tmp_path, rows)
+    wrong_name = "Zain" if ai_mode else "AI:some-model"
+    name = "ai_checked.csv" if ai_mode else "checked.csv"
+    write_checks(tmp_path / name, [check(rows[0], wrong_name)])
+    with pytest.raises(DataError, match="AI checkers are named"):
+        split(
+            tmp_path,
+            write_labelled(tmp_path / "l.jsonl", [("x", "volcanoes")]),
+            min_checked=1,
+            quotas={},
+            ai_checked=ai_mode,
+        )
+
+
+def test_ai_checked_split_needs_no_person_and_says_so(tmp_path: Path) -> None:
+    rows = grid(20)
+    write_dataset(tmp_path, rows)
+    write_checks(tmp_path / "ai_checked.csv", [check(r, "AI:some-model") for r in rows[:60]])
+    listed = write_labelled(tmp_path / "l.jsonl", [("x", "volcanoes")])
+    report = split(tmp_path, listed, ai_checked=True)
+    assert report["check_type"] == "ai" and report["checks_file"] == "ai_checked.csv"
+    assert report["thresholds"]["quotas"] == {}
+
+
+APPROVAL = {
+    "proposed_by": "AI:some-model",
+    "approved_by": ["Zain", "Ahmad"],
+    "approved_on": "2026-12-01",
+    "how_recorded": "Entered by a test.",
+}
+
+
+def test_an_approval_file_marks_the_split_and_is_tied_to_its_checks(tmp_path: Path) -> None:
+    prepare(tmp_path)
+    checks = tmp_path / "checked.csv"
+    digest = hashlib.sha256(checks.read_bytes()).hexdigest()
+    approval = tmp_path / "approval.json"
+    approval.write_text(json.dumps({**APPROVAL, "checks_sha256": digest}), encoding="utf-8")
+    report = split(tmp_path, tmp_path / "labelled.jsonl")
+    assert report["check_type"] == "ai_approved" and report["approval"]["approved_by"]
+
+    checks.write_text(checks.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    with pytest.raises(DataError, match="does not match"):
+        split(tmp_path, tmp_path / "labelled.jsonl")
+    approval.write_text("{}", encoding="utf-8")
+    with pytest.raises(DataError, match="needs"):
+        split(tmp_path, tmp_path / "labelled.jsonl")

@@ -1,9 +1,16 @@
 # Local development only (LOC-2); the deployment target is Kubernetes.
-# Minimal version created in Z1; Ahmad takes this file over in A0.
+# The root file owns shared data stores. Module owners maintain their fragments.
 # Each service lives in its own fragment: add one include line per service.
 name: idea-validator
 
 include:
+  - services/ui/compose.yaml
+  - services/gateway/compose.yaml
+  - services/profile/compose.yaml
+  - services/scouts/compose.yaml
+  - services/tools/compose.yaml
+  - services/kb/compose.yaml
+  - services/analyst/compose.yaml
   - services/orchestrator/compose.yaml
   - services/ideation/compose.yaml
   - services/validators/compose.yaml
@@ -24,18 +31,20 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER"']
       interval: 5s
       retries: 10
 
   redis:
     image: redis:7-alpine@sha256:520775a41a63e77e06c73e35d2fd9cc15921a609516818796b4ecbb813078bc7
     # an empty password means no password
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-}"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-}"]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
     ports:
       - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
     healthcheck:
       # grep: redis-cli exits 0 on an auth error
       test:
@@ -48,3 +57,4 @@ services:
 
 volumes:
   pgdata:
+  redisdata:

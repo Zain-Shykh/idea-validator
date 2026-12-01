@@ -1,4 +1,4 @@
-"""Step 6: base vs fine-tuned vs hosted on the hand-checked test rows (FT-8, M10-4).
+"""Step 6: base vs fine-tuned vs hosted on the checked test rows (FT-8, M10-4).
 
     python jobs/finetune/evaluate.py --base-url http://127.0.0.1:8081 --tuned-url http://127.0.0.1:8082
 
@@ -31,7 +31,9 @@ from common.llm import LLMClient, LLMError, LLMResult, describe_errors, strip_fe
 from common.settings import LlmSettings
 from common.trace import TraceClient
 from dataset import (
+    AI_CHECKS,
     DATA_DIR,
+    HUMAN_CHECKS,
     RESULTS_DIR,
     DataError,
     Item,
@@ -79,14 +81,15 @@ class Row:
 
 
 def load_test_set(folder: Path) -> tuple[list[Row], dict[str, Any]]:
-    """``test.jsonl``, refused unless each label is the one a person put in ``checked.csv``."""
+    """``test.jsonl``, refused unless each label is the checked one (Z9-23)."""
     path = folder / "test.jsonl"
     examples = read_jsonl(path, FineTuneExample)
     if not examples:
         raise DataError(f"{path}: no test rows")
     report = folder / "split-report.json"
     try:
-        written = json.loads(report.read_text(encoding="utf-8"))["sha256"]["test"]
+        split_report = json.loads(report.read_text(encoding="utf-8"))
+        written = split_report["sha256"]["test"]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise DataError(f"{report}: cannot read the hash of the test set: run split.py") from exc
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -94,13 +97,15 @@ def load_test_set(folder: Path) -> tuple[list[Row], dict[str, Any]]:
         # otherwise rows could be dropped until the table looks better
         raise DataError(f"{path} is not the file split.py wrote: run split.py again")
     items = keyed(read_jsonl(folder / "items.jsonl", Item), folder / "items.jsonl")
-    checks = read_checks(folder / "checked.csv")
+    check_type = split_report.get("check_type", "human")
+    ai = check_type == "ai"
+    checks = read_checks(folder / (AI_CHECKS if ai else HUMAN_CHECKS))
     rows: dict[str, Row] = {}
     for example in examples:
         key = example_id(example)
         check = checks.get(key)
         if check is None or check.label != label_of(example):
-            raise DataError(f"{path}: row {key} is not the hand-checked label: run split.py again")
+            raise DataError(f"{path}: row {key} is not the checked label: run split.py again")
         if key not in items or key in rows:
             raise DataError(f"{path}: row {key} is unknown to items.jsonl or appears twice")
         rows[key] = Row(
@@ -112,16 +117,42 @@ def load_test_set(folder: Path) -> tuple[list[Row], dict[str, Any]]:
         )
     used = [checks[k] for k in rows]
     info = {
+        "check_type": check_type,
+        **({"approval": split_report["approval"]} if check_type == "ai_approved" else {}),
         "rows": len(rows),
         "sha256": digest,
         "checked_by": {
             n: sum(c.checked_by == n for c in used) for n in sorted({c.checked_by for c in used})
         },
-        "fixed_by_hand": sum(c.action == "fix" for c in used),
+        "fixed_by_checker": sum(c.action == "fix" for c in used),
         "teacher_models": sorted({items[k].teacher_model for k in rows}),
         "fake": any(items[k].fake for k in rows),
     }
     return list(rows.values()), info
+
+
+def _bias_note(test: Mapping[str, Any]) -> str:
+    teacher = ", ".join(test["teacher_models"])
+    if test.get("check_type") == "ai":
+        return (
+            f"**The test labels are AI-checked, not hand-checked** (checker: "
+            f"{', '.join(test['checked_by'])}). No person read them. They started from the "
+            f"teacher's drafts ({teacher}). The errors measure agreement with these two models, "
+            "not with a human judgement."
+        )
+    if test.get("check_type") == "ai_approved":
+        approval = test["approval"]
+        return (
+            f"**An AI proposed the test labels ({approval['proposed_by']}); people approved "
+            f"them** ({', '.join(approval['approved_by'])}, {approval['approved_on']}). This is "
+            "not independent labelling, so the labels can lean toward that AI. "
+            f"{approval['how_recorded']} The proposals started from the teacher's drafts "
+            f"({teacher})."
+        )
+    return (
+        f"**Known bias:** the hand checks started from the hosted teacher's draft ({teacher}), "
+        "which favours the hosted model in the error metrics."
+    )
 
 
 async def attempt(ask: Ask, row: Row, clock: Callable[[], float]) -> dict[str, Any]:
@@ -274,7 +305,7 @@ async def evaluate(
 
 
 _TABLE = (
-    ("MAE vs human", "mae", "{:.2f}"),
+    ("MAE vs checked labels", "mae", "{:.2f}"),
     ("MAE on rows all three scored", "mae_on_rows_all_models_scored", "{:.2f}"),
     ("Within 1 point", "within_1", "{:.0%}"),
     ("Valid-JSON rate", "valid_json_rate", "{:.0%}"),
@@ -289,15 +320,21 @@ _TABLE = (
 )
 
 
+_CHECK_WORDS = {"ai": "AI-checked", "ai_approved": "AI-proposed, human-approved"}
+
+
 def markdown(report: Mapping[str, Any]) -> str:
     test, models = report["test_set"], report["models"]
     lines = ["# Fine-tuning comparison (FT-8)", ""]
     if report["fake"]:
         lines += ["**FAKE: made from fake data or a fake model. Not a result.**", ""]
     lines += [
-        f"{test['rows']} hand-checked test rows (sha256 `{test['sha256'][:16]}`), "
-        f"{test['fixed_by_hand']} of them corrected by hand. "
+        f"{test['rows']} {_CHECK_WORDS.get(test.get('check_type', ''), 'hand-checked')} test rows "
+        f"(sha256 `{test['sha256'][:16]}`), "
+        f"{test['fixed_by_checker']} of them corrected by the checker. "
         f"Generated {report['generated_at']}.",
+        "",
+        _bias_note(test),
         "",
         "| Metric | " + " | ".join(models) + " |",
         "|---|" + "---|" * len(models),
@@ -312,10 +349,6 @@ def markdown(report: Mapping[str, Any]) -> str:
         "rows were scored by all three. One attempt per row, without repair or fallback. "
         f"Local decoding: {report.get('local_decoding', 'not recorded')}. API cost is the "
         "provider's list price; local models have none (their cost is the CPU time above).",
-        "",
-        "**Known bias:** the hand checks started from the hosted teacher's draft "
-        f"({', '.join(test['teacher_models'])}), which favours the hosted model in the error "
-        "metrics.",
         "",
         "## Where fine-tuning did not help",
         "",
@@ -332,7 +365,7 @@ def markdown(report: Mapping[str, Any]) -> str:
             return ["", *(f"    {line}" for line in clean(text).split("\n")), ""]
 
         lines += [
-            f"Row `{case['item_id']}` ({case['dimension']}), {case['kind']}. Human score: "
+            f"Row `{case['item_id']}` ({case['dimension']}), {case['kind']}. Checked-label score: "
             f"{case['human_score']:g}.",
             "",
             "Prompt:",

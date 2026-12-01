@@ -6,7 +6,7 @@
 | Owner | Zain |
 | Author | Claude Code headless session |
 | Branch | `feat/z9-finetuning` (parent `feat/z8-ideation-discover`, PR #19) |
-| Status | Blocked (code in review; data, training and comparison are owner steps, C6) |
+| Status | Closed 2026-12-01; model image and cluster check deferred (Z9-31, D-034) |
 | Requirement IDs | M10t-1, M10t-2, FT-1..8, M10-1, M10-4, M10-5, DATA-7, SUB-2e, SS-18 |
 | Architecture refs | §12.2, §14.1, §14.2, ADR-005 |
 | Depends on | Z5 (M9 features and evidence bounds), Z4 (prompt builder, scorer). **S3 (real KB) is not available**: `FakeKB` in tests only |
@@ -263,7 +263,44 @@ spreadsheet: do not); the fake guard relies on flags, so a fake server given as 
 - The committed-data tests skip until data exists (they were run once against a temporary fake split).
 
 ### C4. Measurements
-None. There is no model, data or training run to measure.
+No model or training run to measure yet.
+
+**Data run (2026-11-29/30, branch `feat/z9-data`, KB `kb-61`):** 550 candidates from 100 ideas.
+497 drafts by `gemini-flash-lite-latest`: 95 rejected, most for an extra field in the reply; 53 not
+drafted (rate limit). 402 usable; first 360 assembled, then all 402 (`--target 500`). Every level 0–5 and every dimension is present
+overall, but **not per dimension**: demand_pain has only levels 0–2, competition only 3–5, learning
+no 5, differentiation almost no 5. The tuned model gets no examples of the missing cells.
+
+**Checks (2026-11-30, Z9-23, D-033):** the test labels are **AI-checked, not hand-checked**. Claude
+Sonnet 5.5 reviewed 71 rows (15 whole ideas): 33 accepted, 29 fixed (20 score changes), 9 rejected.
+Split with `split.py --ai-checked`: 293 train, 38 validation, 62 test rows (68 / 8 / 15 ideas).
+
+- **The test set has no demand_pain row.** All 5 reviewed were rejected: their evidence was
+  unrelated tickets or notes, not complaints about the idea's problem. The comparison cannot say
+  anything about this dimension, and the unchecked demand_pain training rows probably share the defect.
+- **Train and validation labels are unchecked teacher drafts.** In the reviewed rows, 38 of 71
+  needed a fix or rejection, so expect similar defects there. Common ones: reasons that credit the
+  evidence with things it does not say, and scores that ignore a computed feature.
+
+**Team approval (2026-12-01, Z9-28):** replaces "AI-checked" above. Zain and Ahmad approved all 71 AI
+proposals unchanged (`checked.csv`); the split gave the same train, validation and test files.
+
+**Training (2026-11-30):** free Colab Tesla T4, 293 train and 38 validation rows, none over 2048
+tokens, 74 steps in 482 s, 2 epochs (Z9-24). Validation loss fell at every check, 1.130 → 0.852.
+Loss is measured against unchecked teacher drafts; it says nothing about scoring quality.
+Log: `eval/results/finetune-train-log.json`. Export: llama.cpp
+`f6d944f6d5d3fd08e21414811d592a68d1f2c558`, `scorer-lora-v1-q4_k_m.gguf`, 986048032 bytes, sha256
+`d7e3d1bfcb35269e5f1e64cda148f28dd7ab39efbb5d1bfc2acadefe61f07d21` (not in git, not yet released).
+
+**Local comparison (2026-11-30, preliminary, Z9-25):** base and tuned on the 62 test rows, CPU.
+MAE 1.30 → 0.85, within-1 67% → 81%, valid JSON 97% → 100%. A constant per-dimension median does
+better (MAE 0.79, within-1 87%). Server memory after each model: 1.28 GiB and 0.98 GiB. The hosted
+model was unavailable at that time. Results:
+[`finetune-local-preliminary.md`](../../eval/results/finetune-local-preliminary.md).
+
+**Three-model comparison (2026-12-01, Z9-27):** hosted `gemini-3.1-flash-lite`, 62 of 62 valid.
+MAE base 1.30, tuned 0.85, hosted 0.74 (constant guess 0.79). The failure case was drafted by AI and
+approved by Zain and Ahmad (Z9-29). Results and caveats: [`finetune-comparison.md`](../../eval/results/finetune-comparison.md).
 
 ### Acceptance criteria
 A4 rows 1–11 (code) pass. **O1–O7 are not met:**
@@ -278,6 +315,8 @@ A4 rows 1–11 (code) pass. **O1–O7 are not met:**
 | O7 | No model image (cluster not started) |
 
 ### C5. Follow-ups
+- **Deferred (disk, D-034):** model image `scorer-model:v1`, then cluster serving and fallback check (C6 steps 12 and 14, SS-18).
+- M9's risk word rules miss "healthcare", "billing" and "insurance" (see the comparison's failure case).
 - Count the rows left out as longer than 2048 tokens in the first real run; M10 allows prompts up to
   about 4096 tokens, so raise `max_seq_length` if many are dropped.
 - Report MAE per dimension if the overall number hides a weak one.

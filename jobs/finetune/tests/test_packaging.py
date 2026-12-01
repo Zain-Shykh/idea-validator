@@ -30,7 +30,8 @@ def test_no_weights_in_git() -> None:
             magic = handle.read(4)
         if path.suffix.lower() in WEIGHT_SUFFIXES or magic == b"GGUF":
             bad.append(f"{path.name}: a weight file")
-        if path.stat().st_size > MAX_BYTES:
+        # the A4 knowledge base snapshot is corpus data, not weights
+        if path.stat().st_size > MAX_BYTES and path.parent != ROOT / "data/snapshots":
             bad.append(f"{path.name}: {path.stat().st_size} bytes")
     assert not bad
 

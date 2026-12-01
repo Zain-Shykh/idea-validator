@@ -1,0 +1,883 @@
+{
+  "snapshot_sha256": "3fdc92808fee625719a1601a8706fc5a32703bfe7840b867ceb30ab87bac041d",
+  "index": "kb-61",
+  "queries": {
+    "q01": {
+      "query": "PostgreSQL backup restore verification",
+      "filters": {
+        "date_from": null,
+        "date_to": null,
+        "sources": null,
+        "niches": null
+      },
+      "seconds_all_methods": 1.214,
+      "pool": [
+        "card_01c4ea20",
+        "card_068530a7",
+        "card_0839ef3e",
+        "card_16dc495a",
+        "card_2878424e",
+        "card_2a737338",
+        "card_434aeb6e",
+        "card_509239c0",
+        "card_5710a417",
+        "card_78908874",
+        "card_8e9b94fe",
+        "card_a27a85d3",
+        "card_bd51ba2b",
+        "card_c9b13597",
+        "card_cdec00c6",
+        "card_d06e4a9b"
+      ],
+      "runs": {
+        "keyword": [],
+        "vector": [
+          {
+            "card_id": "card_bd51ba2b",
+            "evidence_id": "card_bd51ba2b#c0"
+          },
+          {
+            "card_id": "card_16dc495a",
+            "evidence_id": "card_16dc495a#c3"
+          },
+          {
+            "card_id": "card_cdec00c6",
+            "evidence_id": "card_cdec00c6#c0"
+          },
+          {
+            "card_id": "card_d06e4a9b",
+            "evidence_id": "card_d06e4a9b#c0"
+          },
+          {
+            "card_id": "card_068530a7",
+            "evidence_id": "card_068530a7#c4"
+          },
+          {
+            "card_id": "card_2878424e",
+            "evidence_id": "card_2878424e#c4"
+          },
+          {
+            "card_id": "card_509239c0",
+            "evidence_id": "card_509239c0#c0"
+          },
+          {
+            "card_id": "card_5710a417",
+            "evidence_id": "card_5710a417#c0"
+          },
+          {
+            "card_id": "card_434aeb6e",
+            "evidence_id": "card_434aeb6e#c3"
+          },
+          {
+            "card_id": "card_c9b13597",
+            "evidence_id": "card_c9b13597#c0"
+          }
+        ],
+        "rrf": [
+          {
+            "card_id": "card_bd51ba2b",
+            "evidence_id": "card_bd51ba2b#c0"
+          },
+          {
+            "card_id": "card_16dc495a",
+            "evidence_id": "card_16dc495a#c3"
+          },
+          {
+            "card_id": "card_cdec00c6",
+            "evidence_id": "card_cdec00c6#c0"
+          },
+          {
+            "card_id": "card_d06e4a9b",
+            "evidence_id": "card_d06e4a9b#c0"
+          },
+          {
+            "card_id": "card_068530a7",
+            "evidence_id": "card_068530a7#c4"
+          },
+          {
+            "card_id": "card_2878424e",
+            "evidence_id": "card_2878424e#c4"
+          },
+          {
+            "card_id": "card_509239c0",
+            "evidence_id": "card_509239c0#c0"
+          },
+          {
+            "card_id": "card_5710a417",
+            "evidence_id": "card_5710a417#c0"
+          },
+          {
+            "card_id": "card_434aeb6e",
+            "evidence_id": "card_434aeb6e#c3"
+          },
+          {
+            "card_id": "card_c9b13597",
+            "evidence_id": "card_c9b13597#c0"
+          }
+        ],
+        "rrf_minilm": [
+          {
+            "card_id": "card_509239c0",
+            "evidence_id": "card_509239c0#c0"
+          },
+          {
+            "card_id": "card_2a737338",
+            "evidence_id": "card_2a737338#c0"
+          },
+          {
+            "card_id": "card_16dc495a",
+            "evidence_id": "card_16dc495a#c3"
+          },
+          {
+            "card_id": "card_c9b13597",
+            "evidence_id": "card_c9b13597#c0"
+          },
+          {
+            "card_id": "card_a27a85d3",
+            "evidence_id": "card_a27a85d3#c3"
+          },
+          {
+            "card_id": "card_bd51ba2b",
+            "evidence_id": "card_bd51ba2b#c0"
+          },
+          {
+            "card_id": "card_01c4ea20",
+            "evidence_id": "card_01c4ea20#c0"
+          },
+          {
+            "card_id": "card_8e9b94fe",
+            "evidence_id": "card_8e9b94fe#c0"
+          },
+          {
+            "card_id": "card_78908874",
+            "evidence_id": "card_78908874#c0"
+          },
+          {
+            "card_id": "card_0839ef3e",
+            "evidence_id": "card_0839ef3e#c0"
+          }
+        ]
+      },
+      "unique_output_counts": {
+        "keyword": 0,
+        "vector": 43,
+        "rrf": 43,
+        "rrf_minilm": 43
+      }
+    },
+    "q03": {
+      "query": "DuckDB",
+      "filters": {
+        "date_from": null,
+        "date_to": null,
+        "sources": [
+          "hackernews",
+          "github"
+        ],
+        "niches": null
+      },
+      "seconds_all_methods": 0.898,
+      "pool": [
+        "card_0839ef3e",
+        "card_1b33d1f1",
+        "card_22a5bdca",
+        "card_25966dd2",
+        "card_2c6ec111",
+        "card_4a77d8e5",
+        "card_5c64332f",
+        "card_77a32289",
+        "card_792d1eff",
+        "card_8e9b94fe",
+        "card_bd22c6a4",
+        "card_c6066079",
+        "card_cdec00c6",
+        "card_cf8f4920",
+        "card_e9861340",
+        "card_f28be3f6"
+      ],
+      "runs": {
+        "keyword": [
+          {
+            "card_id": "card_8e9b94fe",
+            "evidence_id": "card_8e9b94fe#c3"
+          },
+          {
+            "card_id": "card_4a77d8e5",
+            "evidence_id": "card_4a77d8e5#c3"
+          },
+          {
+            "card_id": "card_e9861340",
+            "evidence_id": "card_e9861340#c0"
+          },
+          {
+            "card_id": "card_1b33d1f1",
+            "evidence_id": "card_1b33d1f1#c0"
+          },
+          {
+            "card_id": "card_22a5bdca",
+            "evidence_id": "card_22a5bdca#c0"
+          },
+          {
+            "card_id": "card_2c6ec111",
+            "evidence_id": "card_2c6ec111#c3"
+          },
+          {
+            "card_id": "card_77a32289",
+            "evidence_id": "card_77a32289#c0"
+          },
+          {
+            "card_id": "card_c6066079",
+            "evidence_id": "card_c6066079#c0"
+          }
+        ],
+        "vector": [
+          {
+            "card_id": "card_1b33d1f1",
+            "evidence_id": "card_1b33d1f1#c0"
+          },
+          {
+            "card_id": "card_0839ef3e",
+            "evidence_id": "card_0839ef3e#c0"
+          },
+          {
+            "card_id": "card_792d1eff",
+            "evidence_id": "card_792d1eff#c0"
+          },
+          {
+            "card_id": "card_cf8f4920",
+            "evidence_id": "card_cf8f4920#c0"
+          },
+          {
+            "card_id": "card_f28be3f6",
+            "evidence_id": "card_f28be3f6#c0"
+          },
+          {
+            "card_id": "card_e9861340",
+            "evidence_id": "card_e9861340#c0"
+          },
+          {
+            "card_id": "card_22a5bdca",
+            "evidence_id": "card_22a5bdca#c0"
+          },
+          {
+            "card_id": "card_cdec00c6",
+            "evidence_id": "card_cdec00c6#c0"
+          },
+          {
+            "card_id": "card_bd22c6a4",
+            "evidence_id": "card_bd22c6a4#c0"
+          },
+          {
+            "card_id": "card_5c64332f",
+            "evidence_id": "card_5c64332f#c0"
+          }
+        ],
+        "rrf": [
+          {
+            "card_id": "card_1b33d1f1",
+            "evidence_id": "card_1b33d1f1#c0"
+          },
+          {
+            "card_id": "card_e9861340",
+            "evidence_id": "card_e9861340#c0"
+          },
+          {
+            "card_id": "card_22a5bdca",
+            "evidence_id": "card_22a5bdca#c0"
+          },
+          {
+            "card_id": "card_8e9b94fe",
+            "evidence_id": "card_8e9b94fe#c3"
+          },
+          {
+            "card_id": "card_0839ef3e",
+            "evidence_id": "card_0839ef3e#c0"
+          },
+          {
+            "card_id": "card_4a77d8e5",
+            "evidence_id": "card_4a77d8e5#c3"
+          },
+          {
+            "card_id": "card_792d1eff",
+            "evidence_id": "card_792d1eff#c0"
+          },
+          {
+            "card_id": "card_cf8f4920",
+            "evidence_id": "card_cf8f4920#c0"
+          },
+          {
+            "card_id": "card_f28be3f6",
+            "evidence_id": "card_f28be3f6#c0"
+          },
+          {
+            "card_id": "card_2c6ec111",
+            "evidence_id": "card_2c6ec111#c3"
+          }
+        ],
+        "rrf_minilm": [
+          {
+            "card_id": "card_22a5bdca",
+            "evidence_id": "card_22a5bdca#c0"
+          },
+          {
+            "card_id": "card_e9861340",
+            "evidence_id": "card_e9861340#c0"
+          },
+          {
+            "card_id": "card_c6066079",
+            "evidence_id": "card_c6066079#c0"
+          },
+          {
+            "card_id": "card_1b33d1f1",
+            "evidence_id": "card_1b33d1f1#c0"
+          },
+          {
+            "card_id": "card_8e9b94fe",
+            "evidence_id": "card_8e9b94fe#c0"
+          },
+          {
+            "card_id": "card_77a32289",
+            "evidence_id": "card_77a32289#c0"
+          },
+          {
+            "card_id": "card_cdec00c6",
+            "evidence_id": "card_cdec00c6#c0"
+          },
+          {
+            "card_id": "card_cf8f4920",
+            "evidence_id": "card_cf8f4920#c0"
+          },
+          {
+            "card_id": "card_25966dd2",
+            "evidence_id": "card_25966dd2#c0"
+          },
+          {
+            "card_id": "card_0839ef3e",
+            "evidence_id": "card_0839ef3e#c0"
+          }
+        ]
+      },
+      "unique_output_counts": {
+        "keyword": 8,
+        "vector": 49,
+        "rrf": 53,
+        "rrf_minilm": 53
+      }
+    },
+    "q04": {
+      "query": "How can I understand why a web request is slow across several services?",
+      "filters": {
+        "date_from": null,
+        "date_to": null,
+        "sources": null,
+        "niches": null
+      },
+      "seconds_all_methods": 1.717,
+      "pool": [
+        "card_0dd0fe42",
+        "card_0fccc3d1",
+        "card_1e060655",
+        "card_48c7c719",
+        "card_5abc40bc",
+        "card_64a9bc67",
+        "card_70321daf",
+        "card_729f5f2d",
+        "card_75f5a90b",
+        "card_76b9cbf8",
+        "card_8816d170",
+        "card_8d1e1cb5",
+        "card_a8036194",
+        "card_bc2737d3",
+        "card_bc57707b"
+      ],
+      "runs": {
+        "keyword": [],
+        "vector": [
+          {
+            "card_id": "card_bc2737d3",
+            "evidence_id": "card_bc2737d3#c0"
+          },
+          {
+            "card_id": "card_8816d170",
+            "evidence_id": "card_8816d170#c0"
+          },
+          {
+            "card_id": "card_0dd0fe42",
+            "evidence_id": "card_0dd0fe42#c0"
+          },
+          {
+            "card_id": "card_48c7c719",
+            "evidence_id": "card_48c7c719#c0"
+          },
+          {
+            "card_id": "card_0fccc3d1",
+            "evidence_id": "card_0fccc3d1#c0"
+          },
+          {
+            "card_id": "card_8d1e1cb5",
+            "evidence_id": "card_8d1e1cb5#c0"
+          },
+          {
+            "card_id": "card_76b9cbf8",
+            "evidence_id": "card_76b9cbf8#c0"
+          },
+          {
+            "card_id": "card_a8036194",
+            "evidence_id": "card_a8036194#c3"
+          },
+          {
+            "card_id": "card_70321daf",
+            "evidence_id": "card_70321daf#c3"
+          },
+          {
+            "card_id": "card_75f5a90b",
+            "evidence_id": "card_75f5a90b#c3"
+          }
+        ],
+        "rrf": [
+          {
+            "card_id": "card_bc2737d3",
+            "evidence_id": "card_bc2737d3#c0"
+          },
+          {
+            "card_id": "card_8816d170",
+            "evidence_id": "card_8816d170#c0"
+          },
+          {
+            "card_id": "card_0dd0fe42",
+            "evidence_id": "card_0dd0fe42#c0"
+          },
+          {
+            "card_id": "card_48c7c719",
+            "evidence_id": "card_48c7c719#c0"
+          },
+          {
+            "card_id": "card_0fccc3d1",
+            "evidence_id": "card_0fccc3d1#c0"
+          },
+          {
+            "card_id": "card_8d1e1cb5",
+            "evidence_id": "card_8d1e1cb5#c0"
+          },
+          {
+            "card_id": "card_76b9cbf8",
+            "evidence_id": "card_76b9cbf8#c0"
+          },
+          {
+            "card_id": "card_a8036194",
+            "evidence_id": "card_a8036194#c3"
+          },
+          {
+            "card_id": "card_70321daf",
+            "evidence_id": "card_70321daf#c3"
+          },
+          {
+            "card_id": "card_75f5a90b",
+            "evidence_id": "card_75f5a90b#c3"
+          }
+        ],
+        "rrf_minilm": [
+          {
+            "card_id": "card_64a9bc67",
+            "evidence_id": "card_64a9bc67#c3"
+          },
+          {
+            "card_id": "card_bc2737d3",
+            "evidence_id": "card_bc2737d3#c0"
+          },
+          {
+            "card_id": "card_8816d170",
+            "evidence_id": "card_8816d170#c0"
+          },
+          {
+            "card_id": "card_70321daf",
+            "evidence_id": "card_70321daf#c3"
+          },
+          {
+            "card_id": "card_1e060655",
+            "evidence_id": "card_1e060655#c3"
+          },
+          {
+            "card_id": "card_729f5f2d",
+            "evidence_id": "card_729f5f2d#c4"
+          },
+          {
+            "card_id": "card_5abc40bc",
+            "evidence_id": "card_5abc40bc#c0"
+          },
+          {
+            "card_id": "card_8d1e1cb5",
+            "evidence_id": "card_8d1e1cb5#c0"
+          },
+          {
+            "card_id": "card_bc57707b",
+            "evidence_id": "card_bc57707b#c4"
+          },
+          {
+            "card_id": "card_0dd0fe42",
+            "evidence_id": "card_0dd0fe42#c0"
+          }
+        ]
+      },
+      "unique_output_counts": {
+        "keyword": 0,
+        "vector": 44,
+        "rrf": 44,
+        "rrf_minilm": 44
+      }
+    },
+    "q16": {
+      "query": "Feature request for redacting sensitive fields in logs",
+      "filters": {
+        "date_from": null,
+        "date_to": null,
+        "sources": [
+          "github"
+        ],
+        "niches": [
+          "complaint"
+        ]
+      },
+      "seconds_all_methods": 2.285,
+      "pool": [
+        "card_05ad5fb7",
+        "card_07391414",
+        "card_16ae956f",
+        "card_1e060655",
+        "card_306c1d80",
+        "card_4a77d8e5",
+        "card_68c90279",
+        "card_729f5f2d",
+        "card_78e8e52f",
+        "card_79af0deb",
+        "card_7a2d53b6",
+        "card_99b20520",
+        "card_b11f8ab7",
+        "card_c0baa930",
+        "card_ec1831a8",
+        "card_f4ce15af"
+      ],
+      "runs": {
+        "keyword": [],
+        "vector": [
+          {
+            "card_id": "card_79af0deb",
+            "evidence_id": "card_79af0deb#c0"
+          },
+          {
+            "card_id": "card_729f5f2d",
+            "evidence_id": "card_729f5f2d#c4"
+          },
+          {
+            "card_id": "card_f4ce15af",
+            "evidence_id": "card_f4ce15af#c3"
+          },
+          {
+            "card_id": "card_7a2d53b6",
+            "evidence_id": "card_7a2d53b6#c0"
+          },
+          {
+            "card_id": "card_99b20520",
+            "evidence_id": "card_99b20520#c0"
+          },
+          {
+            "card_id": "card_306c1d80",
+            "evidence_id": "card_306c1d80#c4"
+          },
+          {
+            "card_id": "card_4a77d8e5",
+            "evidence_id": "card_4a77d8e5#c0"
+          },
+          {
+            "card_id": "card_16ae956f",
+            "evidence_id": "card_16ae956f#c3"
+          },
+          {
+            "card_id": "card_c0baa930",
+            "evidence_id": "card_c0baa930#c3"
+          },
+          {
+            "card_id": "card_ec1831a8",
+            "evidence_id": "card_ec1831a8#c3"
+          }
+        ],
+        "rrf": [
+          {
+            "card_id": "card_79af0deb",
+            "evidence_id": "card_79af0deb#c0"
+          },
+          {
+            "card_id": "card_729f5f2d",
+            "evidence_id": "card_729f5f2d#c4"
+          },
+          {
+            "card_id": "card_f4ce15af",
+            "evidence_id": "card_f4ce15af#c3"
+          },
+          {
+            "card_id": "card_7a2d53b6",
+            "evidence_id": "card_7a2d53b6#c0"
+          },
+          {
+            "card_id": "card_99b20520",
+            "evidence_id": "card_99b20520#c0"
+          },
+          {
+            "card_id": "card_306c1d80",
+            "evidence_id": "card_306c1d80#c4"
+          },
+          {
+            "card_id": "card_4a77d8e5",
+            "evidence_id": "card_4a77d8e5#c0"
+          },
+          {
+            "card_id": "card_16ae956f",
+            "evidence_id": "card_16ae956f#c3"
+          },
+          {
+            "card_id": "card_c0baa930",
+            "evidence_id": "card_c0baa930#c3"
+          },
+          {
+            "card_id": "card_ec1831a8",
+            "evidence_id": "card_ec1831a8#c3"
+          }
+        ],
+        "rrf_minilm": [
+          {
+            "card_id": "card_1e060655",
+            "evidence_id": "card_1e060655#c0"
+          },
+          {
+            "card_id": "card_79af0deb",
+            "evidence_id": "card_79af0deb#c0"
+          },
+          {
+            "card_id": "card_729f5f2d",
+            "evidence_id": "card_729f5f2d#c4"
+          },
+          {
+            "card_id": "card_07391414",
+            "evidence_id": "card_07391414#c3"
+          },
+          {
+            "card_id": "card_05ad5fb7",
+            "evidence_id": "card_05ad5fb7#c3"
+          },
+          {
+            "card_id": "card_16ae956f",
+            "evidence_id": "card_16ae956f#c3"
+          },
+          {
+            "card_id": "card_68c90279",
+            "evidence_id": "card_68c90279#c0"
+          },
+          {
+            "card_id": "card_f4ce15af",
+            "evidence_id": "card_f4ce15af#c3"
+          },
+          {
+            "card_id": "card_78e8e52f",
+            "evidence_id": "card_78e8e52f#c3"
+          },
+          {
+            "card_id": "card_b11f8ab7",
+            "evidence_id": "card_b11f8ab7#c0"
+          }
+        ]
+      },
+      "unique_output_counts": {
+        "keyword": 0,
+        "vector": 38,
+        "rrf": 38,
+        "rrf_minilm": 38
+      }
+    },
+    "q20": {
+      "query": "Customer support tickets grouped into common complaints",
+      "filters": {
+        "date_from": null,
+        "date_to": null,
+        "sources": [
+          "yc"
+        ],
+        "niches": null
+      },
+      "seconds_all_methods": 0.876,
+      "pool": [
+        "card_05cba84b",
+        "card_0732468f",
+        "card_434fa5ab",
+        "card_45d3f8c4",
+        "card_590674d8",
+        "card_64c18ae9",
+        "card_7ce54a82",
+        "card_8473a1be",
+        "card_c867d7d1",
+        "card_cef78177",
+        "card_d577b32a",
+        "card_d718d51c",
+        "card_ddf72d59",
+        "card_e9ef0afe",
+        "card_f1b5a3ae",
+        "card_f798c180"
+      ],
+      "runs": {
+        "keyword": [],
+        "vector": [
+          {
+            "card_id": "card_d718d51c",
+            "evidence_id": "card_d718d51c#c3"
+          },
+          {
+            "card_id": "card_c867d7d1",
+            "evidence_id": "card_c867d7d1#c3"
+          },
+          {
+            "card_id": "card_cef78177",
+            "evidence_id": "card_cef78177#c3"
+          },
+          {
+            "card_id": "card_f1b5a3ae",
+            "evidence_id": "card_f1b5a3ae#c3"
+          },
+          {
+            "card_id": "card_05cba84b",
+            "evidence_id": "card_05cba84b#c0"
+          },
+          {
+            "card_id": "card_64c18ae9",
+            "evidence_id": "card_64c18ae9#c0"
+          },
+          {
+            "card_id": "card_0732468f",
+            "evidence_id": "card_0732468f#c3"
+          },
+          {
+            "card_id": "card_7ce54a82",
+            "evidence_id": "card_7ce54a82#c3"
+          },
+          {
+            "card_id": "card_45d3f8c4",
+            "evidence_id": "card_45d3f8c4#c3"
+          },
+          {
+            "card_id": "card_e9ef0afe",
+            "evidence_id": "card_e9ef0afe#c3"
+          }
+        ],
+        "rrf": [
+          {
+            "card_id": "card_d718d51c",
+            "evidence_id": "card_d718d51c#c3"
+          },
+          {
+            "card_id": "card_c867d7d1",
+            "evidence_id": "card_c867d7d1#c3"
+          },
+          {
+            "card_id": "card_cef78177",
+            "evidence_id": "card_cef78177#c3"
+          },
+          {
+            "card_id": "card_f1b5a3ae",
+            "evidence_id": "card_f1b5a3ae#c3"
+          },
+          {
+            "card_id": "card_05cba84b",
+            "evidence_id": "card_05cba84b#c0"
+          },
+          {
+            "card_id": "card_64c18ae9",
+            "evidence_id": "card_64c18ae9#c0"
+          },
+          {
+            "card_id": "card_0732468f",
+            "evidence_id": "card_0732468f#c3"
+          },
+          {
+            "card_id": "card_7ce54a82",
+            "evidence_id": "card_7ce54a82#c3"
+          },
+          {
+            "card_id": "card_45d3f8c4",
+            "evidence_id": "card_45d3f8c4#c3"
+          },
+          {
+            "card_id": "card_e9ef0afe",
+            "evidence_id": "card_e9ef0afe#c3"
+          }
+        ],
+        "rrf_minilm": [
+          {
+            "card_id": "card_f1b5a3ae",
+            "evidence_id": "card_f1b5a3ae#c0"
+          },
+          {
+            "card_id": "card_f798c180",
+            "evidence_id": "card_f798c180#c3"
+          },
+          {
+            "card_id": "card_cef78177",
+            "evidence_id": "card_cef78177#c3"
+          },
+          {
+            "card_id": "card_590674d8",
+            "evidence_id": "card_590674d8#c0"
+          },
+          {
+            "card_id": "card_0732468f",
+            "evidence_id": "card_0732468f#c3"
+          },
+          {
+            "card_id": "card_434fa5ab",
+            "evidence_id": "card_434fa5ab#c3"
+          },
+          {
+            "card_id": "card_d577b32a",
+            "evidence_id": "card_d577b32a#c0"
+          },
+          {
+            "card_id": "card_8473a1be",
+            "evidence_id": "card_8473a1be#c3"
+          },
+          {
+            "card_id": "card_e9ef0afe",
+            "evidence_id": "card_e9ef0afe#c3"
+          },
+          {
+            "card_id": "card_ddf72d59",
+            "evidence_id": "card_ddf72d59#c0"
+          }
+        ]
+      },
+      "unique_output_counts": {
+        "keyword": 0,
+        "vector": 48,
+        "rrf": 48,
+        "rrf_minilm": 48
+      }
+    }
+  },
+  "metrics": {
+    "eligible_queries": 0,
+    "per_query": {
+      "q01": {
+        "status": "unjudged"
+      },
+      "q03": {
+        "status": "unjudged"
+      },
+      "q04": {
+        "status": "unjudged"
+      },
+      "q16": {
+        "status": "unjudged"
+      },
+      "q20": {
+        "status": "unjudged"
+      }
+    },
+    "macro": {}
+  }
+}

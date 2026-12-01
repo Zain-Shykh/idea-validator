@@ -1,0 +1,151 @@
+name: pr-checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned development requirements
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --no-cache-dir -r requirements-dev.txt
+          .venv/bin/python -m pip install --no-cache-dir -e libs/common
+      - name: Delivery guard and rollback tests
+        run: .venv/bin/python -m unittest discover -s ci/delivery/tests -v
+      - name: Default pytest selection
+        run: .venv/bin/python -m pytest -q
+      - name: Ruff lint and format
+        run: |
+          .venv/bin/python -m ruff check .
+          .venv/bin/python -m ruff format --check .
+      - name: Type checks
+        run: .venv/bin/python -m mypy libs services ci/delivery
+      - name: Registry and contract exports
+        run: |
+          .venv/bin/python scripts/check_registry.py
+          .venv/bin/python -m common.contracts.export --check
+
+  ui:
+    name: UI checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: services/ui/package-lock.json
+      - working-directory: services/ui
+        run: |
+          npm ci --no-fund
+          npm run contracts:check
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+
+  platform:
+    name: Platform manifests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Install pinned validation tools
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 -o kubectl https://dl.k8s.io/release/v1.37.2/bin/linux/amd64/kubectl
+          echo 'c04487523e7aa7d1493f7808174c899db93d7a9cf57531420cd76b9bd415f8f4  kubectl' | sha256sum --check
+          chmod +x kubectl
+          curl --fail --silent --show-error --location --retry 3 -o kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          echo '9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  kubeconform.tar.gz' | sha256sum --check
+          tar -xzf kubeconform.tar.gz kubeconform
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Render and validate overlays and the SHA release
+        run: |
+          python -m pip install pyyaml==6.0.4
+          scripts/validate_manifests.sh
+          python -m ci.delivery.release render --revision "$(git rev-parse HEAD)" --manifest "$RUNNER_TEMP/release.yaml"
+          scripts/validate_manifests.sh "$RUNNER_TEMP/release.yaml"
+
+  discover:
+    name: Discover source images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.images.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: images
+        run: |
+          matrix=$(python3 scripts/image_matrix.py)
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+
+  image:
+    name: Build and scan (${{ matrix.name }})
+    needs: discover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build source image
+        env:
+          IMAGE_NAME: ${{ matrix.name }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
+          BUILD_CONTEXT: ${{ matrix.context }}
+        run: |
+          sha=$(git rev-parse --short=7 HEAD)
+          image="idea-validator-${IMAGE_NAME}:$sha"
+          docker build --build-arg "GIT_SHA=$sha" -f "$DOCKERFILE" -t "$image" "$BUILD_CONTEXT"
+          docker save --output "$RUNNER_TEMP/image.tar" "$image"
+      - name: Scan image for CRITICAL vulnerabilities
+        run: |
+          docker run --rm --volume "$RUNNER_TEMP/image.tar:/image.tar:ro" \
+            aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c \
+            image --input /image.tar --scanners vuln --severity CRITICAL --exit-code 1
+
+  images:
+    name: Image build and scan
+    if: ${{ always() }}
+    needs: [discover, image]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all image jobs to pass
+        env:
+          DISCOVERY_RESULT: ${{ needs.discover.result }}
+          IMAGE_RESULT: ${{ needs.image.result }}
+        run: |
+          test "$DISCOVERY_RESULT" = success
+          test "$IMAGE_RESULT" = success

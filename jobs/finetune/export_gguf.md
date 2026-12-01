@@ -4,7 +4,7 @@ Starts where [`train.ipynb`](train.ipynb) ends: `outputs/merged/` holds the base
 adapter merged in, 16 bit. **No weights in git**: `outputs/` and `*.gguf` are git-ignored and
 `tests/test_packaging.py` fails on a weight file.
 
-> Not yet run: these steps need a trained model.
+> §1 and §2 were run ([release](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1)). §3 and §4 are not done.
 
 ## 1. Convert and quantise (in the same Colab/Kaggle session, after training)
 

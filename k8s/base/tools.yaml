@@ -1,0 +1,94 @@
+# M5 controlled egress
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tools
+  labels: &labels
+    app: tools
+    module: M5
+    tier: backend
+    app.kubernetes.io/part-of: idea-validator
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: tools
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tools
+          image: ghcr.io/zain-shykh/idea-validator-tools:set-by-overlay
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            - name: TOOLS_CONFIG_DIR
+              value: /etc/tools
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: api-keys
+                  key: GEMINI_API_KEY
+                  optional: true
+          volumeMounts:
+            - name: tools-policy
+              mountPath: /etc/tools
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+      volumes:
+        - name: tools-policy
+          configMap:
+            name: tools-policy
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tools
+  labels:
+    app: tools
+    app.kubernetes.io/part-of: idea-validator
+spec:
+  selector:
+    app: tools
+  ports:
+    - port: 8000
+      targetPort: 8000

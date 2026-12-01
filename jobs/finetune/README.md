@@ -4,9 +4,9 @@ Scripts, settings and commands for a QLoRA fine-tune of Qwen2.5-1.5B-Instruct. T
 cheaper, faster, more consistent scorer that follows our rubric format and evidence rule, not a
 smarter one.
 
-> **No data, weights or results exist yet.** The code is tested with a fake knowledge base, fake
-> models and stub ML libraries only. The notebook has never run on a GPU. See the owner runbook in
-> [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
+> **Status:** the dataset and split exist ([`data/`](data/README.md)). **The test labels are
+> proposed by an AI and approved by Zain and Ahmad** (Z9-28). The model is trained (log in `eval/results/`) and compared with the base and a hosted model
+> ([results](../../eval/results/finetune-comparison.md); read its caveats). It is [released](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) but not served. See the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
 
 ## Pipeline
 
@@ -43,6 +43,20 @@ To try the scripts without a KB, use `sample --fake-cards eval/fixtures/*cards*.
 /tmp/ft/candidates.jsonl`. Anything made from fake input is flagged, and the scripts refuse to write
 it into `data/` or `eval/results/`.
 
+## Approved AI proposals
+
+If people approved an AI's proposals instead of labelling, `data/approval.json` says so (keys:
+`proposed_by`, `approved_by`, `approved_on`, `how_recorded`, `checks_sha256`). `split.py` then writes
+`check_type: ai_approved`, and the comparison states it above the table. It stops if `checked.csv`
+changed after the file was written.
+
+## AI-checked mode
+
+`split.py --ai-checked` reads `ai_checked.csv` instead of `checked.csv`. Every checker name there
+starts with `AI:`, the per-person quotas do not apply, and `split-report.json` and the comparison
+say the labels are AI-checked. Neither file accepts the other's checkers. This mode does not meet
+FT-3.
+
 ## Rules the code enforces
 
 - **Same prompt as serving.** M9's scorers pick the evidence and features, M10's code renders it.
@@ -72,14 +86,17 @@ LLAMA=ghcr.io/ggml-org/llama.cpp:server-v1.1.0
 for m in "8081 qwen2.5-1.5b-instruct-q4_k_m" "8082 scorer-lora-v1-q4_k_m"; do
   set -- $m
   docker run -d --rm --name "ft-$1" -p "127.0.0.1:$1:8080" -v "$ggufs:/models:ro" "$LLAMA" \
-    --model "/models/$2.gguf" --host 0.0.0.0 --port 8080 --ctx-size 4096
+    --model "/models/$2.gguf" --host 0.0.0.0 --port 8080 --ctx-size 4096 \
+    --parallel 1 --cache-ram 0 --ctx-checkpoints 0
 done
 LLM_BACKEND=direct GEMINI_API_KEY=... python jobs/finetune/evaluate.py \
   --base-url http://127.0.0.1:8081 --tuned-url http://127.0.0.1:8082
 docker stop ft-8081 ft-8082
 ```
 
-Each server needs about 2 GB of memory. Local decoding is unconstrained, so the valid-JSON rate is
+Each server used about 1.3 GiB in a one-at-a-time run. Keep `--cache-ram 0`: the prompt cache may
+grow to 8 GiB by default, and a run without the flag was stopped for low memory (Z9-25). The two
+servers together were not measured with these flags. Local decoding is unconstrained, so the valid-JSON rate is
 the model's own; `--constrained` repeats the cluster's grammar (write it to another `--out`
 folder). Then replace the `TODO` in `eval/results/finetune-comparison.md` with your explanation of
 the "did not help" case. Report the bias the file states: the hand checks started from the hosted

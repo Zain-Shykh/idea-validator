@@ -1,0 +1,76 @@
+{
+  "$defs": {
+    "Compute": {
+      "enum": [
+        "laptop",
+        "free_gpu",
+        "paid"
+      ],
+      "title": "Compute",
+      "type": "string"
+    },
+    "Goal": {
+      "enum": [
+        "startup",
+        "portfolio",
+        "course_project"
+      ],
+      "title": "Goal",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "compute": {
+      "$ref": "#/$defs/Compute"
+    },
+    "goal": {
+      "$ref": "#/$defs/Goal"
+    },
+    "hours_per_week": {
+      "maximum": 168,
+      "minimum": 0,
+      "title": "Hours Per Week",
+      "type": "integer"
+    },
+    "interests": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Interests",
+      "type": "array"
+    },
+    "skills": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Skills",
+      "type": "array"
+    },
+    "team_size": {
+      "minimum": 1,
+      "title": "Team Size",
+      "type": "integer"
+    },
+    "weeks_available": {
+      "minimum": 1,
+      "title": "Weeks Available",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "skills",
+    "hours_per_week",
+    "weeks_available",
+    "team_size",
+    "compute",
+    "goal",
+    "interests"
+  ],
+  "title": "ProfileUpdate",
+  "type": "object"
+}

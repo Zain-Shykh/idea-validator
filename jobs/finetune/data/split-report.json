@@ -1,0 +1,60 @@
+{
+  "rows": {
+    "train": 293,
+    "val": 38,
+    "test": 62
+  },
+  "ideas": {
+    "train": 68,
+    "val": 8,
+    "test": 15
+  },
+  "idea_groups": 91,
+  "train_group_share": 0.747,
+  "test_rows_by_dimension": {
+    "competition": 12,
+    "differentiation": 11,
+    "feasibility": 14,
+    "learning": 14,
+    "risk": 11
+  },
+  "unchecked_rows_of_test_ideas_unused": 0,
+  "rejected_rows": 9,
+  "check_type": "ai_approved",
+  "approval": {
+    "proposed_by": "AI:claude-sonnet-5-5",
+    "approved_by": [
+      "Zain",
+      "Ahmad"
+    ],
+    "approved_on": "2026-12-01",
+    "how_recorded": "Zain stated both approvals in chat (Ahmad's is relayed) and Claude entered them; all proposals were approved unchanged, and checked_at is the time of entry.",
+    "checks_sha256": "c1cd2feebc839fc489e82ac33bfa4650c2e9cce553ad9da8e9119c34da2e840f"
+  },
+  "checks_file": "checked.csv",
+  "checked": 62,
+  "checked_by": {
+    "Ahmad": 22,
+    "Zain": 40
+  },
+  "fixed_by_checker": 29,
+  "thresholds": {
+    "min_checked": 60,
+    "quotas": {
+      "Zain": 40,
+      "Ahmad": 20
+    }
+  },
+  "labelled_ideas_excluded": 40,
+  "labelled_sha256": "d7ca8757ac383b82be9ffc752f3679ae7ee869f73436547162f619b53b1c5a62",
+  "warnings": [
+    "all.jsonl still holds 9 rejected rows: run assemble again to replace them",
+    "the test set covers 5 of 6 dimensions"
+  ],
+  "fake": false,
+  "sha256": {
+    "train": "40de1c1aac24ab953a446e4b9837042fd49d5310bc30208fde8b7c754020fb87",
+    "val": "f7e5675ca17750f4479e29567387ded232f33732022a1fe5f2f67412bb399cfe",
+    "test": "91e5e812102ac42cc5ae2b9b29b1bda5406c3ec57745b913c4b187cb460d6af9"
+  }
+}
