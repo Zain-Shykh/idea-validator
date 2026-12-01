@@ -38,3 +38,4 @@
 | 2026-12-01 | Zain | Gemini (`gemini-3.1-flash-lite`) as the hosted scorer; Claude Code (Sonnet 5.5) ran it | Three-model comparison (FT-8) | `eval/results/finetune-comparison.{json,md}` | Failure explanation and caveats written by AI, not yet reviewed by a person |
 | 2026-12-01 | Zain | Claude Code (Sonnet 5.5) | Record the team's approval of the AI label proposals (FT-3) | `checked.csv`, decision files, report wording | Zain stated in chat that Zain and Ahmad reviewed and approve; entered by Claude; approval review, not independent labelling |
 | 2026-12-01 | Zain | Claude Code (Sonnet 5.5) | Record the team's approval of the AI-drafted failure explanation | `finetune-comparison.md` and records | Approved unchanged by both, stated by Zain; causes untested |
+| 2026-12-01 | Zain | Claude Code (Sonnet 5.5) | Add the `ai_approved` check type; close Z9 with deferred items | code, tests, reports, records | 148 fine-tuning tests pass; data files unchanged |

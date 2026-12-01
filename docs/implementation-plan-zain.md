@@ -19,12 +19,12 @@
 | Z6 | M12 Critic and Guardrails | Done | [Z6](specs/Z6-critic-guardrails.md) | [#15](https://github.com/Zain-Shykh/idea-validator/pull/15) | 2026-11-27 12:25 | 2026-11-28 12:11 |
 | Z7 | M3 Orchestrator: run lifecycle + Validate | Done | [Z7](specs/Z7-orchestrator-validate.md) | [#17](https://github.com/Zain-Shykh/idea-validator/pull/17) | 2026-11-27 15:55 | 2026-11-28 12:11 |
 | Z8 | M8 Ideation + Discover + challenge / what-if | Done | [Z8](specs/Z8-ideation-discover.md) | [#19](https://github.com/Zain-Shykh/idea-validator/pull/19) | 2026-11-27 16:57 | 2026-11-28 12:11 |
-| Z9 | M10t Fine-tuning pipeline + model comparison | Blocked | [Z9](specs/Z9-finetuning.md) | [#21](https://github.com/Zain-Shykh/idea-validator/pull/21) | 2026-11-27 | — |
+| Z9 | M10t Fine-tuning pipeline + model comparison | Closed, 2 items deferred | [Z9](specs/Z9-finetuning.md) | [#44](https://github.com/Zain-Shykh/idea-validator/pull/44) | 2026-11-27 | — |
 | Z10 | Evaluation harness, behaviour tests, replay, drift, verdict tuning | Not started | — | — | — | — |
 | Z11 | Cluster integration, measurements, end-to-end acceptance | Not started | — | — | — | — |
 | Z12 | Report and submission (shared with Ahmad) | Not started | — | — | — | — |
 
-Status values: `Not started` · `In progress` · `In review` (PR open) · `Done` (merged) · `Blocked` (say why in the log).
+Status values: `Not started` · `In progress` · `In review` (PR open) · `Done` (merged) · `Blocked` (say why in the log) · `Closed, items deferred` (owner closed it; the unmet criteria stay unticked and are listed under the phase).
 
 ### Phase dependency graph
 
@@ -411,7 +411,14 @@ flowchart LR
 
 ## Z9 — M10t Fine-tuning pipeline + model comparison
 
-- **Status:** Blocked (model comparison and cluster steps are open; hand checks not done; owner runbook in spec C6) · **Spec:** `docs/specs/Z9-finetuning.md` · **Branch:** `feat/z9-finetuning`
+- **Status:** Closed by the owner on 2026-12-01 with 2 items deferred (Z9-31, D-034) · **Spec:** `docs/specs/Z9-finetuning.md` · **Branch:** `feat/z9-data`
+
+**Deferred until there is enough free disk (about 12 GB; 3.9 GB when closed). Not done:**
+
+1. **Model image `scorer-model:v1`** (FT-7, M10-5). A build with about 5 GB free filled the disk; the image was removed and never verified. GGUF: release `scorer-lora-v1`.
+2. **Cluster serving and fallback check** (FT-7, M10-1; screenshot SS-18 still to be taken). Steps: `jobs/finetune/export_gguf.md` §3–4. Until then the cluster serves `scorer-base@v1`.
+
+To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteria below.
 - **Requirements:** M10t-1, M10t-2, FT-1..8, M10-1, M10-4, M10-5, DATA-7, SUB-2e, SS-18
 - **Depends on:** Z5 (features/evidence code), **S3** (real KB with ≥ 1,500 cards). Ahmad checks ≥ 20 labels (shared task). **Unblocks:** S6.
 
@@ -456,6 +463,7 @@ flowchart LR
 | 2026-12-01 11:09 | Comparison | Three models on 62 rows: MAE 1.30 / 0.85 / 0.74; constant guess 0.79 (Z9-27). Next: human review of labels and failure case; cluster on hold |
 | 2026-12-01 18:36 | Checks approved | `checked.csv` written from the approved AI proposals (Z9-28); split rerun, data files unchanged. Next: failure explanation review, model image, cluster (on hold) |
 | 2026-12-01 | Explanation approved | Zain and Ahmad approved the failure explanation (Z9-29). Open: model image, cluster and fallback check (disk) |
+| 2026-12-01 | Closed | Owner closed Z9 with the model image and cluster check deferred (Z9-31, D-034). Next: Z10 |
 | 2026-11-30 00:40 | Checks | Zain's decisions on 202 rows committed (Z9-22); dataset reassembled to 402 rows; `split.py` stops with "Ahmad checked 0, needs 20" |
 
 ---

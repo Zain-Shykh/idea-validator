@@ -1,7 +1,17 @@
 {
   "generated_at": "2026-12-01T06:09:11.614953+00:00",
   "test_set": {
-    "check_type": "human",
+    "check_type": "ai_approved",
+    "approval": {
+      "proposed_by": "AI:claude-sonnet-5-5",
+      "approved_by": [
+        "Zain",
+        "Ahmad"
+      ],
+      "approved_on": "2026-12-01",
+      "how_recorded": "Zain stated both approvals in chat (Ahmad's is relayed) and Claude entered them; all proposals were approved unchanged, and checked_at is the time of entry.",
+      "checks_sha256": "c1cd2feebc839fc489e82ac33bfa4650c2e9cce553ad9da8e9119c34da2e840f"
+    },
     "rows": 62,
     "sha256": "91e5e812102ac42cc5ae2b9b29b1bda5406c3ec57745b913c4b187cb460d6af9",
     "checked_by": {

@@ -1,6 +1,7 @@
 """The split and its leakage assertions (spec Z9 A4 5). Fake rows and fake checks, in temporary
 folders only."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -252,3 +253,28 @@ def test_ai_checked_split_needs_no_person_and_says_so(tmp_path: Path) -> None:
     report = split(tmp_path, listed, ai_checked=True)
     assert report["check_type"] == "ai" and report["checks_file"] == "ai_checked.csv"
     assert report["thresholds"]["quotas"] == {}
+
+
+APPROVAL = {
+    "proposed_by": "AI:some-model",
+    "approved_by": ["Zain", "Ahmad"],
+    "approved_on": "2026-12-01",
+    "how_recorded": "Entered by a test.",
+}
+
+
+def test_an_approval_file_marks_the_split_and_is_tied_to_its_checks(tmp_path: Path) -> None:
+    prepare(tmp_path)
+    checks = tmp_path / "checked.csv"
+    digest = hashlib.sha256(checks.read_bytes()).hexdigest()
+    approval = tmp_path / "approval.json"
+    approval.write_text(json.dumps({**APPROVAL, "checks_sha256": digest}), encoding="utf-8")
+    report = split(tmp_path, tmp_path / "labelled.jsonl")
+    assert report["check_type"] == "ai_approved" and report["approval"]["approved_by"]
+
+    checks.write_text(checks.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    with pytest.raises(DataError, match="does not match"):
+        split(tmp_path, tmp_path / "labelled.jsonl")
+    approval.write_text("{}", encoding="utf-8")
+    with pytest.raises(DataError, match="needs"):
+        split(tmp_path, tmp_path / "labelled.jsonl")

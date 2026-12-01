@@ -6,7 +6,7 @@
 | Owner | Zain |
 | Author | Claude Code headless session |
 | Branch | `feat/z9-finetuning` (parent `feat/z8-ideation-discover`, PR #19) |
-| Status | Blocked (code in review; data, training and comparison are owner steps, C6) |
+| Status | Closed 2026-12-01; model image and cluster check deferred (Z9-31, D-034) |
 | Requirement IDs | M10t-1, M10t-2, FT-1..8, M10-1, M10-4, M10-5, DATA-7, SUB-2e, SS-18 |
 | Architecture refs | §12.2, §14.1, §14.2, ADR-005 |
 | Depends on | Z5 (M9 features and evidence bounds), Z4 (prompt builder, scorer). **S3 (real KB) is not available**: `FakeKB` in tests only |
@@ -315,6 +315,8 @@ A4 rows 1–11 (code) pass. **O1–O7 are not met:**
 | O7 | No model image (cluster not started) |
 
 ### C5. Follow-ups
+- **Deferred (disk, D-034):** model image `scorer-model:v1`, then cluster serving and fallback check (C6 steps 12 and 14, SS-18).
+- M9's risk word rules miss "healthcare", "billing" and "insurance" (see the comparison's failure case).
 - Count the rows left out as longer than 2048 tokens in the first real run; M10 allows prompts up to
   about 4096 tokens, so raise `max_seq_length` if many are dropped.
 - Report MAE per dimension if the overall number hides a weak one.

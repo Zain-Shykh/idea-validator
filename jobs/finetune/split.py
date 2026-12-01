@@ -18,6 +18,7 @@ from common.contracts.agents import FineTuneExample
 from dataset import (
     AI_CHECKS,
     AI_PREFIX,
+    APPROVAL,
     DATA_DIR,
     GROUP_SIMILARITY,
     HUMAN_CHECKS,
@@ -47,6 +48,8 @@ HOLDOUT_SHARE = 0.2  # FT-4: about 80/20 by idea
 MIN_VAL_SHARE = 0.1  # of the ideas that are not in test
 MIN_CHECKED = 60  # FT-3
 QUOTAS = {"Zain": 40, "Ahmad": 20}  # work-distribution §6
+
+APPROVAL_KEYS = {"proposed_by", "approved_by", "approved_on", "how_recorded", "checks_sha256"}
 
 
 class LeakageError(DataError):
@@ -107,6 +110,23 @@ def _checked(checks: Mapping[str, Check], items: Mapping[str, Item]) -> dict[str
     return kept
 
 
+def _approval(folder: Path) -> dict[str, Any] | None:
+    """``approval.json``: valid only for the exact ``checked.csv`` it was written for."""
+    path = folder / APPROVAL
+    if not path.exists():
+        return None
+    try:
+        approval = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise DataError(f"{path}: not JSON") from exc
+    if not isinstance(approval, dict) or not approval.keys() >= APPROVAL_KEYS:
+        raise DataError(f"{path}: needs {', '.join(sorted(APPROVAL_KEYS))}")
+    digest = hashlib.sha256((folder / HUMAN_CHECKS).read_bytes()).hexdigest()
+    if approval["checks_sha256"] != digest:
+        raise DataError(f"{path} does not match {HUMAN_CHECKS}: update or remove it")
+    return approval
+
+
 def split(
     folder: Path,
     labelled_path: Path,
@@ -132,6 +152,8 @@ def split(
             f"{checks_file}: {len(wrong)} rows by {wrong[0].checked_by!r}: AI checkers are named "
             f"{AI_PREFIX}<model> and belong in {AI_CHECKS}, people in {HUMAN_CHECKS}"
         )
+    approval = None if ai_checked else _approval(folder)
+    check_type = "ai" if ai_checked else "ai_approved" if approval else "human"
     if ai_checked:
         quotas = {}  # the per-person shares are about people
     by_name = Counter(c.checked_by.casefold() for c in kept.values())
@@ -199,7 +221,8 @@ def split(
         "test_rows_by_dimension": dict(sorted(tested.items())),
         "unchecked_rows_of_test_ideas_unused": unused,
         "rejected_rows": len(checks) - len(kept),
-        "check_type": "ai" if ai_checked else "human",
+        "check_type": check_type,
+        **({"approval": approval} if approval else {}),
         "checks_file": checks_file,
         "checked": len(kept),
         "checked_by": dict(sorted(Counter(c.checked_by for c in kept.values()).items())),

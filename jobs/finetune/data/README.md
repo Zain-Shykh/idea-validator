@@ -16,5 +16,6 @@ a fake knowledge base or fake model into this folder.
 | `all.jsonl` (DATA-7), `items.jsonl`, `report.json` | `build_dataset.py assemble` |
 | `checked.csv` | the team's approval of the AI proposals (Z9-28); normally `review.py` |
 | `ai_checked.csv` | an AI review, one row per decision (Z9-23) |
+| `approval.json` | marks `checked.csv` as approved AI proposals; tied to its hash (Z9-30) |
 | [`review/`](review/README.md) | sheets for the human review, and the AI-drafted failure explanation |
 | `train.jsonl`, `val.jsonl`, `test.jsonl`, `split-report.json` | `split.py` |

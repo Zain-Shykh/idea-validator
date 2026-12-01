@@ -97,7 +97,8 @@ def load_test_set(folder: Path) -> tuple[list[Row], dict[str, Any]]:
         # otherwise rows could be dropped until the table looks better
         raise DataError(f"{path} is not the file split.py wrote: run split.py again")
     items = keyed(read_jsonl(folder / "items.jsonl", Item), folder / "items.jsonl")
-    ai = split_report.get("check_type") == "ai"
+    check_type = split_report.get("check_type", "human")
+    ai = check_type == "ai"
     checks = read_checks(folder / (AI_CHECKS if ai else HUMAN_CHECKS))
     rows: dict[str, Row] = {}
     for example in examples:
@@ -116,7 +117,8 @@ def load_test_set(folder: Path) -> tuple[list[Row], dict[str, Any]]:
         )
     used = [checks[k] for k in rows]
     info = {
-        "check_type": "ai" if ai else "human",
+        "check_type": check_type,
+        **({"approval": split_report["approval"]} if check_type == "ai_approved" else {}),
         "rows": len(rows),
         "sha256": digest,
         "checked_by": {
@@ -137,6 +139,15 @@ def _bias_note(test: Mapping[str, Any]) -> str:
             f"{', '.join(test['checked_by'])}). No person read them. They started from the "
             f"teacher's drafts ({teacher}). The errors measure agreement with these two models, "
             "not with a human judgement."
+        )
+    if test.get("check_type") == "ai_approved":
+        approval = test["approval"]
+        return (
+            f"**An AI proposed the test labels ({approval['proposed_by']}); people approved "
+            f"them** ({', '.join(approval['approved_by'])}, {approval['approved_on']}). This is "
+            "not independent labelling, so the labels can lean toward that AI. "
+            f"{approval['how_recorded']} The proposals started from the teacher's drafts "
+            f"({teacher})."
         )
     return (
         f"**Known bias:** the hand checks started from the hosted teacher's draft ({teacher}), "
@@ -309,16 +320,21 @@ _TABLE = (
 )
 
 
+_CHECK_WORDS = {"ai": "AI-checked", "ai_approved": "AI-proposed, human-approved"}
+
+
 def markdown(report: Mapping[str, Any]) -> str:
     test, models = report["test_set"], report["models"]
     lines = ["# Fine-tuning comparison (FT-8)", ""]
     if report["fake"]:
         lines += ["**FAKE: made from fake data or a fake model. Not a result.**", ""]
     lines += [
-        f"{test['rows']} {'AI' if test.get('check_type') == 'ai' else 'hand'}-checked test rows "
+        f"{test['rows']} {_CHECK_WORDS.get(test.get('check_type', ''), 'hand-checked')} test rows "
         f"(sha256 `{test['sha256'][:16]}`), "
         f"{test['fixed_by_checker']} of them corrected by the checker. "
         f"Generated {report['generated_at']}.",
+        "",
+        _bias_note(test),
         "",
         "| Metric | " + " | ".join(models) + " |",
         "|---|" + "---|" * len(models),
@@ -333,8 +349,6 @@ def markdown(report: Mapping[str, Any]) -> str:
         "rows were scored by all three. One attempt per row, without repair or fallback. "
         f"Local decoding: {report.get('local_decoding', 'not recorded')}. API cost is the "
         "provider's list price; local models have none (their cost is the CPU time above).",
-        "",
-        _bias_note(test),
         "",
         "## Where fine-tuning did not help",
         "",

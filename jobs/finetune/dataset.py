@@ -45,6 +45,8 @@ LABELLED_SIMILARITY = 0.6
 HUMAN_CHECKS = "checked.csv"
 AI_CHECKS = "ai_checked.csv"
 AI_PREFIX = "AI:"
+# next to checked.csv when people approved an AI's proposals instead of labelling (Z9-30)
+APPROVAL = "approval.json"
 CHECK_COLUMNS = (
     "item_id", "checked_by", "checked_at", "action", "score", "confidence", "evidence_ids",
     "reason",

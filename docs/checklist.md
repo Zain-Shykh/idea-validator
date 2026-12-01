@@ -12,7 +12,7 @@
 | Both | 54 | 1 | 32 |
 | **Total** | **220** | **105** | **60** |
 
-_Last updated 2026-12-01 (Z9 comparison run; AI-proposed test labels approved by both). A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
+_Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-034). A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
 
 ## Phase completion
 

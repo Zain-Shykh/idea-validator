@@ -1,6 +1,8 @@
 # Fine-tuning comparison (FT-8)
 
-62 hand-checked test rows (sha256 `91e5e812102ac42c`), 29 of them corrected by the checker. Generated 2026-12-01T06:09:11.614953+00:00.
+62 AI-proposed, human-approved test rows (sha256 `91e5e812102ac42c`), 29 of them corrected by the checker. Generated 2026-12-01T06:09:11.614953+00:00.
+
+**An AI proposed the test labels (AI:claude-sonnet-5-5); people approved them** (Zain, Ahmad, 2026-12-01). This is not independent labelling, so the labels can lean toward that AI. Zain stated both approvals in chat (Ahmad's is relayed) and Claude entered them; all proposals were approved unchanged, and checked_at is the time of entry. The proposals started from the teacher's drafts (gemini/gemini-flash-lite-latest).
 
 | Metric | base | tuned | hosted |
 |---|---|---|---|
@@ -19,8 +21,6 @@
 | Model | qwen2.5-1.5b-instruct-q4_k_m | scorer-lora-v1-q4_k_m | gemini/gemini-3.1-flash-lite |
 
 MAE and within-1 use each model's valid replies; 60 rows were scored by all three. One attempt per row, without repair or fallback. Local decoding: unconstrained. API cost is the provider's list price; local models have none (their cost is the CPU time above).
-
-**Known bias:** the hand checks started from the hosted teacher's draft (gemini/gemini-flash-lite-latest), which favours the hosted model in the error metrics.
 
 ## Where fine-tuning did not help
 
@@ -101,8 +101,6 @@ support that score.
 ## Read these before using the table
 
 *(Added by hand to the generated report.)*
-
-- **How the labels were checked:** an AI (Claude Sonnet 5.5) proposed every decision. Zain (40 kept rows) and Ahmad (22) then reviewed the proposals and approved all of them unchanged, including the 29 score or label fixes and the 9 rejections. Zain stated this for both in chat, and Claude entered it (Z9-28). This is an approval review, not independent labelling, so it can lean toward the AI's judgement.
 
 - **A constant guess** of each dimension's median training score (no model) gets MAE **0.79** and
   within-1 **87%** on these rows. The fine-tuned model does worse on both (0.85, 81%). The hosted

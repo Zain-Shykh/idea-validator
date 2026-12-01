@@ -43,6 +43,13 @@ To try the scripts without a KB, use `sample --fake-cards eval/fixtures/*cards*.
 /tmp/ft/candidates.jsonl`. Anything made from fake input is flagged, and the scripts refuse to write
 it into `data/` or `eval/results/`.
 
+## Approved AI proposals
+
+If people approved an AI's proposals instead of labelling, `data/approval.json` says so (keys:
+`proposed_by`, `approved_by`, `approved_on`, `how_recorded`, `checks_sha256`). `split.py` then writes
+`check_type: ai_approved`, and the comparison states it above the table. It stops if `checked.csv`
+changed after the file was written.
+
 ## AI-checked mode
 
 `split.py --ai-checked` reads `ai_checked.csv` instead of `checked.csv`. Every checker name there

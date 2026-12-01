@@ -137,6 +137,23 @@ def test_markdown_table_leaves_the_explanation_to_a_person(tmp_path: Path) -> No
     assert ev.TODO in text and rows[0].item_id in text
 
 
+def test_markdown_says_when_an_ai_proposed_the_approved_labels(tmp_path: Path) -> None:
+    rows = make_test_set(tmp_path)
+    report = run(tmp_path, three(rows))
+    report["test_set"] |= {
+        "check_type": "ai_approved",
+        "approval": {
+            "proposed_by": "AI:some-model",
+            "approved_by": ["Zain"],
+            "approved_on": "2026-12-01",
+            "how_recorded": "Entered by a test.",
+        },
+    }
+    text = ev.markdown(report)
+    assert "AI-proposed, human-approved test rows" in text and "hand-checked" not in text
+    assert text.index("not independent labelling") < text.index("| Metric")
+
+
 def test_markdown_cannot_be_injected_by_a_reply(tmp_path: Path) -> None:
     rows = make_test_set(tmp_path)
     report = run(tmp_path, three(rows))
