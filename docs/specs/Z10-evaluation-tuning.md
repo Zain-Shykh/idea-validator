@@ -70,7 +70,7 @@ Measure and improve the system like an operations team: run every labelled idea 
 | `services/agentops/src/agentops/replay.py` | `python -m agentops.replay` |
 | `jobs/evaluation/Dockerfile`, `k8s/base/eval-job.yaml`, `k8s/base/drift-cronjob.yaml`, `scripts/check_eval.sh` | delivery |
 
-**Eval run.** One new user id per idea and per eval run (`u_eval_<tag>_<n>`), so the verdict cache cannot answer and hide a regression. The M11 input is the `input` of the run's last `final_verdict` record: original scores, before challenge penalties (Z2-6). A run that fails, stops or times out counts as a disagreement and in `errors`.
+**Eval run.** One new user per idea and per eval run, registered in M2 with the idea's profile (`eval-<tag>-<idea>@eval.invalid`, random password, not kept), so the verdict cache cannot answer and hide a regression (Z10-28). Stored reports list these user ids and drift leaves them out. The M11 input is the `input` of the run's last `final_verdict` record: original scores, before challenge penalties (Z2-6). A run that fails, stops or times out counts as a disagreement and in `errors`.
 
 **Tuning.** Candidates = T_go {60,65,70,75,80} × T_no {40,45,50,55,60} × floor {1.0,1.5,2.0} × weights {unchanged, move 5 points from one dimension to another in every preset}; each is validated by `VerdictConfig`. A candidate is ranked on a set of ideas by (false GO on human NO-GO, errors in agreement, distance from the current rules), in that order, so a tie keeps the current values. Folds are stratified by human verdict and fixed by a hash of the idea id. For each fold the best candidate of the other folds is scored on the held-out one. Recommend `adopt` only if the held-out agreement is higher than the current rules' and the held-out false GOs are not more; else `keep`.
 
@@ -198,6 +198,12 @@ Its observations also led to: a fake report from a Job log is not saved, and an 
 
 ### C4. Measurements
 None of the product (no real run). Tooling only: tuning the full grid on 20 made-up ideas took under a minute in one test; the image is 275 MB.
+
+**After the merge with Ahmad's A0-A11 (2026-12-01).** The harness was written against a fake M2.
+The real M2 takes ideas and runs only from a registered user with a profile, so every idea would have
+failed. Fixed (Z10-28); `test_run_eval_profile.py` passes against the real Profile app and Postgres
+(user, profile, idea and run record). A full evaluation run through M3 with real services has **not**
+been made. `jobs`, `eval/behaviour` and `agentops`: 590 passed, 7 integration tests deselected.
 
 ### C5. Follow-ups
 - M9: a flagged card is withheld from the model but still counts in the competitor features, the facts line and the duplicate check (Z10-19).

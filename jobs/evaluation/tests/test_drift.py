@@ -33,6 +33,9 @@ STATS = KbStats(
 )
 
 
+EVAL_USER = "5f0c6c1e-0000-4000-8000-000000000001"
+
+
 def row(n: int, days: float, verdict: str, user: str = "u_1") -> TraceIndex:
     when = NOW - timedelta(days=days)
     return TraceIndex(
@@ -46,7 +49,7 @@ def rows() -> list[TraceIndex]:
     recent = [row(n, 1, "NO-GO") for n in range(10)]
     before = [row(100 + n, 20, "GO") for n in range(10)]
     # outside both windows, and the harness's own runs
-    other = [row(200, 60, "PIVOT"), row(201, 1, "PIVOT", user="u_eval_abc_lab_01")]
+    other = [row(200, 60, "PIVOT"), row(201, 1, "PIVOT", user=EVAL_USER)]
     return recent + before + other
 
 
@@ -68,7 +71,7 @@ def test_freshness_and_coverage() -> None:
 
 
 def test_verdict_mix_windows_and_eval_users() -> None:
-    found = drift.verdict_mix(rows(), NOW)
+    found = drift.verdict_mix(rows(), NOW, {EVAL_USER})
     assert (found["current"], found["baseline"]) == ({"NO-GO": 10}, {"GO": 10})
     # by hand: two labels swap 10.5/12 and 0.5/12, the other two are equal
     expected = 2 * (10 / 12) * math.log(21)

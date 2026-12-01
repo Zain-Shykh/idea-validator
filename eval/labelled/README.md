@@ -16,6 +16,7 @@ refuses any idea that is in it or close to one.
 |------|-----------|---------|
 | `ideas.jsonl` | AI draft, then the owner | `idea_id`, `title`, `text`, `profile`, `drafted_by`, `owner_review` (`pending` / `accepted` / `edited`) |
 | `case_types.csv` | AI draft | what each idea was drafted to cover (10 each: clear GO, clear NO-GO, borderline, thin evidence). **Do not open it before you have labelled.** It is not a verdict and nothing reads it as one |
+| `ahmad_sheet.md`, `labels_ahmad.template.csv` | generated from `ideas.jsonl` | what Ahmad reads and fills; rename the CSV to `labels_ahmad.csv` |
 | `labels_zain.csv`, `labels_ahmad.csv` | each person alone | `idea_id,verdict,note` |
 | `resolved.csv` | both together | `idea_id,verdict,labelled_by,resolution` |
 

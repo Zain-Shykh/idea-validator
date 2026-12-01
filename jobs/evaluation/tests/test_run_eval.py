@@ -4,6 +4,7 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+from uuid import NAMESPACE_URL, uuid5
 
 import httpx
 import pytest
@@ -36,6 +37,12 @@ class Router(httpx.AsyncBaseTransport):
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         if request.url.host == "orchestrator":
             return await self.app.handle_async_request(request)
+        if request.url.host == "profile" and request.url.path == "/internal/users":
+            email = json.loads(request.content)["email"]
+            user = {"user_id": str(uuid5(NAMESPACE_URL, email)), "email": email}
+            return httpx.Response(200, json=user)
+        if request.method == "PUT" and request.url.path.startswith("/internal/profiles/"):
+            return httpx.Response(200, json=json.loads(request.content))
         if request.url.host == "profile":
             return await self.m3.stack.handle_async_request(request)
         await self.m3.trace.flush()

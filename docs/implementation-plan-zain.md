@@ -470,7 +470,7 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 
 ## Z10 — Evaluation harness, behaviour tests, replay, drift, verdict tuning
 
-- **Status:** Blocked (all unblocked code built and tested; waiting for human labels, real M2/M5/M6 services, a Gemini key, the cluster stack and the UI: spec Z10 C6) · **Spec:** `docs/specs/Z10-evaluation-tuning.md` · **Branch:** `feat/z10-evaluation-tuning`
+- **Status:** In progress (waiting for Ahmad's labels; then a real run, tuning and a baseline; cluster steps need disk: spec Z10 C6) · **Spec:** `docs/specs/Z10-evaluation-tuning.md` · **Branch:** `feat/z10-evaluation-tuning`
 - **Requirements:** AO-1 (replay), AO-4, AO-5, AO-7, M13-4, M13-5, EVAL-1..4, VE-10, JEN-1 (nightly eval stage content), SUB-2c, SUB-2f, SS-14, SS-15, SS-16
 - **Depends on:** Z8, Z9 (or base scorer), S4 cluster. Shared labelling with Ahmad. **Unblocks:** Jenkins nightly eval (A10), S6.
 
@@ -505,6 +505,7 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 | 2026-11-28 03:04 | Tests | Testing subagent: 6 root causes, all fixed; 2116 passed, 2 skipped; 7 integration tests passed |
 | 2026-11-28 03:04 | Blocked | **No labels, baseline, confusion matrix, tuned value, cluster run or real drift report.** Needs: owner review of the ideas, labels by Zain and Ahmad, M2/M5/M6 (A2, A4, A7), Gemini key, cluster stack, UI (A9). Steps: spec Z10 C6 |
 | 2026-11-28 03:05 | PR | Draft PR [#23](https://github.com/Zain-Shykh/idea-validator/pull/23) against `feat/z9-finetuning`, closes #22; no reviewer could be requested (Ahmad is not a collaborator yet) |
+| 2026-12-01 | Resumed | Merged `feat/z9-data` (with `main`); fixed the harness for the real M2 (Z10-28), checked against the real Profile app and Postgres; sheet for Ahmad's labels. PR retargeted to `feat/z9-data`. Still blocked: Ahmad's labels, a full real run, cluster (disk) |
 
 ---
 

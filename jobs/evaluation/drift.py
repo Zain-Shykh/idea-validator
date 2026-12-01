@@ -14,7 +14,7 @@ import math
 import os
 import sys
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -32,8 +32,6 @@ CURRENT_WINDOW = timedelta(days=7)
 BASELINE_WINDOW = timedelta(days=28)  # the days before the current window
 MIN_VERDICTS = 10  # in each window; fewer say nothing about a distribution
 SMOOTHING = 0.5  # added to every count, so an unseen label does not make the index infinite
-# user ids of run_eval.py
-EVAL_USER_PREFIX = "u_eval_"
 
 
 def freshness(stats: KbStats) -> dict[str, Any]:
@@ -79,11 +77,13 @@ def psi(current: Mapping[str, int], baseline: Mapping[str, int]) -> float:
     return value
 
 
-def verdict_mix(rows: Sequence[TraceIndex], now: datetime) -> dict[str, Any]:
+def verdict_mix(
+    rows: Sequence[TraceIndex], now: datetime, eval_users: Collection[str] = ()
+) -> dict[str, Any]:
     current: Counter[str] = Counter()
     baseline: Counter[str] = Counter()
     for row in rows:
-        if (row.user_id or "").startswith(EVAL_USER_PREFIX):
+        if row.user_id in eval_users:
             continue
         finished = row.finished_at
         age = now - (finished if finished.tzinfo else finished.replace(tzinfo=UTC))
@@ -110,6 +110,7 @@ def build_report(
     now: datetime,
     sha: str,
     fake: bool,
+    eval_users: Collection[str] = (),
 ) -> dict[str, Any]:
     return {
         "kind": "drift",
@@ -120,7 +121,7 @@ def build_report(
             "kb_version": stats.kb_version,
             "freshness": freshness(stats),
             "coverage": coverage(stats, previous),
-            "verdict_mix": verdict_mix(rows, now),
+            "verdict_mix": verdict_mix(rows, now, eval_users),
         },
     }
 
@@ -150,11 +151,13 @@ def main(argv: Sequence[str] | None = None, kb: ServiceClient | None = None) -> 
         try:
             rows = index.all()
             previous = index.latest_report("drift")
+            stored = index.report_metrics("eval")
+            eval_users = {u for m in stored for u in m.get("eval_user_ids", [])}
         finally:
             index.dispose()
         report = build_report(
             stats, rows, previous.metrics if previous else None,
-            now=now, sha=reports.git_sha(), fake=args.fake,
+            now=now, sha=reports.git_sha(), fake=args.fake, eval_users=eval_users,
         )  # fmt: skip
         path = reports.write_report(args.out, name, report)
         if not args.fake:
