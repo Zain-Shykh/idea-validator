@@ -418,7 +418,7 @@ flowchart LR
 1. **Model image `scorer-model:v1`** (FT-7, M10-5). A build with about 5 GB free filled the disk; the image was removed and never verified. GGUF: release `scorer-lora-v1`.
 2. **Cluster serving and fallback check** (FT-7, M10-1; screenshot SS-18 still to be taken). Steps: `jobs/finetune/export_gguf.md` §3–4. Until then the cluster serves `scorer-base@v1`.
 
-To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteria below.
+Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open: SS-18 screenshot, push of the image to a registry.
 - **Requirements:** M10t-1, M10t-2, FT-1..8, M10-1, M10-4, M10-5, DATA-7, SUB-2e, SS-18
 - **Depends on:** Z5 (features/evidence code), **S3** (real KB with ≥ 1,500 cards). Ahmad checks ≥ 20 labels (shared task). **Unblocks:** S6.
 
@@ -440,9 +440,9 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 - [x] ≥ 60 examples marked `checked_by` (with both names present); checked examples are the test set. — *62 rows: Zain 40, Ahmad 22; approval of AI proposals, not independent labelling (Z9-28)*
 - [x] Split test proves no idea leakage and no labelled-set ideas in training. — *passes on the real split (`test_committed_data.py`)*
 - [x] Training settings and loss curves committed; notebook runs top-to-bottom on a free T4. — *`eval/results/finetune-train-log.json`; Colab T4, 2 epochs (Z9-24). A clone cell was added in the browser, as the notebook's first cell describes*
-- [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *partial: size check passes; GGUF [release asset](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) published, digest matches; no model image (disk filled during the build)*
+- [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *partial: size check passes; GGUF [release asset](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) published, digest matches; `scorer-model:v1` built and loaded into the cluster 2026-12-03, not pushed to a registry*
 - [x] Comparison table with all six metrics for the three models committed; one "did not help" case written up. — *`finetune-comparison.*` (Z9-27); explanation drafted by AI, approved by both (Z9-29)*
-- [ ] Scorer in the cluster serves the fine-tuned model; fallback still works. — *component renders; no tuned model; fallback tested in code only*
+- [x] Scorer in the cluster serves the fine-tuned model; fallback still works. — *2026-12-03: 10/10 rows `scorer-lora@v1`; model server stopped → 10/10 abstain, `model=none` (no hosted model in the cluster) (spec Z9 C4)*
 
 **Progress log.**
 | Date & time | Event | Notes |
@@ -466,6 +466,7 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 | 2026-12-01 | Closed | Owner closed Z9 with the model image and cluster check deferred (Z9-31, D-034). Next: Z10 |
 | 2026-12-02 | Model image | `scorer-model:v1` built from release `scorer-lora-v1`: digest `d7e3d1bf…` matches inside the image, readable as uid 10001, llama.cpp server loaded it and answered one request. Image 1.96 GB; free disk fell from 11 to 6 GB with build cache, 10 GB after pruning. Image removed afterwards: **not published, not loaded in the cluster**; cluster and fallback check still deferred |
 | 2026-11-30 00:40 | Checks | Zain's decisions on 202 rows committed (Z9-22); dataset reassembled to 402 rows; `split.py` stops with "Ahmad checked 0, needs 20" |
+| 2026-12-03 02:17 | Cluster | `scorer-model:v1` built and loaded; scorer and orchestrator switched to `scorer-lora@v1`; scorer check and fallback check passed (Z9-32). No full verdict run: that cluster has no M2 or M6 |
 
 ---
 
@@ -511,13 +512,14 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 | 2026-12-02 | Resolved | `resolved.csv` covers all 40 (Z10-31); next: full real run, tuning, baseline |
 | 2026-12-02 | Trial run | Host-process stack came up (10/10 ready, KB 1648 cards). 3-idea trial stopped: `gemini-3.1-flash-lite` mostly 503/timeouts; a probe of `gemma-4-31b-it` got 2 of 3 503 and one empty reply after 35 s. Local scorer 47–56 s per score against a 60 s limit. No result kept |
 | 2026-12-02 | No-model checks | Replay of the completed trial run: same requests, decisions and verdict. Drift on the local KB (`eval/results/drift-20261202T174001Z-aa60623.json`): only 1 niche, so coverage says little; the verdict counts come from local development runs, not students; PSI not computed (too few). Eval image `aa60623` (275 MB) runs as uid 10001, read-only, no network; its scripts start; packaging tests 53 passed |
+| 2026-12-03 02:18 | Full run stopped | Gemini Flash Lite answered; stopped after 4 of 40 ideas, all `INSUFFICIENT_EVIDENCE`. Only GitHub issues carry the `complaint` tag (182 cards; Hacker News 658 and YC 614 have none), and the evidence gate needs complaints on 2 platforms, so no idea can pass (Z10-32). No report kept |
 
 **Remaining in Z9 and Z10 (listed 2026-12-02; do as soon as possible):**
 
 | # | Item | Waits for |
 |---|------|-----------|
-| Z9-R1 | Load `scorer-model:v1` in the cluster, serve `scorer-lora@v1`, run the fallback check (spec Z9 C6 step 12) | disk (README: 7 GB plus 5 GB margin) |
-| Z10-R1 | Full 40-idea evaluation run | hosted model available (503 on 2026-12-02); about 280 calls; local scorer takes hours |
+| Z9-R1 | ~~Cluster serving and fallback check~~ | done 2026-12-03 (spec Z9 C4) |
+| Z10-R1 | Full 40-idea evaluation run | complaint evidence from a second platform (Z10-32); then about 2 hours with `scorer-lora@v1` and Flash Lite |
 | Z10-R2 | Tuning, then `eval/results/baseline.json`, replay of a run from that report | Z10-R1 |
 | Z10-R3 | Drift report after a real ingestion, shown on the dashboard | ingestion run, enough verdicts, UI |
 | Z10-R4 | Cluster eval Job and `scripts/check_eval.sh` | Z10-R2, disk |
