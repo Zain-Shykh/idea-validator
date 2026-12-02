@@ -508,6 +508,7 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 | 2026-12-01 | Resumed | Merged `feat/z9-data` (with `main`); fixed the harness for the real M2 (Z10-28), checked against the real Profile app and Postgres; sheet for Ahmad's labels. PR retargeted to `feat/z9-data`. Still blocked: Ahmad's labels, a full real run, cluster (disk) |
 | 2026-12-02 | Labels | Ahmad's 40 labels recorded (Z10-30): 28/40 agree, κ 0.59, 12 disagreements to resolve together in `resolved.csv` |
 | 2026-12-02 | Resolved | `resolved.csv` covers all 40 (Z10-31); next: full real run, tuning, baseline |
+| 2026-12-02 | Trial run | Host-process stack came up (10/10 ready, KB 1648 cards). 3-idea trial stopped: `gemini-3.1-flash-lite` mostly 503/timeouts; a probe of `gemma-4-31b-it` got 2 of 3 503 and one empty reply after 35 s. Local scorer 47–56 s per score against a 60 s limit. No result kept |
 
 ---
 
