@@ -133,7 +133,7 @@ def test_runs_top_to_bottom_and_logs(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert calls["peft"]["r"] == config["lora"]["r"] == 16
     assert (calls["peft"]["lora_alpha"], calls["peft"]["lora_dropout"]) == (32, 0.05)
     args = calls["trainer"]["args"]
-    assert (args["learning_rate"], args["num_train_epochs"], args["max_length"]) == (2e-4, 3, 2048)
+    assert (args["learning_rate"], args["num_train_epochs"], args["max_length"]) == (2e-4, 2, 2048)
     assert args["per_device_train_batch_size"] * args["gradient_accumulation_steps"] == 8
     assert calls["markers"]["response_part"] == "<|im_start|>assistant\n"
     assert calls["merged"][1] == {"save_method": "merged_16bit"}

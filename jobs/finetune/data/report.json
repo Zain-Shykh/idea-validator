@@ -1,0 +1,31 @@
+{
+  "rows": 402,
+  "ideas": 91,
+  "candidates": 550,
+  "drafts": 497,
+  "usable": 402,
+  "by_dimension": {
+    "demand_pain": 27,
+    "competition": 76,
+    "differentiation": 82,
+    "feasibility": 72,
+    "risk": 70,
+    "learning": 75
+  },
+  "by_level": {
+    "0": 26,
+    "1": 47,
+    "2": 56,
+    "3": 71,
+    "4": 81,
+    "5": 121
+  },
+  "by_origin": {
+    "card": 402
+  },
+  "teacher_models": [
+    "gemini/gemini-flash-lite-latest"
+  ],
+  "fake": false,
+  "problems": []
+}

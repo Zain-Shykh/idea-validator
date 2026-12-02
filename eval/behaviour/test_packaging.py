@@ -387,7 +387,9 @@ def test_evaluation_image_is_pinned_nonroot_and_ships_what_the_jobs_read() -> No
     ignored = (ROOT / "jobs/evaluation/Dockerfile.dockerignore").read_text().splitlines()
     root = (ROOT / ".dockerignore").read_text().splitlines()
     # everything the repository keeps out of images (secrets first) stays out of this one
-    assert {x for x in root if not x.startswith("#")} - {"eval"} <= set(ignored)
+    # the root's data/ rules re-include the KB snapshot; this image leaves out all of data/
+    kept_out = {x for x in root if not x.startswith(("#", "!", "data/"))} - {"eval"}
+    assert kept_out | {"data"} <= set(ignored) and not any(x.startswith("!") for x in ignored)
     assert "eval" not in ignored
     wanted = pins(ROOT / "jobs/evaluation/requirements.txt")
     assert set(wanted) <= set(pins(ROOT / "requirements-dev.txt"))

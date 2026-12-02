@@ -1,0 +1,41 @@
+idea_id,verdict,labelled_by,resolution
+lab_01,GO,zain+ahmad,"For a portfolio goal, niche audience size does not matter, and audio pitch-drift tracking is a strong, feasible 240-hour build."
+lab_02,GO,zain+ahmad,
+lab_03,NO-GO,zain+ahmad,
+lab_04,PIVOT,zain+ahmad,
+lab_05,NO-GO,zain+ahmad,
+lab_06,NO-GO,zain+ahmad,
+lab_07,GO,zain+ahmad,
+lab_08,GO,zain+ahmad,
+lab_09,NO-GO,zain+ahmad,
+lab_10,PIVOT,zain+ahmad,"Market proof is unnecessary for a portfolio project, but automated Sindhi stroke-proportion scoring exceeds 48 solo hours unless narrowed to visual overlay comparison."
+lab_11,PIVOT,zain+ahmad,
+lab_12,GO,zain+ahmad,"Existing bots like Dependabot would block a startup, but a weekly changelog-digest service is a clean, well-scoped 48-hour Python portfolio build."
+lab_13,GO,zain+ahmad,
+lab_14,GO,zain+ahmad,"Splitwise makes this redundant commercially, yet debt-netting logic and CSV export remain a practical, feasible 48-hour portfolio project."
+lab_15,NO-GO,zain+ahmad,
+lab_16,GO,zain+ahmad,"Serving a local traditional sport is fine for a portfolio piece, and tournament brackets plus judge scoring fit comfortably within 48 Python hours."
+lab_17,GO,zain+ahmad,"A single-family archive needs no commercial market to be a worthwhile portfolio project, and timestamped audio indexing is well within scope."
+lab_18,GO,zain+ahmad,"With 420 team hours, PyTorch skills, and free GPU compute, bioacoustic anomaly detection is an ideal research course project regardless of commercial demand."
+lab_19,PIVOT,zain+ahmad,"Because the goal is a startup, a standalone allergen-label form has too small an ACV and needs to expand into recipe costing or broader cottage-food compliance."
+lab_20,PIVOT,zain+ahmad,
+lab_21,NO-GO,zain+ahmad,
+lab_22,GO,zain+ahmad,"Crowded recipe apps would hurt a startup, but expiry-weighted ingredient matching offers strong algorithmic and full-stack learning for a 240-hour portfolio project."
+lab_23,GO,zain+ahmad,
+lab_24,NO-GO,zain+ahmad,
+lab_25,PIVOT,zain+ahmad,
+lab_26,NO-GO,zain+ahmad,
+lab_27,GO,zain+ahmad,
+lab_28,PIVOT,zain+ahmad,
+lab_29,GO,zain+ahmad,
+lab_30,GO,zain+ahmad,
+lab_31,INSUFFICIENT_EVIDENCE,zain+ahmad,
+lab_32,GO,zain+ahmad,
+lab_33,NO-GO,zain+ahmad,
+lab_34,PIVOT,zain+ahmad,"The operational need is real, but volunteer-run weekend schools lack software budgets to sustain a startup unless the team retargets paying programs or reframes the goal."
+lab_35,NO-GO,zain+ahmad,
+lab_36,INSUFFICIENT_EVIDENCE,zain+ahmad,"For a campus startup, there is too little evidence on whether enough campus cafes have regular closing-time surplus and permission to discount it."
+lab_37,INSUFFICIENT_EVIDENCE,zain+ahmad,
+lab_38,GO,zain+ahmad,"Canal turn rotation is a well-defined scheduling problem, and building a swap planner with SMS reminders is a solid, feasible 240-hour course project."
+lab_39,GO,zain+ahmad,
+lab_40,GO,zain+ahmad,

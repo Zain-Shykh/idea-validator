@@ -16,6 +16,7 @@ import asyncio
 import hashlib
 import json
 import os
+import secrets
 import sys
 import time
 from collections import Counter
@@ -33,6 +34,7 @@ from common import context
 from common.contracts.core import (
     RunState,
     RunStatus,
+    StudentProfile,
     TraceKind,
     TraceRecord,
     Verdict,
@@ -47,7 +49,7 @@ from common.contracts.orchestrator import (
     StartRunRequest,
     StartRunResponse,
 )
-from common.contracts.profile import Idea, IdeaCreate
+from common.contracts.profile import Idea, IdeaCreate, User, UserCredentials
 from common.http import ServiceClient, ServiceError
 
 NO_ANSWER = "No further information."
@@ -85,11 +87,12 @@ class Harness:
             "idea_id": idea.idea_id, "run_id": None, "status": None, "verdict": None,
             "error": None,
         }  # fmt: skip
-        # a user of its own: a cached verdict of an earlier run would hide a regression
-        user = f"u_eval_{self.tag}_{idea.idea_id}"
-        token = context.user_id_var.set(user)
+        token = context.user_id_var.set(None)
         try:
             async with asyncio.timeout(self.timeout_s):
+                # a user of its own: a cached verdict of an earlier run would hide a regression
+                user = await self._new_user(idea)
+                entry["user_id"] = user  # drift leaves these users out
                 await self._run(idea, user, entry)
         except TimeoutError:
             entry["error"] = "TIMEOUT"
@@ -100,6 +103,27 @@ class Harness:
         finally:
             context.user_id_var.reset(token)
         return entry
+
+    async def _new_user(self, idea: labelled.LabelledIdea) -> str:
+        """A registered M2 user with the idea's profile: M2 takes ideas and runs from no other.
+        The password is thrown away; nobody signs in as this user."""
+        created: User = await self.profile.post(
+            "/internal/users",
+            UserCredentials(
+                email=f"eval-{self.tag}-{idea.idea_id}@eval.invalid".lower(),
+                password=secrets.token_urlsafe(24),
+            ),
+            response_model=User,
+            retry=False,  # a second POST of the same address is a conflict
+        )
+        context.user_id_var.set(created.user_id)
+        await self.profile.request(
+            "PUT",
+            f"/internal/profiles/{created.user_id}",
+            body=idea.student(created.user_id),
+            response_model=StudentProfile,
+        )
+        return created.user_id
 
     async def _run(self, idea: labelled.LabelledIdea, user: str, entry: dict[str, Any]) -> None:
         stored: Idea = await self.profile.post(
@@ -230,6 +254,8 @@ def build_report(
         "errors": len(entries) - len(done),
         "verdict_counts": dict(sorted(Counter(e["verdict"] for e in done).items())),
         **eval_metrics.behaviour_metrics([e["behaviour"] for e in done]),
+        # kept with the stored metrics: M2 gives users random ids, so drift cannot guess them
+        "eval_user_ids": sorted(e["user_id"] for e in entries if e.get("user_id")),
     }
     if human is not None:
         system = {e["idea_id"]: VerdictLabel(e["verdict"]) if e["verdict"] else None

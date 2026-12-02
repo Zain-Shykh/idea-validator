@@ -29,7 +29,11 @@
 *.log
 traces
 docs
-data
+data/*
+!data/snapshots/
+data/snapshots/*
+!data/snapshots/cards-20261129.jsonl.gz
+!data/snapshots/cards-20261129.jsonl.gz.sha256
 eval
 k8s
 models

@@ -69,6 +69,8 @@ from validators.settings import ValidatorSettings
 log = logging.getLogger("finetune")
 
 MIN_ROWS = 300  # FT-2
+# a card with only a headline (often a news story) does not describe an idea
+MIN_IDEA_WORDS = 15
 
 # M6 has no "list cards" endpoint: cards are found by searching for these topics
 TOPICS = (
@@ -209,7 +211,11 @@ async def sample(
     """``max_ideas`` bounds the ideas made from cards; every generated idea is used."""
     _, rubrics = load_rubrics(ROOT / "rubrics")
     prompts = load_prompts(ROOT / "prompts")
-    from_cards = [from_card(c) for c in await find_cards(kb, topics) if not is_complaint(c)]
+    from_cards = [
+        from_card(c)
+        for c in await find_cards(kb, topics)
+        if not is_complaint(c) and len(c.text.split()) >= MIN_IDEA_WORDS
+    ]
     pool = {
         idea.id: idea
         for idea in [*generated, *from_cards]

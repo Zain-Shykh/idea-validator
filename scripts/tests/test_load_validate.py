@@ -139,12 +139,18 @@ def real_harness(handle: Any, **options: Any) -> run_eval.Harness:
 
 def test_a_run_that_never_ends_is_counted_as_failed(tmp_path: Path) -> None:
     users: list[str] = []
+    emails: list[str] = []
     polls: list[str] = []
 
     def handle(request: httpx.Request) -> httpx.Response:
         if request.url.host == "profile":
             body = json.loads(request.content)
-            users.append(body["user_id"])
+            if request.url.path == "/internal/users":
+                users.append(f"u_{len(users)}")
+                emails.append(body["email"])
+                return httpx.Response(200, json={"user_id": users[-1], "email": body["email"]})
+            if request.method == "PUT":
+                return httpx.Response(200, json=body)
             version = {"id": "iv_1", "idea_id": "idea_1", "version": 1, "text": "x",
                        "origin": "initial", "created_at": "2026-01-01T00:00:00Z"}  # fmt: skip
             return httpx.Response(200, json={
@@ -167,7 +173,7 @@ def test_a_run_that_never_ends_is_counted_as_failed(tmp_path: Path) -> None:
     report = json.loads(out.read_text())
     assert report["completed"] == 0 and report["errors"] == {"TIMEOUT": 2}
     assert len(polls) > 2
-    assert len(set(users)) == 2 and all(u.startswith("u_eval_load_") for u in users)
+    assert len(set(users)) == 2 and all(e.startswith("eval-load_") for e in emails)
 
 
 def test_a_hanging_service_ends_at_the_idea_timeout(tmp_path: Path) -> None:

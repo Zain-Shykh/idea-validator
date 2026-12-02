@@ -492,6 +492,12 @@ Every agent/tool/LLM step publishes a compact event to the Redis Stream `run:{ru
 
 ### 7.1 Public API (M1 gateway, behind Ingress at `/api`)
 
+The A1 dev gateway exposes `/api/validate`, `/api/runs/{id}` and approval
+decline/approve using Z0 models. It derives trusted `X-User-Id` from its
+signed synthetic session, then calls M2 and M3 over HTTP. The browser uses
+runtime `/config.js` for the same-origin `/api` prefix. A1 profile/run
+state is ephemeral. A7–A9 supply production capabilities. See D-027.
+
 All requests/responses JSON (except SSE). Auth: `Authorization: Bearer <JWT>` on everything except `/auth/*`, `/health`, `/ready`. Errors use one shape (§21.3). Rate limits (Redis fixed window): 60 req/min per user, 10 run starts/min per user, 20 auth attempts/min per IP → `429` with `Retry-After`.
 
 | Method & path | Request | Response | Req ID |
@@ -836,7 +842,7 @@ flowchart LR
 ```
 
 - **Idempotent (M6i-2):** card id = `card_` + `sha1(canonical_url)[:8]`; upserts keyed by id; chunks keyed by `card_id#cN` and replaced when `content_hash` changes; re-running the same input adds 0 rows.
-- **Snapshot (ETH-6):** after each successful ingestion, `cards-*.jsonl.gz` is exported; the `seed` Job loads it so a fresh cluster has ≥ 1,500 cards without touching the internet.
+- **Snapshot (ETH-6):** operator export writes a checksummed `cards-*.jsonl.gz` with normalized provenance and vectors. The opt-in seed Job loads it so a fresh cluster has ≥ 1,500 cards without touching the internet.
 - **Volume target (M6i-3):** YC ≥ 1,000 + HN Show HN ≥ 500 + GitHub ≥ 300 → ≥ 1,800 cards from 3 sources.
 - On-demand ingestion (`POST /ingest` on M6) runs the same library code inline for small batches (deep search), so new evidence is searchable within the run.
 
@@ -854,7 +860,7 @@ flowchart LR
     F --> R["cross-encoder rerank<br/>(MiniLM-L6, ONNX) -> top-k"]
     R --> OUT["EvidenceItem[]<br/>evidence_id = card_x#cN, quote, source, url"]
 ```
-Filters are SQL `WHERE` clauses applied inside both CTEs (`published_at BETWEEN`, `source = ANY`, `niche_id = ANY`). Every result carries its `evidence_id`, so citations never lose the card id (AVOID-6).
+Filters are SQL `WHERE` clauses applied inside both CTEs (`published_at BETWEEN`, `source = ANY`, `niche_id = ANY`). Every result carries its `evidence_id`, so citations never lose the card id (AVOID-6). A4 ranks by RRF and optionally by cross-encoder, with the exposed score remaining clipped cosine similarity for M9 callers. Redis retrieval caching remains pending. See D-030.
 
 ### 9.3 Freshness, coverage and retrieval quality
 - `GET /stats`: cards per source/niche, median card age, % cards < 90 days per source, niches with < 10 cards (coverage holes), last ingestion per source (M6-5).
@@ -882,14 +888,15 @@ flowchart LR
     S --> OUT["{content, injection_flags, from_cache}<br/>+ trace record"]
 ```
 
-- **Allow-list (M5-2):** `config/sources.yaml` — `hacker-news.firebaseio.com`, `hn.algolia.com`, `api.github.com`, `yc-oss.github.io`, `api.producthunt.com`, `oauth.reddit.com`, `generativelanguage.googleapis.com` (LLM proxy only). Anything else → 403.
-- **User-Agent (ETH-2):** `IdeaValidatorBot/1.0 (+https://github.com/Zain-Shykh/idea-validator)`.
-- **Sanitiser (M5-6):** removes markup, scripts, styles, zero-width / Unicode tag characters, and wraps or removes lines matching instruction patterns (`ignore (all|previous) instructions`, `you are now`, `system prompt`, role markers like `assistant:`, `<|im_start|>`, "do not tell the user"). Flags are counted, stored on the card (`injection_flags`) and exported as `ideaval_injections_blocked_total{stage="m5"}`.
-- **LLM proxy (`POST /llm/chat`):** LiteLLM with model aliases from `config/llm-models.yaml`; per-provider concurrency + RPM limiter (Gemini free tier); response cache for `temperature = 0`; token/cost accounting returned to the caller and traced; enforces the run's token/cost budget (AO-2 "enforced in orchestrator **and** tool layer").
-- API keys (GitHub token, Gemini key, optional PH/Reddit) are mounted **only** into the `tools` pod.
+- Source rules in `config/sources.yaml` admit only the public HTTPS HN, GitHub and YC GET routes and query keys. Gemini is reachable only through the configured provider adapter. Product Hunt GraphQL and Reddit OAuth remain outside the active Scout source set.
+- M5 checks DNS answers and pins the HTTP connection to an approved public IP while validating HTTPS against the source hostname. It checks redirects against the same-host allow-list and robots rules. The stable User-Agent is `IdeaValidatorBot/1.0`.
+- The sanitizer preserves JSON shape and useful public text while dropping markup and instruction lines. The response retains provenance in `Content-Location` and reports flags. See setup §7 for the exact connector rules and cache policy.
+- LiteLLM resolves aliases from `config/llm-models.yaml`. Tools validates provider usage and charges its run ledger using the bundled pricing catalog. It returns a typed error if accounting is unavailable. The shared caller continues to report measured usage. See D-028.
 
 ### 10.2 Scouts (M4)
-One image, one entrypoint: `python -m scouts --source hn|github|yc|producthunt|reddit [--since …]`. Each source module: `discover()` (list ids/pages via M5), `normalise()` → `RawItem`, per-source page budget and rate (from `config/sources.yaml`), failure handling (per-item try/except, source-level circuit breaker after 5 consecutive failures, partial results kept, error counted in `ingestion_runs`). Scheduled via CronJobs (`scout-hn` every 6 h, `scout-github` daily, `scout-yc` weekly); on demand via the `scouts` Deployment `POST /scout` (deep search, U4).
+The Scout image runs `python -m scouts --source hn|github|yc [--since …]` in Jobs and serves `POST /scout` in the Deployment. Both share collection and normalization code, call only the internal M5 fetch route for public sources, and keep partial results under the page and time caps. The per-process circuit opens after five consecutive technical failures. HN runs every six hours, GitHub daily and YC weekly. See [setup](../setup.md#a3-scouts-and-the-a4-receiver) for the allowed routes and bounded schedules.
+
+A3 provides shared `RawItem` export and a disabled-by-default typed KB receiver client. A4 implements durable raw staging and the real `POST /ingest`. Scout counts successful Tools pages in the Z0 response and reports card IDs only from a successful receiver reply. See D-029.
 
 ---
 
@@ -900,7 +907,7 @@ One image, one entrypoint: `python -m scouts --source hn|github|yc|producthunt|r
 3. **Trend label (M7-3):** OLS slope over the last 12 months normalised by mean monthly volume: `rising` if slope > +5 %/month; `saturated` if size ≥ 75th percentile and slope ≤ +2 %/month; else `flat`.
 4. **Gaps (M7-4):** complaint-type chunks (Ask HN, GitHub feature-request issues, Reddit) are assigned to niches; a gap is a complaint cluster with low similarity to every product card summary in that niche. `gap.score = complaint_count × (1 − max_product_similarity)`. Gaps carry `evidence_ids` and feed M8 (ideation) and M9 (differentiation feature `gap_coverage`).
 5. **Profile match (`/niches/match`):** cosine(interests + skills text, niche centroid) × trend boost (rising 1.2, flat 1.0, saturated 0.8), plus niche-wish filter.
-6. Recompute after every ingestion (CronJob `analyst-recompute`, also triggered by M6i).
+6. A6 polls every fifteen minutes via `analyst-recompute` and supports an explicit refresh. Analyst publishes a versioned snapshot atomically and withholds stale results. See D-031.
 
 ---
 
@@ -1202,7 +1209,7 @@ flowchart TB
             d13["critic"]
             d14["agentops"]
         end
-        subgraph STS["StatefulSets + PVCs"]
+        subgraph STS["Persistent data stores and PVCs"]
             s1[("postgres (pgvector) PVC 5Gi")]
             s2[("redis PVC 1Gi")]
             p1[("PVC traces 1Gi")]
@@ -1243,6 +1250,8 @@ Initial resource plan (to be **replaced with measurements** from `kubectl top po
 
 Cluster: `minikube start -p idea-validator --cni=calico --cpus=6 --memory=7g --disk-size=30g` + addons `ingress`, `metrics-server`.
 
+In the A0 dev overlay, Postgres/pgvector and Redis use single-replica Deployments with `Recreate` and retained 5 GiB/1 GiB PVCs. The stateless workloads use the rolling-update standard above.
+
 ### 17.3 NetworkPolicy design (K8S-7, M5-7)
 
 ```mermaid
@@ -1265,7 +1274,7 @@ flowchart LR
     ALL["all pods"] -->|"allow DNS 53 to kube-system"| DNS["kube-dns"]
 ```
 
-Policies: `default-deny-all`, `allow-dns-egress`, `allow-ingress-controller` (→ ui, gateway), `ui-egress-gateway-only`, `allow-intra-namespace` (pods with label `tier=backend` ↔ each other and data stores), `tools-internet-egress` (pods `app=tools`). **Test (K8S-10):** `scripts/netpol_test.sh` runs `curl -m 5 https://api.github.com` from a `kb` pod (expect timeout) and from the `tools` pod (expect 200) and saves output to `docs/evidence/`.
+A0 policy resources are defined in `k8s/base/netpol-platform.yaml`. `default-deny-all` applies to ingress and egress. DNS permits TCP and UDP 53 to CoreDNS. Backend pods reach backend APIs on 8000 and the dedicated Postgres and Redis ports. UI needs `app=ui,tier=frontend` and reaches the gateway on 8000, plus DNS. The ingress controller reaches UI on 8080 and gateway on 8000. The `idea-validator.local` Ingress forwards `/api` intact to the A1 gateway, and `/` to the A1 UI. A2 owns the Tools internet exception and the live `scripts/netpol_test.sh` proof (K8S-10).
 
 ### 17.4 Configuration and secrets mapping
 | ConfigMap / Secret | Source | Consumers |
@@ -1277,8 +1286,8 @@ Policies: `default-deny-all`, `allow-dns-egress`, `allow-ingress-controller` (�
 | `rubrics` | `rubrics/*.yaml` | validators, scorer, agentops, orchestrator |
 | `prompts` | `prompts/*.md` | ideation, critic, validators, agentops, orchestrator |
 | `app-config` | literals (service URLs, log level, `LLM_BACKEND=gateway`) | all |
-| Secret `api-keys` | created by Jenkins/`scripts/create_secrets.sh` from `.env` | tools only |
-| Secret `db` / `jwt` / `redis` | same | profile, kb, analyst, agentops, gateway, orchestrator |
+| Secret `api-keys` | `scripts/create_secrets.sh` from `.env` | tools only (A2) |
+| Secret `db` / `jwt` / `redis` | same | A0: Postgres, AgentOps, Redis and Orchestrator. A1 and later: profile, KB, analyst and gateway as needed. |
 
 ---
 
@@ -1306,7 +1315,7 @@ flowchart LR
 ```
 
 - Docker build matrix discovers `services/*/Dockerfile` and `jobs/*/Dockerfile` automatically, so adding a service needs no workflow edit. Build context is the repo root (`docker build -f services/<svc>/Dockerfile .`) so images can install `libs/common`.
-- Jenkins runs in Docker (`jenkins/jenkins:lts-jdk21` + docker CLI + kubectl), joined to the `minikube` Docker network, kubeconfig and GHCR token as Jenkins credentials (JEN-3). Failure in any stage stops the pipeline (JEN-2); a failed `rollout status` triggers `rollout undo`.
+- A0 provides the Jenkins tooling image, SCM polling, a Secret file credential check for the dedicated cluster, and a SHA-tag preview. A10 adds GHCR credentials, deployment, rollback and nightly evaluation. See `docs/setup.md` §10.
 - Deliberate failing runs (SS-3, SS-4) are produced on throwaway branches and documented.
 
 ---

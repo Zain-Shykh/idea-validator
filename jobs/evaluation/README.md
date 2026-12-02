@@ -1,7 +1,9 @@
 # M13 jobs: evaluation, tuning, replay, drift
 
-> **There are no results yet.** No human labels, no real knowledge base, no hosted key. Everything
-> here is tested on fakes, and reports made from fake input are refused under `eval/results/`.
+> **There are no results yet.** Ahmad's labels and `resolved.csv` are missing and no full real run
+> has been made. Tests use fakes, except an opt-in one against the real Profile service
+> (`PROFILE_TEST_DATABASE_URL`). Reports made from fake input are refused under `eval/results/`.
+> Run real evaluations with `--store`: drift only leaves out the users listed in stored reports.
 > Owner runbook: [`docs/specs/Z10-evaluation-tuning.md`](../../docs/specs/Z10-evaluation-tuning.md) (C6).
 
 | Command | Needs | Does |

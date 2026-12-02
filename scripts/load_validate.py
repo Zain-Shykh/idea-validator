@@ -3,9 +3,10 @@
 
     ORCHESTRATOR_URL=... PROFILE_URL=... AGENTOPS_URL=... python scripts/load_validate.py -n 20
 
-The ideas are those of ``eval/labelled``, repeated as needed. Every run has its own user, so no
-verdict comes from the cache; the users start with ``u_eval_``, which keeps them out of the drift
-report. Questions get a non-answer and approvals are declined, as in ``run_eval.py``.
+The ideas are those of ``eval/labelled``, repeated as needed. Every run registers its own user
+(``eval-load_*@eval.invalid``), so no verdict comes from the cache. The drift report does not
+leave these users out: reset the M13 data afterwards (spec Z11 C6 step 3). Questions get a
+non-answer and approvals are declined, as in ``run_eval.py``.
 
 Exit code 0: every run completed with a verdict; 1: at least one did not; 2: nothing was run.
 A report with ``"stand_in": true`` was made against ``scripts/standins``: it is no result.

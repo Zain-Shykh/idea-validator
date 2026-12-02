@@ -102,6 +102,12 @@ class IndexRepository:
                 }
             )
 
+    def report_metrics(self, kind: str) -> list[dict[str, Any]]:
+        """The metrics of every stored report of one kind."""
+        query = select(EvalRun.metrics).where(EvalRun.kind == kind)
+        with Session(self.engine) as session:
+            return list(session.scalars(query))
+
     def ping(self) -> bool:
         """Reachable and migrated."""
         with Session(self.engine) as session:

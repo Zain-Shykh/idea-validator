@@ -9,7 +9,7 @@ An interactive **multi-agent system that helps a student choose a project**. It 
 
 Semester project for **CS4032 Software Construction and Development** (FAST-NUCES) by **Zain** and **Ahmad**.
 
-**Status:** shared contracts (Z0) and the seven AI-core services are built. The Verdict Engine (Z2, rules in [`config/verdict.yaml`](config/verdict.yaml)), AgentOps (Z3), the scorer (Z4, base model), the validators (Z5), the critic (Z6), ideation and the orchestrator's Discover, Validate, challenge and what-if workflows (Z7, Z8) are real. The Profile service, Knowledge Base, niche analyst, scouts, tool layer and gateway are not built yet, so runs only work against the fakes in the tests (setup in [`docs/setup.md`](docs/setup.md) §7). Progress: [`docs/checklist.md`](docs/checklist.md).
+**Status:** Z0–Z8 supply shared contracts and the seven AI-core services. A1 adds seven dev skeletons and a Validate demo through the real Orchestrator and Verdict Engine. The demo uses an empty evidence index and ephemeral Profile state. Later phases supply provider access, real data, auth and the full UI. [Project checklist](docs/checklist.md)
 
 ---
 
@@ -54,25 +54,31 @@ pip install -e libs/common      # shared contracts package
 cp .env.example .env            # add GEMINI_API_KEY, GITHUB_TOKEN, passwords
 
 # 2. Local development (Docker Compose)
-docker compose up --build       # today: orchestrator :8003, ideation..agentops :8008-8013 (UI :5173 and API :8001 after A1)
+scripts/smoke_a1.sh             # builds and checks the isolated Validate demo
 
 # 3. Kubernetes
 minikube start -p idea-validator --cni=calico --cpus=6 --memory=7g
 minikube -p idea-validator addons enable ingress && minikube -p idea-validator addons enable metrics-server
-# scripts/create_secrets.sh     # from .env (after A0)
+kubectl config use-context idea-validator
+test "$(kubectl config current-context)" = idea-validator &&
+  kubectl --context idea-validator apply -f k8s/base/namespace.yaml &&
+  scripts/create_secrets.sh idea-validator .env
 # until images are on GHCR, build and load them first: docs/setup.md §6
-kubectl apply -k k8s/overlays/dev
-kubectl get pods -n idea-validator
-# open http://$(minikube -p idea-validator ip)/   (after A0/A1: Ingress and UI)
+test "$(kubectl config current-context)" = idea-validator &&
+  kubectl --context idea-validator apply -k k8s/overlays/dev
+kubectl --context idea-validator get pods -n idea-validator
+# map idea-validator.local to the Minikube IP, then run the S2 steps in docs/setup.md §6
 ```
 
 Checks: `ruff check . && ruff format --check . && mypy libs services jobs/finetune jobs/evaluation` · `python scripts/check_registry.py` (a changed rubric, prompt, budget or verdict rule needs a new version, then `--update`) · after a contract change `python -m common.contracts.export`, verified by `--check`.
 
 Tests: `pytest -q` (unit + contract) · `pytest -m integration` (needs `docker compose up -d postgres redis`; the AgentOps tests also need `AGENTOPS_TEST_DATABASE_URL`, docs/setup.md §5) · UI: `cd services/ui && npm test`.
 
-Evaluation, verdict tuning, run replay and drift: [`jobs/evaluation/README.md`](jobs/evaluation/README.md). No human labels or results exist yet.
+Evaluation, verdict tuning, run replay and drift: [`jobs/evaluation/README.md`](jobs/evaluation/README.md). No evaluation results exist yet.
 
-Fine-tuning the scorer (data scripts, Colab notebook, comparison): [`jobs/finetune/README.md`](jobs/finetune/README.md). No data or tuned model exists yet.
+Fine-tuning the scorer (data scripts, Colab notebook, comparison): [`jobs/finetune/README.md`](jobs/finetune/README.md). The test labels were proposed by an AI and approved by both of us; the tuned model is trained, compared and released, but not yet served.
+
+For Scout sources, a bounded live sample, scheduled Job verification and the A4 receiver, see [A3 Scouts setup](docs/setup.md#a3-scouts-and-the-a4-receiver).
 
 ## Repository layout
 
@@ -98,14 +104,14 @@ data/snapshots/  card data snapshot                 scripts/            helper s
 | [`docs/decisions/`](docs/decisions/) | Design decision records |
 | [`docs/decisions.md`](docs/decisions.md) | Running log of implementation decisions |
 | [`docs/work-distribution.md`](docs/work-distribution.md) | Who owns what, parallel tracks, sync points |
-| [`docs/implementation-plan-zain.md`](docs/implementation-plan-zain.md) | Zain's phases (Ahmad's: `docs/implementation-plan-ahmad.md`) |
+| [Zain’s implementation plan](docs/implementation-plan-zain.md) and [Ahmad’s implementation plan](docs/implementation-plan-ahmad.md) | Phase scope and progress |
 | [`docs/workflow.md`](docs/workflow.md) | Spec-driven workflow, branches, PRs, headless sessions |
 | [`docs/specs/`](docs/specs/) | One spec + plan + test report per phase |
 | [`docs/checklist.md`](docs/checklist.md) | Requirement progress |
 | [`docs/conventions.md`](docs/conventions.md) | Code, test, Docker, K8s conventions |
 | [`docs/setup.md`](docs/setup.md) | Machine setup |
 | [`docs/ai-usage-log.md`](docs/ai-usage-log.md) | AI-usage log |
-| [`docs/report/`](docs/report/), [`docs/evidence/`](docs/evidence/) | Final report, screenshots and measurements |
+| [Working report](docs/report/report.pdf), [submission evidence](docs/report/evidence-status.md) | Report draft, screenshots and remaining acceptance gates |
 
 ## Contributing
 

@@ -8,7 +8,8 @@ from typing import Literal
 from pydantic import Field
 
 from common.contracts.base import ContractModel, NonEmptyStr
-from common.contracts.core import IdeaInput
+from common.contracts.core import Compute, Goal, IdeaInput, Verdict
+from common.contracts.profile import Idea, IdeaVersion
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
@@ -47,3 +48,21 @@ class RunAccepted(ContractModel):
     run_id: NonEmptyStr
     idea_id: str | None = None
     version: int | None = Field(default=None, ge=1)
+
+
+class ProfileUpdate(ContractModel):
+    skills: list[NonEmptyStr] = Field(max_length=100)
+    hours_per_week: int = Field(ge=0, le=168)
+    weeks_available: int = Field(ge=1)
+    team_size: int = Field(ge=1)
+    compute: Compute
+    goal: Goal
+    interests: list[NonEmptyStr] = Field(max_length=100)
+
+
+class IdeaWithVerdict(Idea):
+    latest_verdict: Verdict | None = None
+
+
+class IdeaVersionWithVerdict(IdeaVersion):
+    verdict: Verdict | None = None

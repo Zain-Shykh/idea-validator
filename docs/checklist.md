@@ -7,29 +7,29 @@
 
 | Owner | Rows | Done | Partial |
 |-------|-----:|-----:|--------:|
-| Zain | 89 | 68 | 20 |
-| Ahmad | 77 | 0 | 0 |
-| Both | 54 | 0 | 34 |
-| **Total** | **220** | **68** | **54** |
+| Zain | 89 | 76 | 12 |
+| Ahmad | 77 | 44 | 24 |
+| Both | 54 | 8 | 34 |
+| **Total** | **220** | **128** | **70** |
 
-_Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounted from the rows)._
+_Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-034). A4 corpus and clean/repeat seed verified locally. Live Calico and full S3 acceptance remain pending._
 
 ## Phase completion
 
 | Zain phase | Done | Ahmad phase | Done |
 |-----------|------|-------------|------|
-| Z0 contracts | [ ] | A0 platform bootstrap | [ ] |
-| Z1 skeleton | [ ] | A1 skeleton | [ ] |
-| Z2 verdict | [ ] | A2 tool layer | [ ] |
-| Z3 rubrics+agentops | [ ] | A3 scouts | [ ] |
+| Z0 contracts | [ ] | A0 platform bootstrap | [~] |
+| Z1 skeleton | [ ] | A1 skeleton | [~] |
+| Z2 verdict | [ ] | A2 tool layer | [~] |
+| Z3 rubrics+agentops | [ ] | A3 scouts | [~] |
 | Z4 scorer | [ ] | A4 kb+ingestion | [ ] |
 | Z5 validators | [ ] | A5 retrieval eval | [ ] |
-| Z6 critic | [ ] | A6 niche analyst | [ ] |
+| Z6 critic | [ ] | A6 niche analyst | [~] |
 | Z7 orchestrator validate | [ ] | A7 profile/cache | [ ] |
-| Z8 ideation+discover | [ ] | A8 gateway | [ ] |
-| Z9 fine-tuning | [ ] | A9 ui | [ ] |
+| Z8 ideation+discover | [ ] | A8 gateway | [~] |
+| Z9 fine-tuning | [ ] | A9 ui | [~] |
 | Z10 eval+tuning | [ ] | A10 delivery hardening | [ ] |
-| Z11 integration | [ ] | A11 report | [ ] |
+| Z11 integration | [ ] | A11 report | [~] |
 | Z12 report | [ ] | — |  |
 
 ## General rules
@@ -41,9 +41,9 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 | [ ] | GEN-3 | Data only via official APIs / allowed pages; robots.txt; no private data | Ahmad | A2, A3 | |
 | [ ] | GEN-4 | No keys/passwords committed; .env.example names only | Both | all | |
 | [ ] | GEN-5 | Uses GitHub, Actions, Jenkins, Docker, K8s, RAG, fine-tuning, AgenticOps | Both | all | |
-| [~] | GEN-6 | Whole system on Kubernetes, one container per module | Both | Z1, A1, A10 | Z1: Zain's 7 services, one image each, all Ready on minikube (spec Z1 C3); A1, A10 pending |
+| [~] | GEN-6 | Whole system on Kubernetes, one container per module | Both | Z1, A1, A10 | Seven A1 deployments and services render with Z1. Full live S2 is pending. |
 | [x] | GEN-7 | Schemas defined once (Pydantic), validated in/out, schema files in repo | Zain | Z0 | `libs/common/src/common/contracts/`, `libs/common/schemas/`, `test_contracts.py`, `test_export.py`; each service validates with these from Z1 |
-| [~] | GEN-8 | /health and /ready on every service | Both | Z1, A1 | Z0: `common.service.create_app` (`test_service.py`); Z1: Zain's 7 services (`services/*/tests`, compose + cluster smoke); A1 pending |
+| [~] | GEN-8 | /health and /ready on every service | Both | Z1, A1 | Common probes plus the UI image probes. Direct API tests and the isolated nine-service smoke passed. Full S2 is pending. |
 | [~] | GEN-9 | Settings via env/ConfigMaps; no hard-coded localhost | Both | all | Z0: settings from env, no URL defaults (`test_settings.py`, `test_package_has_no_localhost`) |
 
 ## User capabilities
@@ -58,7 +58,7 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 | [~] | U6 | Verdict card: verdict, gates, six scores + evidence links, weights, confidence, stability | Both | Z2, A9 | Z2 card; Z7 stores and publishes it with evidence ids (`test_validate.py::test_happy_path`); UI A9 |
 | [~] | U7 | What would make this GO: concrete changes, apply one, v2 computed by engine | Both | Z2, Z8, A9 | Z8: proposals from M11, apply makes v+1 and a new Validate run (`services/orchestrator/tests/unit/test_whatif.py`); UI A9 |
 | [~] | U8 | Challenge a claim: critic defends or removes | Both | Z6, Z8, A9 | Z8: defended or removed, M11 recomputes (`services/orchestrator/tests/unit/test_challenge.py`, `eval/behaviour/test_discover.py` with real M12 and M11); UI A9 |
-| [ ] | U9 | History, versions, compare two ideas on six dimensions | Ahmad | A7, A9 | |
+| [~] | U9 | History, versions, compare two ideas on six dimensions | Ahmad | A7, A9 | A7 owner-scoped history, versions and comparison verified. UI remains A9. |
 | [~] | U10 | INSUFFICIENT EVIDENCE card says what was missing, does not guess | Both | Z2, A9 | Z2 `missing`; Z7 carries it through a declined deep search (`test_budget.py`); UI A9 |
 
 ## Workflows
@@ -72,25 +72,25 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M1-1 | UI: chat, live progress, verdict card, approval prompt, history (+profile, compare, challenge, what-if, ops page) | Ahmad | A9 | |
-| [ ] | M1-2 | API address set at runtime | Ahmad | A9 | |
-| [ ] | M1-3 | Login | Ahmad | A8 | |
-| [ ] | M1-4 | Rate limits | Ahmad | A8 | |
-| [ ] | M1-5 | Input validation | Ahmad | A8 | |
-| [ ] | M1-6 | UI component tests | Ahmad | A9 | |
-| [ ] | M1-7 | Gateway is the only entrance; browser never calls models/scouts | Ahmad | A8, A10 | |
-| [ ] | M1-8 | All public endpoints API-P1..P8 | Ahmad | A8 | |
+| [x] | M1-1 | UI: chat, live progress, verdict card, approval prompt, history (+profile, compare, challenge, what-if, ops page) | Ahmad | A9 | A9 UI component, runtime config and build checks. |
+| [x] | M1-2 | API address set at runtime | Ahmad | A9 | A9 UI component, runtime config and build checks. |
+| [x] | M1-3 | Login | Ahmad | A8 | A8 real Profile registration and JWT tests |
+| [x] | M1-4 | Rate limits | Ahmad | A8 | A8 real Redis request windows, Retry-After and outage handling |
+| [x] | M1-5 | Input validation | Ahmad | A8 | A8 typed public route requests and shared errors |
+| [x] | M1-6 | UI component tests | Ahmad | A9 | A9 UI component, runtime config and build checks. |
+| [~] | M1-7 | Gateway is the only entrance; browser never calls models/scouts | Ahmad | A8, A10 | A8 renders UI and Gateway Ingress backends only. Calico runtime pending. |
+| [x] | M1-8 | All public endpoints API-P1..P8 | Ahmad | A8 | A8 route and integration coverage for API-P1–P8 |
 
 ## M2 Profile, Session and Cache
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M2-1 | Postgres: users, profiles, ideas, versions, runs | Ahmad | A7 | |
-| [ ] | M2-2 | Redis cache for verdicts and retrieval with TTL | Ahmad | A7, A4 | |
-| [ ] | M2-3 | Migrations | Ahmad | A7 | |
-| [~] | M2-4 | Cache keys include profile + rubric versions | Both | Z0, Z7, A7 | Z0 `verdict_key`; Z7 builds it with all versions (`test_cache.py`); M2 storage A7 |
-| [~] | M2-5 | Cache hits visible | Both | Z3, Z7, A9 | Z3 metrics; Z7 `cache_hit` events, trace records and `from_cache` (`test_cache.py`); M2 and UI badge later |
-| [ ] | M2-6 | Layered backend (routes, services, repositories) | Ahmad | A7 | |
+| [x] | M2-1 | Postgres: users, profiles, ideas, versions, runs | Ahmad | A7 | A7 PostgreSQL integration, checkpoint and restart proof |
+| [~] | M2-2 | Redis cache for verdicts and retrieval with TTL | Ahmad | A7, A4 | A7 verdict TTL/expiry verified. Retrieval cache pending. |
+| [x] | M2-3 | Migrations | Ahmad | A7 | A7 Alembic migration, repeat upgrade and KB/Ops coexistence |
+| [x] | M2-4 | Cache keys include profile + rubric versions | Both | Z0, Z7, A7 | Z0 key isolation for every input, A7 real Redis version misses |
+| [~] | M2-5 | Cache hits visible | Both | Z3, Z7, A9 | M3 cache-hit event and A7 Profile counters verified. UI badge remains A9. |
+| [x] | M2-6 | Layered backend (routes, services, repositories) | Ahmad | A7 | A7 internal routes, service rules and PostgreSQL repository |
 
 ## M3 Orchestrator
 
@@ -107,48 +107,48 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M4-1 | ≥ 3 sources | Ahmad | A3 | |
-| [ ] | M4-2 | Scheduled (CronJob) and on demand | Ahmad | A3 | |
-| [ ] | M4-3 | Per-source rate limits and failure handling | Ahmad | A3 | |
-| [ ] | M4-4 | Internet only through M5 | Ahmad | A3, A2 | |
+| [x] | M4-1 | ≥ 3 sources | Ahmad | A3 | A4 seeded and searched normalized evidence from HN, GitHub and YC. |
+| [~] | M4-2 | Scheduled (CronJob) and on demand | Ahmad | A3 | Real on-demand path, all three packaged Job commands and strict dev render verified. Live Calico Job pending. |
+| [x] | M4-3 | Per-source rate limits and failure handling | Ahmad | A3 | Scout tests cover page caps, 402 stop, 429 retry and defer, 451 denial and five-failure circuit. |
+| [~] | M4-4 | Internet only through M5 | Ahmad | A3, A2 | Real caller fixture traverses Scouts and Tools. CronJobs lack the Tools egress selector. Live Calico pending. |
 
 ## M5 Tool Layer
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M5-1 | Connectors | Ahmad | A2 | |
-| [ ] | M5-2 | Domain allow-list | Ahmad | A2 | |
-| [ ] | M5-3 | Rate limits | Ahmad | A2 | |
-| [ ] | M5-4 | robots.txt | Ahmad | A2 | |
-| [ ] | M5-5 | Cache | Ahmad | A2 | |
-| [ ] | M5-6 | Sanitiser stripping instructions aimed at models | Ahmad | A2 | |
-| [ ] | M5-7 | NetworkPolicy: only M5 reaches the internet | Ahmad | A2, A10 | |
-| [ ] | M5-8 | POST /fetch | Ahmad | A2 | |
+| [~] | M5-1 | Connectors | Ahmad | A2 | A2 public HN, GitHub and YC routes configured. Optional GraphQL and OAuth deferred to A3. |
+| [x] | M5-2 | Domain allow-list | Ahmad | A2 | Allow-list, DNS pinning, private address refusal and redirect fixtures in test_tools_a2.py. |
+| [x] | M5-3 | Rate limits | Ahmad | A2 | Per-host rate and GitHub hourly limits, provider RPM and concurrency. Rate fixtures passed. |
+| [x] | M5-4 | robots.txt | Ahmad | A2 | YC robots policy, deny/unavailable handling and redirect-cache recheck passed in fixtures. |
+| [x] | M5-5 | Cache | Ahmad | A2 | Separate fetch and zero-temperature LLM caches, cache identity and zero-work accounting tested. |
+| [x] | M5-6 | Sanitiser stripping instructions aimed at models | Ahmad | A2 | Preserves legitimate structured source text while removing markup and instruction patterns. Fixture verified. |
+| [~] | M5-7 | NetworkPolicy: only M5 reaches the internet | Ahmad | A2, A10 | Scoped Tools egress validated in rendered YAML. Live Calico proof pending. |
+| [x] | M5-8 | POST /fetch | Ahmad | A2 | Live approved Firebase returned 200 via M5. Contract and failure behavior covered by fixtures. |
 
 ## M6 Knowledge Base / M6i Ingestion
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M6-1 | Searchable memory; source of every evidence | Ahmad | A4 | |
-| [ ] | M6-2 | Hybrid search with reranking | Ahmad | A4 | |
-| [ ] | M6-3 | Filters by date, source, niche | Ahmad | A4 | |
-| [ ] | M6-4 | Card ids for citations | Ahmad | A4 | |
-| [ ] | M6-5 | Freshness and coverage tracking | Ahmad | A4 | |
+| [x] | M6-1 | Searchable memory; source of every evidence | Ahmad | A4 | Disposable pgvector and seeded corpus. Provenance and citation tests. |
+| [x] | M6-2 | Hybrid search with reranking | Ahmad | A4 | Keyword and cosine top 50, reciprocal-rank fusion and CPU MiniLM reranker. |
+| [x] | M6-3 | Filters by date, source, niche | Ahmad | A4 | Combined date/source/niche filter tested against pgvector. |
+| [x] | M6-4 | Card ids for citations | Ahmad | A4 | Stable card and chunk IDs verified on seed and replay. |
+| [x] | M6-5 | Freshness and coverage tracking | Ahmad | A4 | Source and niche counts, known-date freshness, actual last ingestion and index version. |
 | [ ] | M6-6 | Retrieval quality on ≥ 20 hand-written queries | Ahmad | A5 | |
-| [ ] | M6-7 | POST /search | Ahmad | A4 | |
-| [ ] | M6i-1 | Dedupe, chunk, embed, index | Ahmad | A4 | |
-| [ ] | M6i-2 | Repeatable without duplicates | Ahmad | A4 | |
-| [ ] | M6i-3 | ≥ 1,500 cards from ≥ 3 sources | Ahmad | A4 | |
-| [ ] | M6i-4 | ingestion_runs recorded | Ahmad | A4 | |
+| [x] | M6-7 | POST /search | Ahmad | A4 | Typed real M3 search client and 0–1 similarity. |
+| [x] | M6i-1 | Dedupe, chunk, embed, index | Ahmad | A4 | 1,648 unique cards and 2,296 real embedded chunks. |
+| [x] | M6i-2 | Repeatable without duplicates | Ahmad | A4 | Transactional replay/conflict tests and zero growth on snapshot repeat seed. |
+| [x] | M6i-3 | ≥ 1,500 cards from ≥ 3 sources | Ahmad | A4 | Local corpus has 658 HN, 376 GitHub and 614 YC cards. |
+| [x] | M6i-4 | ingestion_runs recorded | Ahmad | A4 | Committed ingestion_runs receipts verified across app restart. |
 
 ## M7 Niche and Trend Analyst
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M7-1 | Named niches (clustering) | Ahmad | A6 | |
-| [ ] | M7-2 | Monthly time series | Ahmad | A6 | |
-| [ ] | M7-3 | Rising / flat / saturated | Ahmad | A6 | |
-| [ ] | M7-4 | Gaps list feeding M8 and M9 | Ahmad | A6 | |
+| [x] | M7-1 | Named niches (clustering) | Ahmad | A6 | Seeded deterministic recompute produced 35 niches. |
+| [x] | M7-2 | Monthly time series | Ahmad | A6 | Twelve complete upstream-date months checked through M3 Peers. |
+| [x] | M7-3 | Rising / flat / saturated | Ahmad | A6 | Threshold and sparse-history fixtures passed. |
+| [x] | M7-4 | Gaps list feeding M8 and M9 | Ahmad | A6 | 75 candidate gaps and 85 resolved KB citations; actual Discover step checked. |
 
 ## M8 Idea Generator
 
@@ -176,9 +176,9 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 | [~] | M10-1 | Fine-tuned 1B–3B (LoRA/QLoRA) in own container | Zain | Z4, Z9 | Z4: own container serving the base model. Z9: switch to `scorer-lora@v1` prepared; no tuned weights; Z11: base model served on the cluster from the import path |
 | [x] | M10-2 | POST /score, /health, /ready | Zain | Z4 | Z4: `services/scorer`, `test_api.py`; probes green on minikube |
 | [x] | M10-3 | Schema validation, retry once, hosted fallback logged | Zain | Z4 | Z4: `eval/behaviour/test_scorer_cassettes.py` (live hosted call not verified: no key, M5 not built) |
-| [~] | M10-4 | Comparison base vs fine-tuned vs hosted | Zain | Z9 | Z9: `evaluate.py`; no results |
-| [~] | M10-5 | No weights in git; requests/limits measured | Zain | Z9, Z11 | Z4: base model measured (spec Z4 C4). Z9: no-weights check (`test_packaging.py`); tuned weights not published; final limits Z11 |
-| [~] | M10t-1 | Data, scripts, documented commands in repo | Zain | Z9 | Z9: scripts and documented commands in `jobs/finetune/`; data not produced |
+| [x] | M10-4 | Comparison base vs fine-tuned vs hosted | Zain | Z9 | Z9: `evaluate.py`; three-model run (`eval/results/finetune-comparison.md`) on AI-checked labels. Z9-28: labels approved by both |
+| [~] | M10-5 | No weights in git; requests/limits measured | Zain | Z9, Z11 | Z4: base model measured (spec Z4 C4). Z9: no-weights check (`test_packaging.py`); tuned weights published as a release asset, not in git ([release](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1)); final limits Z11 |
+| [x] | M10t-1 | Data, scripts, documented commands in repo | Zain | Z9 | Z9: data, split and scripts in `jobs/finetune/`; documented commands. Test labels are AI-checked (Z9-23) |
 
 ## M11 Verdict Engine
 
@@ -214,10 +214,10 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | M14-1 | Protected main + PRs | Ahmad | A0 | |
-| [ ] | M14-2 | GitHub Actions on every PR | Ahmad | A0 | |
-| [ ] | M14-3 | Jenkins for delivery | Ahmad | A0, A10 | |
-| [ ] | M14-4 | One Docker image per module | Both | Z1, A1 | |
+| [~] | M14-1 | Protected main + PRs | Ahmad | A0 | Branch reports protected. Admin confirmation of the required checks and review settings is pending. |
+| [~] | M14-2 | GitHub Actions on every PR | Ahmad | A0 | `.github/workflows/pr-checks.yml` passes actionlint. Hosted run evidence is tracked in the A0 PR. |
+| [~] | M14-3 | Jenkins for delivery | Ahmad | A0, A10 | `ci/jenkins/Dockerfile` builds. The polling skeleton is in `Jenkinsfile`. Live delivery awaits Jenkins setup and A10. |
+| [~] | M14-4 | One Docker image per module | Both | Z1, A1 | A1 adds seven separate source images. Discovery now lists 14. See A1 PR for hosted builds. |
 | [ ] | M14-5 | Full K8s deployment with rollout and rollback | Ahmad | A10 | |
 
 ## Data contracts
@@ -230,29 +230,29 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 | [x] | DATA-4 | Dimension score schema | Zain | Z0 | `test_contracts.py::test_guide_example_validates` |
 | [x] | DATA-5 | Verdict schema (+missing, gate_details, flips) | Zain | Z0, Z2 | `test_contracts.py::test_guide_example_validates` |
 | [x] | DATA-6 | Trace record schema | Zain | Z0 | `test_contracts.py::test_guide_example_validates` |
-| [~] | DATA-7 | Fine-tuning JSONL format | Zain | Z9 | Z0: schema. Z9: builder writes it (`test_build_dataset.py`); no data yet |
+| [x] | DATA-7 | Fine-tuning JSONL format | Zain | Z9 | Z0: schema. Z9: `jobs/finetune/data/all.jsonl`, 402 rows (`test_build_dataset.py`, `test_committed_data.py`) |
 | [x] | DATA-8 | Rubric files: anchors 0–5 + example per level | Zain | Z3 | `rubrics/*.yaml`, `test_registry.py::test_repo_rubrics_are_complete` |
-| [ ] | DATA-9 | Storage model (app, kb, ops, Redis, files) | Both | A4, A7, Z3 | |
+| [~] | DATA-9 | Storage model (app, kb, ops, Redis, files) | Both | A4, A7, Z3 | A7 app and Redis, A4 KB and Z3 Ops. Cluster runtime verification pending. |
 
 ## API
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | API-P1 | POST /auth/register, /auth/login | Ahmad | A8 | |
-| [ ] | API-P2 | GET, PUT /profile | Ahmad | A8 | |
-| [ ] | API-P3 | POST /discover, /validate | Both | A8, Z7 | |
-| [~] | API-P4 | GET /runs/{id}, /runs/{id}/events (SSE) | Both | A8, Z7 | Z7: M3 `GET /runs/{id}` and the event stream; gateway and SSE A8 |
-| [~] | API-P5 | POST /runs/{id}/answer, /approve | Both | A8, Z7 | Z7: M3 answer and approve (`test_api.py`); gateway A8 |
-| [~] | API-P6 | POST /ideas/{id}/challenge, /whatif | Both | A8, Z8 | Z8: M3 side (`test_challenge.py`, `test_whatif.py`); gateway A8 |
-| [ ] | API-P7 | GET /ideas, /ideas/{id}/versions, /compare | Ahmad | A7, A8 | |
-| [~] | API-P8 | GET /metrics | Both | Z0, A8 | Z0: `/metrics` in `create_app`; gateway in A8 |
-| [ ] | API-I1 | M5 POST /fetch | Ahmad | A2 | |
-| [ ] | API-I2 | M6 POST /search | Ahmad | A4 | |
+| [x] | API-P1 | POST /auth/register, /auth/login | Ahmad | A8 | A8 public registration and login against A7 |
+| [x] | API-P2 | GET, PUT /profile | Ahmad | A8 | A8 scoped read and versioned update against A7 |
+| [x] | API-P3 | POST /discover, /validate | Both | A8, Z7 | A8 starts real M3 Validate and Discover in integration |
+| [x] | API-P4 | GET /runs/{id}, /runs/{id}/events (SSE) | Both | A8, Z7 | A8 owned run status and real Redis SSE replay/live delivery |
+| [x] | API-P5 | POST /runs/{id}/answer, /approve | Both | A8, Z7 | A8 action forwarding, 202 success and real M3 state conflict |
+| [x] | API-P6 | POST /ideas/{id}/challenge, /whatif | Both | A8, Z8 | A8 real M3 challenge and proposal apply |
+| [x] | API-P7 | GET /ideas, /ideas/{id}/versions, /compare | Ahmad | A7, A8 | A8 public history, verdict versions and comparison against A7 |
+| [x] | API-P8 | GET /metrics | Both | Z0, A8 | A8 authenticated public Prometheus endpoint |
+| [x] | API-I1 | M5 POST /fetch | Ahmad | A2 | Typed POST /fetch with source policy, sanitisation and Content-Location. |
+| [x] | API-I2 | M6 POST /search | Ahmad | A4 | Real M3 and M9 client coverage against pgvector. |
 | [x] | API-I3 | M10 POST /score | Zain | Z4 | Z4: `POST /score`, spec Z4 C3 |
 | [x] | API-I4 | M11 POST /verdict, /whatif | Zain | Z2 | `test_api.py` |
 | [x] | API-I5 | M12 POST /check | Zain | Z6 | Z6: `services/critic/tests/unit/test_api.py` |
 | [x] | API-I6 | M13 POST /trace, GET /runs/{id}/trace | Zain | Z3 | `test_trace.py`, minikube smoke (spec Z3 C3) |
-| [~] | API-I7 | /health, /ready everywhere | Both | Z1, A1 | Z0: `/health`, `/ready` in `create_app`; services in Z1, A1 |
+| [~] | API-I7 | /health, /ready everywhere | Both | Z1, A1 | A1 endpoint probes verified in Python and the Compose smoke. Full S2 is pending. |
 
 ## Verdict rules
 
@@ -283,23 +283,23 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [x] | FT-1 | Cheaper/faster/consistent goal stated | Zain | Z9 | Z9: `jobs/finetune/README.md`, spec Z9 A1 |
-| [~] | FT-2 | ≥ 300 examples, all dims, all levels | Zain | Z9 | Z9: sampling and stratified assembly (`test_build_dataset.py`); no data yet (spec Z9 C6) |
-| [~] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: drafting and terminal review (`test_draft_labels.py`, `test_review.py`); no drafts or hand checks yet |
-| [~] | FT-4 | Split by idea; no labelled-set ideas in training | Zain | Z9 | Z9: split and leakage assertions (`test_split.py`); not run on real data |
-| [~] | FT-5 | JSONL messages format | Zain | Z9 | Z9: rows validate as `FineTuneExample` and equal the served prompt (`test_build_dataset.py`); no data file yet |
-| [~] | FT-6 | LoRA/QLoRA 1B–3B on free GPU; settings recorded | Zain | Z9 | Z9: `train_config.yaml`, `train.ipynb` (stub libraries only); no GPU run, no loss curves |
-| [~] | FT-7 | Merge, GGUF, served behind /score; validate/retry/fallback | Zain | Z4, Z9 | Z4: GGUF served behind `/score` with validate/retry/fallback. Z9: export steps and `k8s-lora` component; no tuned model yet |
-| [~] | FT-8 | Comparison table (MAE, within-1, valid JSON, real ids, latency, cost) + failure case | Zain | Z9 | Z9: `evaluate.py` (`test_evaluate.py`); no comparison run, no failure case |
+| [x] | FT-2 | ≥ 300 examples, all dims, all levels | Zain | Z9 | Z9: 402 rows from the real KB, all dimensions and levels overall (`data/report.json`); gaps per dimension in spec Z9 C4 |
+| [x] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: 497 drafts by `gemini-flash-lite-latest` (Z9-21); 62 rows **AI-checked, not hand-checked** (Z9-23, D-033). The hand-check requirement is not met. Z9-28: Zain (40) and Ahmad (22) approved the AI proposals (`checked.csv`) |
+| [x] | FT-4 | Split by idea; no labelled-set ideas in training | Zain | Z9 | Z9: real split 293 train / 38 val / 62 test by idea; leakage assertions pass on the committed files (`test_committed_data.py`) |
+| [x] | FT-5 | JSONL messages format | Zain | Z9 | Z9: `all.jsonl` rows validate as `FineTuneExample` and equal the served prompt (`test_build_dataset.py`) |
+| [x] | FT-6 | LoRA/QLoRA 1B–3B on free GPU; settings recorded | Zain | Z9 | Z9: real QLoRA run on a free Colab T4, 2 epochs (Z9-24); settings and loss curves in `eval/results/finetune-train-log.json`; validation loss 1.130 → 0.852 (38 unchecked drafts) |
+| [~] | FT-7 | Merge, GGUF, served behind /score; validate/retry/fallback | Zain | Z4, Z9 | Z4: GGUF served behind `/score` with validate/retry/fallback. Z9: tuned model merged and quantised to Q4_K_M, published ([release](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1)); not yet served |
+| [x] | FT-8 | Comparison table (MAE, within-1, valid JSON, real ids, latency, cost) + failure case | Zain | Z9 | Z9: `eval/results/finetune-comparison.md` (Z9-27); failure explanation drafted by AI, approved by both (Z9-29) |
 
 ## AgenticOps
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [x] | AO-1 | Tracing under one run id + replay command | Zain | Z3, Z7, Z10 | Z0 client; Z3 storage; Z7 M3 tracing; Z10 replay (`agentops.replay`, `test_replay.py`, `test_replay_edges.py`; Validate runs, D-022) |
-| [~] | AO-2 | Budgets (tokens, pages, steps, cost) in orchestrator and tool layer | Both | Z7, A2 | Z3 caps; Z7 orchestrator enforcement (`test_budget.py`); tool layer A2 |
+| [~] | AO-2 | Budgets (tokens, pages, steps, cost) in orchestrator and tool layer | Both | Z7, A2 | Z7 enforcement plus A2 page/step/token/cost reservations. Workflow and approval context remain a cross-owner follow-up. |
 | [~] | AO-3 | Prompt and rubric registry; verdict records versions | Zain | Z3 | Z3: registry + version check; versions on verdicts since Z2; Z10 gives the evaluation a version bump needs, not run yet |
 | [~] | AO-4 | Evaluation harness (agreement, confusion matrix, behaviour) as K8s Job + nightly Jenkins | Both | Z10, A10 | Z10: harness, behaviour checks, `k8s/base/eval-job.yaml`, `scripts/check_eval.sh` (`test_run_eval.py`, `test_check_eval.py`); not run in a cluster; nightly Jenkins is A10; Z11: eval Job ran in the cluster (no M2: exit 2; stand-in: fake report); no real result, Jenkins A10 |
-| [~] | AO-5 | Drift reports after each ingestion | Zain | Z10 | Z10: drift job and endpoint, tested on stand-in data; ingestion (A4) does not exist yet; Z11: drift Job ran in the cluster on the stand-in only |
+| [~] | AO-5 | Drift reports after each ingestion | Zain | Z10 | Z10: drift job and endpoint, tested on stand-in data; not yet run on a real ingestion; Z11: drift Job ran in the cluster on the stand-in only |
 | [~] | AO-6 | Dashboard (cost/verdict, latency/agent, cache hit, fallbacks, approvals, blocked injections) | Both | Z3, A9 | Z3: `/summary` and Prometheus metrics; dashboard page A9 |
 | [x] | AO-7 | Behaviour tests: invalid JSON, tool timeout, empty source, poisoned page | Zain | Z10 | `eval/behaviour/test_failures.py` (the four cases, sockets refused); cassettes hand-written except `scorer_base.jsonl`; CI wiring is A0 |
 
@@ -307,7 +307,7 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [~] | EVAL-1 | Labelled set (all case types), labelled independently by both | Both | Z10 | Z10: 40 AI-drafted candidates pending review, label format and checks (`test_labelled.py`); **no human labels yet** |
+| [~] | EVAL-1 | Labelled set (all case types), labelled independently by both | Both | Z10 | Z10: 40 ideas, label files and `resolved.csv` for all 40 (Z10-30, Z10-31). Not fully met: Zain's labels are AI-drafted and approved, not independent |
 | [~] | EVAL-2 | Confusion matrix vs human verdicts | Zain | Z10 | Z10: matrix, κ and false GO computed by `run_eval.py` (`test_eval_metrics.py`); no real matrix yet |
 | [~] | EVAL-3 | Tuning; false GO on human NO-GO reported separately | Zain | Z10 | Z10: `tune.py` (`test_tune.py`); nothing tuned yet |
 | [ ] | EVAL-4 | Final values in ConfigMap; before/after matrices; no overfitting | Zain | Z10 | |
@@ -317,50 +317,50 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | ETH-1 | Official APIs first; terms + robots.txt read | Ahmad | A2, A3 | |
-| [ ] | ETH-2 | Per-domain rate limits, clear User-Agent, caching, back-off | Ahmad | A2 | |
-| [ ] | ETH-3 | No logins, no private data | Ahmad | A3 | |
+| [~] | ETH-1 | Official APIs first; terms + robots.txt read | Ahmad | A2, A3 | A2 enforces approved routes and YC robots policy. A3 uses approved Algolia HN API, anonymous GitHub REST and YC OSS JSON. See D-029. |
+| [x] | ETH-2 | Per-domain rate limits, clear User-Agent, caching, back-off | Ahmad | A2 | Source pacing, cooldown, bounded retries and cache tested with fixed User-Agent. |
+| [x] | ETH-3 | No logins, no private data | Ahmad | A3 | Anonymous public routes only and repo and PR filters covered in Scout tests. No keys used during live smoke. |
 | [ ] | ETH-4 | Every card keeps source + URL; verdict card links them | Both | A4, A9 | |
-| [~] | ETH-5 | Fetched text is data, never obeyed | Both | A2, Z6 | Z6: M12 scan, M9 filter and evidence-as-data judge prompt; M5 sanitiser is A2 |
-| [ ] | ETH-6 | Card data snapshot | Ahmad | A4 | |
+| [~] | ETH-5 | Fetched text is data, never obeyed | Both | A2, Z6 | Z6 scan plus A2 sanitizer and injection metrics. Connector/corpus provenance work follows. |
+| [x] | ETH-6 | Card data snapshot | Ahmad | A4 | Checksummed cards-20261129.jsonl.gz clean and repeat seed verified. |
 
 ## Platform
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | |
+| [~] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | `docs/setup.md` §12 names the three checks. Admin verification and enforcement pending. |
 | [ ] | GIT-2 | One issue per task, linked to PR | Both | all | |
 | [ ] | GIT-3 | Conventional commits | Both | all | |
 | [ ] | GIT-4 | Deliberate merge conflict resolved in a PR | Both | A10, Z11 | |
 | [ ] | GIT-5 | Repo layout per Guide §4.1 | Both | baseline | |
-| [ ] | LOC-1 | Local K8s enforcing NetworkPolicy (minikube + Calico) | Ahmad | A0 | |
-| [ ] | LOC-2 | docker-compose.yml for dev | Ahmad | A0 | |
+| [~] | LOC-1 | Local K8s enforcing NetworkPolicy (minikube + Calico) | Ahmad | A0 | Dedicated Minikube/Calico commands in `docs/setup.md` §6. Live proof pending on a suitable host. |
+| [x] | LOC-2 | docker-compose.yml for dev | Ahmad | A0 | Root Compose validates. Six isolated integration tests and Postgres/Redis persistence passed. |
 | [ ] | LOC-3 | .env.example | Both | baseline | |
 | [ ] | LOC-4 | README starts the system with a short command list | Both | A10, Z12 | |
-| [~] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Z1: 7 images (`services/*/Dockerfile`); A1 pending |
-| [~] | DOCK-2 | Multi-stage, non-root, pinned, .dockerignore | Both | Z1, A1 | Z1: Zain's 7 images, uid 10001, base pinned by digest (`test_packaging.py`); A1 pending |
-| [ ] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | |
-| [ ] | DOCK-4 | Scanned in CI | Ahmad | A0 | |
-| [ ] | CI-1 | Lint + type checks | Ahmad | A0 | |
-| [ ] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | |
-| [ ] | CI-3 | UI component tests | Ahmad | A9 | |
+| [~] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Fourteen Dockerfiles discovered. See A1 PR for the hosted build matrix. |
+| [~] | DOCK-2 | Multi-stage, non-root, pinned, .dockerignore | Both | Z1, A1 | All seven A1 Dockerfiles checked for pinned multi-stage images and non-root users. See A1 PR for builds. |
+| [~] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | Dev pins for the seven A1 images are in `k8s/overlays/dev/a1/`. Publication is pending. |
+| [~] | DOCK-4 | Scanned in CI | Ahmad | A0 | Pinned Trivy checks CRITICAL findings in the PR matrix. See A0 PR for hosted results. |
+| [~] | CI-1 | Lint + type checks | Ahmad | A0 | Ruff and mypy pass locally. GitHub enforcement is pending. |
+| [x] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | Default pytest: 1,801 passed locally. Enforcement tracked under GIT-1. |
+| [x] | CI-3 | UI component tests | Ahmad | A9 | A9 UI component, runtime config and build checks. |
 | [ ] | CI-4 | Retrieval quality gate | Ahmad | A5 | |
-| [ ] | CI-5 | Docker build + image scan | Ahmad | A0 | |
-| [ ] | CI-6 | K8s manifest validation | Ahmad | A0 | |
+| [~] | CI-5 | Docker build + image scan | Ahmad | A0 | Image discovery and workflow lint pass locally. See A0 PR for hosted results. |
+| [x] | CI-6 | K8s manifest validation | Ahmad | A0 | Strict kubeconform: 39 valid. Invalid Service fixture rejected. |
 | [ ] | JEN-1 | Jenkinsfile: checkout, build+tag SHA, push, deploy, smoke, nightly eval vs baseline | Ahmad | A10 | |
 | [ ] | JEN-2 | Failure stops pipeline, nothing deployed | Ahmad | A10 | |
-| [ ] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | |
-| [ ] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | |
-| [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Z1: `k8s/base/<svc>.yaml` for Zain's 7; A1 pending |
-| [ ] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | |
-| [~] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | Z11: model-import Job, eval Job and drift CronJob ran on minikube (`docs/evidence/cluster-z11.md`; eval and drift only without real M2/M6); scouts and ingestion A3, A4 |
-| [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2 verdict-config; Z3 budgets, rubrics, prompts ConfigMaps; Secrets and the rest A0 |
-| [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | Z1: probes and initial requests/limits on Zain's 7; measured values in Z11, A10; Z11: scorer pod sized from measurements (`docs/evidence/resources.md`); every other workload still needs real load |
-| [ ] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | |
-| [ ] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | |
+| [~] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | Tooling image builds. Jenkins Secret file and live connectivity check pending on delivery host. |
+| [~] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | `Jenkinsfile` declares pollSCM. Live poll evidence pending. |
+| [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Fourteen service Deployments and Services render. A1 overlay passed strict schema checks. Full S2 is pending. |
+| [~] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | Dev store PVCs render and pass schema. Live binding and restart proof pending. |
+| [~] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | A4 seed and publishing Scout Jobs pass strict schema. Live Calico remains pending.; Z11: model-import Job, eval Job and drift CronJob ran on minikube (`docs/evidence/cluster-z11.md`; eval and drift only without real M2/M6); scouts and ingestion A3, A4 |
+| [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2/Z3 ConfigMaps plus A0 Secret helper and references. Live provisioning pending. |
+| [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | A1 declares probes and initial requests/limits for all seven services. Live measurements are later-phase work.; Z11: scorer pod sized from measurements (`docs/evidence/resources.md`); every other workload still needs real load |
+| [~] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | A8 Gateway HPA renders and passes strict validation. Live scaling pending. |
+| [~] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | A0 default deny and A2 Tools-only HTTPS exception validated structurally. Live check pending. |
 | [ ] | K8S-8 | RollingUpdate maxUnavailable 0; rollback demonstrated | Ahmad | A10 | |
-| [ ] | K8S-9 | Ingress single entry | Ahmad | A0 | |
-| [ ] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | |
+| [~] | K8S-9 | Ingress single entry | Ahmad | A0 | A1 provides both backends and matching tiers. Compose checked the packaged UI proxy. The cluster Ingress check is pending. |
+| [~] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | Context-checked scripts/netpol_test.sh added. Pending a dedicated Calico host. |
 | [~] | K8S-11 | Non-root, pinned image on every workload | Both | all | Z1: Zain's 7 (`test_packaging.py::test_manifest_workload_standards`); other workloads pending |
 | [~] | K8S-12 | Traces to stdout + trace volume; metrics; dashboard | Zain | Z3 | Z0 stdout JSON lines; Z3 PVC `traces`, metrics, `/summary`; dashboard page A9 |
 
@@ -368,11 +368,11 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [ ] | SUB-1 | Repo link with code, Dockerfiles, workflows, Jenkinsfile, k8s/, FT data/scripts, rubrics, eval sets, README | Both | Z12, A11 | |
-| [ ] | SUB-2 | Report PDF ≤ 10 pages with sections a–h | Both | Z12, A11 | |
-| [ ] | SUB-3 | Screenshots SS-1..18 with captions | Both | Z11, A10 | |
-| [ ] | SUB-4 | AI-usage log + ≥ 3 ADRs | Both | all | |
-| [ ] | SUB-5 | Signed contribution table matching git history | Both | Z12, A11 | |
+| [~] | SUB-1 | Repo link with code, Dockerfiles, workflows, Jenkinsfile, k8s/, FT data/scripts, rubrics, eval sets, README | Both | Z12, A11 | A11 links repository and tracked report artifacts. Final integrated stack pending. |
+| [~] | SUB-2 | Report PDF ≤ 10 pages with sections a–h | Both | Z12, A11 | A11 working PDF verified at four pages. Zain sections and final assembly pending. |
+| [~] | SUB-3 | Screenshots SS-1..18 with captions | Both | Z11, A10 | A11 indexed locally available evidence. Required-check, live and Zain-owned captures pending. |
+| [x] | SUB-4 | AI-usage log + ≥ 3 ADRs | Both | all | AI usage log and six ADRs are tracked. |
+| [~] | SUB-5 | Signed contribution table matching git history | Both | Z12, A11 | A11 working Git/PR snapshot. Both signatures and member entries pending. |
 
 ## Anti-requirements (verify none happen)
 
@@ -385,7 +385,7 @@ _Last updated: 2026-11-28 (Z0–Z8 in review, Z9–Z11 blocked; summary recounte
 | [ ] | AVOID-5 | No model/scout calls from browser; no localhost in images | Both | A9, all | |
 | [ ] | AVOID-6 | Retrieval tested by metrics; chunks keep card id | Ahmad | A4, A5 | |
 | [x] | AVOID-7 | No renamed copies; ideas respect hours | Zain | Z8 | `services/orchestrator/tests/unit/test_discover.py` (renamed copy, hours) |
-| [~] | AVOID-8 | Thin end-to-end on K8s early (walking skeleton) | Both | Z1, A0, A1 | Z1: thin version of Zain's services on K8s with a stub run end to end (spec Z1 C3); A0, A1 pending |
+| [~] | AVOID-8 | Thin end-to-end on K8s early (walking skeleton) | Both | Z1, A0, A1 | A1 Compose smoke reached real M3/M11 and returned a schema-valid card. Full Calico S2 is pending. |
 
 ## Screenshots (SUB-3)
 

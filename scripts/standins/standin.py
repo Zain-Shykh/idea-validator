@@ -12,10 +12,11 @@ import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from fastapi import Header, Response
 
-from common.contracts.core import Verdict
+from common.contracts.core import StudentProfile, Verdict
 from common.contracts.kb import (
     EvidenceRequest,
     EvidenceResponse,
@@ -35,6 +36,8 @@ from common.contracts.profile import (
     RunCreate,
     RunRecord,
     RunUpdate,
+    User,
+    UserCredentials,
     VerdictStore,
     VerdictStored,
 )
@@ -87,6 +90,15 @@ def build_app(*cards: Path) -> Any:
         return {"stand_in": True}
 
     # --- M2 ----------------------------------------------------------------------------------
+
+    # run_eval and load_validate register a user and save a profile first (Z10-28)
+    @app.post("/internal/users")
+    async def add_user(body: UserCredentials) -> User:
+        return User(user_id=f"u_standin_{uuid4().hex}", email=body.email)
+
+    @app.put("/internal/profiles/{user_id}")
+    async def put_profile(user_id: str, body: StudentProfile) -> StudentProfile:
+        return body
 
     @app.post("/internal/ideas")
     async def add_idea(body: IdeaCreate, idempotency_key: str = Header()) -> Idea:
