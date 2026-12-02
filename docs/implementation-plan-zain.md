@@ -413,7 +413,7 @@ flowchart LR
 
 - **Status:** Closed by the owner on 2026-12-01 with 2 items deferred (Z9-31, D-034) · **Spec:** `docs/specs/Z9-finetuning.md` · **Branch:** `feat/z9-data`
 
-**Deferred until there is enough free disk (about 12 GB; 3.9 GB when closed). Not done:**
+**Deferred until there is enough free disk (about 12 GB; 3.9 GB when closed). Not done** (update 2026-12-02: item 1 was built and verified locally, see the progress log; it is not in the cluster):
 
 1. **Model image `scorer-model:v1`** (FT-7, M10-5). A build with about 5 GB free filled the disk; the image was removed and never verified. GGUF: release `scorer-lora-v1`.
 2. **Cluster serving and fallback check** (FT-7, M10-1; screenshot SS-18 still to be taken). Steps: `jobs/finetune/export_gguf.md` §3–4. Until then the cluster serves `scorer-base@v1`.
@@ -464,6 +464,7 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 | 2026-12-01 18:36 | Checks approved | `checked.csv` written from the approved AI proposals (Z9-28); split rerun, data files unchanged. Next: failure explanation review, model image, cluster (on hold) |
 | 2026-12-01 | Explanation approved | Zain and Ahmad approved the failure explanation (Z9-29). Open: model image, cluster and fallback check (disk) |
 | 2026-12-01 | Closed | Owner closed Z9 with the model image and cluster check deferred (Z9-31, D-034). Next: Z10 |
+| 2026-12-02 | Model image | `scorer-model:v1` built from release `scorer-lora-v1`: digest `d7e3d1bf…` matches inside the image, readable as uid 10001, llama.cpp server loaded it and answered one request. Image 1.96 GB; free disk fell from 11 to 6 GB with build cache, 10 GB after pruning. Image removed afterwards: **not published, not loaded in the cluster**; cluster and fallback check still deferred |
 | 2026-11-30 00:40 | Checks | Zain's decisions on 202 rows committed (Z9-22); dataset reassembled to 402 rows; `split.py` stops with "Ahmad checked 0, needs 20" |
 
 ---
@@ -509,6 +510,7 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 | 2026-12-02 | Labels | Ahmad's 40 labels recorded (Z10-30): 28/40 agree, κ 0.59, 12 disagreements to resolve together in `resolved.csv` |
 | 2026-12-02 | Resolved | `resolved.csv` covers all 40 (Z10-31); next: full real run, tuning, baseline |
 | 2026-12-02 | Trial run | Host-process stack came up (10/10 ready, KB 1648 cards). 3-idea trial stopped: `gemini-3.1-flash-lite` mostly 503/timeouts; a probe of `gemma-4-31b-it` got 2 of 3 503 and one empty reply after 35 s. Local scorer 47–56 s per score against a 60 s limit. No result kept |
+| 2026-12-02 | No-model checks | Replay of the completed trial run: same requests, decisions and verdict. Drift on the local KB (`eval/results/drift-20261202T174001Z-aa60623.json`): only 1 niche, so coverage says little; the verdict counts come from local development runs, not students; PSI not computed (too few). Eval image `aa60623` (275 MB) runs as uid 10001, read-only, no network; its scripts start; packaging tests 53 passed |
 
 ---
 

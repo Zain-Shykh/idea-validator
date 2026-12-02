@@ -45,3 +45,4 @@
 | 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | Enter Ahmad's relayed labels and run the agreement check | `labels_ahmad.csv`, records | 40 rows valid; 28/40 agree, κ 0.59; no AI use by Ahmad as stated by Zain |
 | 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | Enter the resolution Zain and Ahmad agreed (EVAL-1) | `resolved.csv`, records | Verdicts and reasons as pasted; Zain states AI did not help |
 | 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | 3-idea trial of the real evaluation (EVAL-2) | none kept | Stopped: hosted models unavailable (503, timeouts) |
+| 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | Replay, drift report, eval image and model image checks (AO-1, AO-5, AO-4, FT-7) | drift report, records | All passed with the limits noted in the plan log; no hosted model used |
