@@ -8,8 +8,13 @@
 > any agreement or kappa figure: agreement against these labels is likely to favour an AI system.
 > **`labels_ahmad.csv`:** Ahmad labelled all 40 and sent them as text; Zain relayed them on
 > 2026-12-02 and states no AI was used (Z10-30). Only the header `id` was changed to `idea_id`.
-> First agreement: 28 of 40, κ = 0.59 (against AI-drafted labels, see above). There is no resolved
-> set, confusion matrix, baseline or tuned value yet.
+> First agreement: 28 of 40, κ = 0.59 (against AI-drafted labels, see above). 
+>
+> **`resolved.csv` (2026-12-02, Z10-31):** Zain states both agreed the 12 disagreements without AI.
+> Rule used: judge `portfolio` and `course_project` ideas even without market proof; keep
+> `INSUFFICIENT_EVIDENCE` for `startup` ideas whose demand or supply is unknown. M11's evidence gate
+> applies to every goal, so disagreements from this are expected. There is no confusion matrix,
+> baseline or tuned value yet.
 
 The set is used only to measure and tune, **never to train** the scoring model: `jobs/finetune/split.py`
 refuses any idea that is in it or close to one.

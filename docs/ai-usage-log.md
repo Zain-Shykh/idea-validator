@@ -43,3 +43,4 @@
 | 2026-12-01 | Zain | Claude Code (Sonnet 5.5) | Add the `ai_approved` check type; close Z9 with deferred items | code, tests, reports, records | 148 fine-tuning tests pass; data files unchanged |
 | 2026-12-01 | Zain | Claude Code (Sonnet 5.5) | Resume Z10: merge, make the evaluation work with the real Profile service, prepare Ahmad's labelling sheet | harness fix, integration test, sheet | 590 selected tests pass; 1 integration test passes on real Postgres; no evaluation run made |
 | 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | Enter Ahmad's relayed labels and run the agreement check | `labels_ahmad.csv`, records | 40 rows valid; 28/40 agree, κ 0.59; no AI use by Ahmad as stated by Zain |
+| 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | Enter the resolution Zain and Ahmad agreed (EVAL-1) | `resolved.csv`, records | Verdicts and reasons as pasted; Zain states AI did not help |
