@@ -512,6 +512,16 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 | 2026-12-02 | Trial run | Host-process stack came up (10/10 ready, KB 1648 cards). 3-idea trial stopped: `gemini-3.1-flash-lite` mostly 503/timeouts; a probe of `gemma-4-31b-it` got 2 of 3 503 and one empty reply after 35 s. Local scorer 47–56 s per score against a 60 s limit. No result kept |
 | 2026-12-02 | No-model checks | Replay of the completed trial run: same requests, decisions and verdict. Drift on the local KB (`eval/results/drift-20261202T174001Z-aa60623.json`): only 1 niche, so coverage says little; the verdict counts come from local development runs, not students; PSI not computed (too few). Eval image `aa60623` (275 MB) runs as uid 10001, read-only, no network; its scripts start; packaging tests 53 passed |
 
+**Remaining in Z9 and Z10 (listed 2026-12-02; do as soon as possible):**
+
+| # | Item | Waits for |
+|---|------|-----------|
+| Z9-R1 | Load `scorer-model:v1` in the cluster, serve `scorer-lora@v1`, run the fallback check (spec Z9 C6 step 12) | disk (README: 7 GB plus 5 GB margin) |
+| Z10-R1 | Full 40-idea evaluation run | hosted model available (503 on 2026-12-02); about 280 calls; local scorer takes hours |
+| Z10-R2 | Tuning, then `eval/results/baseline.json`, replay of a run from that report | Z10-R1 |
+| Z10-R3 | Drift report after a real ingestion, shown on the dashboard | ingestion run, enough verdicts, UI |
+| Z10-R4 | Cluster eval Job and `scripts/check_eval.sh` | Z10-R2, disk |
+
 ---
 
 ## Z11 — Cluster integration, measurements, end-to-end acceptance
