@@ -4,8 +4,8 @@ Made from `ideas.jsonl` only: no case types, no other labels, no system output.
 **Do not open `labels_zain.csv` or `case_types.csv`, or any evaluation result, before you finish.**
 
 For each idea, read the idea and its profile. Write one verdict, spelled exactly, in
-`labels_ahmad.template.csv`: `GO`, `PIVOT`, `NO-GO` or `INSUFFICIENT_EVIDENCE`, with a short note.
-Then rename the file to `labels_ahmad.csv`. Label alone; do not use an AI to choose verdicts.
+`labels_ahmad.csv`: `GO`, `PIVOT`, `NO-GO` or `INSUFFICIENT_EVIDENCE`, with a short note.
+Label alone; do not use an AI to choose verdicts.
 
 ## lab_01: Tuning drift logger for tabla players
 
