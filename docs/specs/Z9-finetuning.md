@@ -314,6 +314,16 @@ A4 rows 1–11 (code) pass. **O1–O7 are not met:**
 | O6 | No test set, tuned model or Gemini key |
 | O7 | No model image (cluster not started) |
 
+**Cluster serving (2026-12-03, laptop minikube):** `scorer-model:v1` built from the release GGUF
+(sha256 matches), loaded into the node (image 968 MB; the build and load used about 4 GB of disk),
+imported by Job `model-import-lora-v1`. `scripts/scorer_check.py`: 10 of 10 valid,
+`scorer-lora@v1`, latency p50 32.5 s, max 36.7 s (2 threads). Fallback: `kill 1` in the `llama`
+container closed the port but the process stayed; every row abstained with `model=none` (no hosted
+model configured), `ideaval_scorer_fallbacks_total` rose, the liveness probe restarted the
+container, and the tuned model answered again. Not exercised: fallback to a hosted model in the
+cluster; a full verdict recording `scorer-lora@v1` (this cluster had no M2 or M6, only the
+orchestrator setting was checked).
+
 ### C5. Follow-ups
 - **Deferred (disk, D-034):** model image `scorer-model:v1`, then cluster serving and fallback check (C6 steps 12 and 14, SS-18).
 - M9's risk word rules miss "healthcare", "billing" and "insurance" (see the comparison's failure case).
