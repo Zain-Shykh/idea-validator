@@ -107,6 +107,21 @@ Commit plan: scripts and tests per task; each deployment fix as its own `fix(...
 
 ---
 
+### B2. Resume, 2026-12-02 (Ahmad's A0–A11 are merged)
+
+Scope of this resume: no cluster work. A0–A11 are now on `main`, so the Z11 code has to work with the real services instead of the stand-in's assumptions.
+
+| # | Task | Verification |
+|---|------|--------------|
+| R1 | Merge `feat/z10-evaluation-tuning` (with `main`) | full suite |
+| R2 | The load script and stand-in follow Z10-28: register a user, save the profile | `scripts/tests` |
+| R3 | One load run (`-n 1`) against the real services as host processes | report has `"stand_in": false` |
+| R4 | One testing subagent, fixes, docs | full suite |
+
+Still blocked: A4 rows 3–4 and 8 with real services, and rows 10–12 (cluster disk, hosted model, UI walk, Ahmad for GIT-4).
+
+---
+
 ## Part C — Implementation and test report
 
 Built in two headless sessions: the first (spec, plan, two cluster fixes, image tags, stand-in)
