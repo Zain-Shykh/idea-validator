@@ -418,7 +418,7 @@ flowchart LR
 1. **Model image `scorer-model:v1`** (FT-7, M10-5). A build with about 5 GB free filled the disk; the image was removed and never verified. GGUF: release `scorer-lora-v1`.
 2. **Cluster serving and fallback check** (FT-7, M10-1; screenshot SS-18 still to be taken). Steps: `jobs/finetune/export_gguf.md` §3–4. Until then the cluster serves `scorer-base@v1`.
 
-To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteria below.
+Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open: SS-18 screenshot, push of the image to a registry.
 - **Requirements:** M10t-1, M10t-2, FT-1..8, M10-1, M10-4, M10-5, DATA-7, SUB-2e, SS-18
 - **Depends on:** Z5 (features/evidence code), **S3** (real KB with ≥ 1,500 cards). Ahmad checks ≥ 20 labels (shared task). **Unblocks:** S6.
 
@@ -440,9 +440,9 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 - [x] ≥ 60 examples marked `checked_by` (with both names present); checked examples are the test set. — *62 rows: Zain 40, Ahmad 22; approval of AI proposals, not independent labelling (Z9-28)*
 - [x] Split test proves no idea leakage and no labelled-set ideas in training. — *passes on the real split (`test_committed_data.py`)*
 - [x] Training settings and loss curves committed; notebook runs top-to-bottom on a free T4. — *`eval/results/finetune-train-log.json`; Colab T4, 2 epochs (Z9-24). A clone cell was added in the browser, as the notebook's first cell describes*
-- [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *partial: size check passes; GGUF [release asset](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) published, digest matches; no model image (disk filled during the build)*
+- [ ] No weights in git (CI/size check); GGUF available as release asset and image. — *partial: size check passes; GGUF [release asset](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) published, digest matches; `scorer-model:v1` built and loaded into the cluster 2026-12-03, not pushed to a registry*
 - [x] Comparison table with all six metrics for the three models committed; one "did not help" case written up. — *`finetune-comparison.*` (Z9-27); explanation drafted by AI, approved by both (Z9-29)*
-- [ ] Scorer in the cluster serves the fine-tuned model; fallback still works. — *component renders; no tuned model; fallback tested in code only*
+- [x] Scorer in the cluster serves the fine-tuned model; fallback still works. — *2026-12-03: 10/10 rows `scorer-lora@v1`; model server stopped → 10/10 abstain, `model=none` (no hosted model in the cluster) (spec Z9 C4)*
 
 **Progress log.**
 | Date & time | Event | Notes |
@@ -465,6 +465,7 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 | 2026-12-01 | Explanation approved | Zain and Ahmad approved the failure explanation (Z9-29). Open: model image, cluster and fallback check (disk) |
 | 2026-12-01 | Closed | Owner closed Z9 with the model image and cluster check deferred (Z9-31, D-034). Next: Z10 |
 | 2026-11-30 00:40 | Checks | Zain's decisions on 202 rows committed (Z9-22); dataset reassembled to 402 rows; `split.py` stops with "Ahmad checked 0, needs 20" |
+| 2026-12-03 02:17 | Cluster | `scorer-model:v1` built and loaded; scorer and orchestrator switched to `scorer-lora@v1`; scorer check and fallback check passed (Z9-32). No full verdict run: that cluster has no M2 or M6 |
 
 ---
 
