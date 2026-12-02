@@ -156,6 +156,12 @@ left no record, and finished.
 | 9 | **Pass:** `test_no_fakes.py` |
 | 10, 11, 12 | **Blocked**, not done (U1–U10, SS-10..16, GIT-4) |
 
+**Resume, 2026-12-02 (B2).** Merged Z10, `main` and Ahmad's A0–A11. The stand-in now registers
+users and saves profiles as M2 does (it broke the load script after Z10-28). One load run
+(`-n 1`) against the real services as host processes, not in a cluster, hosted model mostly
+unavailable: completed in 410 s, `INSUFFICIENT_EVIDENCE`, 5 dimensions scored and 1 abstained,
+`"stand_in": false`. This is a check of the script, not a performance or quality result.
+
 ### C2. Deviations from spec / architecture
 | What | Why | Logged in deviations.md as |
 |------|-----|---------------------------|
@@ -195,6 +201,18 @@ cluster. The last fixes change no image content.
 anchor; unmarked stand-in reports; `validators` liveness kill; unbounded llama.cpp cache; memory
 figures without the model. `docs/evidence/cluster-z11.md`.
 
+**Resume, 2026-12-02.** Testing subagent: no failing test, no code bug in the changed files;
+13 test cases added. Its run: `ruff` clean, `mypy libs services` clean, 2580 passed,
+28 deselected (integration, not run). Coverage: `run_eval.py` 97 %, `drift.py` 98 %,
+`load_validate.py` 94 %, `standin.py` 78 %. Findings:
+
+1. The dev overlay cannot serve the eval Job or load script (A1 fixtures). Runbook step 4 fixed.
+2. A4 row 9 does not check `*_DEMO_MODE` / `*_FIXTURE`: the dev overlay (Ahmad's) deploys fixture
+   Profile and Gateway and the no-fake test passes. Row 9 covers `common.fakes`, the stand-in and
+   `LLM_BACKEND=fake` only. Follow-up with Ahmad.
+3. Runs of `run_eval.py` without `--store` stay in the drift verdict mix (known, Z10).
+4. If saving the profile fails, an unused account stays in M2. No run, so drift is unaffected.
+
 ### C4. Measurements
 All in [`docs/evidence/resources.md`](../evidence/resources.md); load figures are STAND-IN.
 Real: scorer p50 26–37 s per call on 2 CPU threads; llama.cpp about 1.86 cores and 1807Mi from a
@@ -227,9 +245,11 @@ Blocked on: Ahmad's M1, M2, M4–M7, UI and platform (A0–A10); a Gemini key; h
 3. **Reset the dev M13 data** (it holds stand-in runs, which would show in `/summary` and the drift
    mix). Your decision, because it deletes: empty `traces_index` and `eval_runs` in the `ops`
    database and the files on the `traces` volume.
-4. Build the images of one commit (or use CI's), set the tags in the dev overlay, apply. Add
-   `profile` to `ORCH_READY_REQUIRES`. The `models` PVC keeps the base model; for a new one load
-   its image and use the new Job.
+4. Build the images of one commit (or use CI's). Apply an overlay with the **real** Profile and
+   Gateway (`k8s/overlays/a7` or later, `a10` for the full stack; they use `*-local` image names).
+   `k8s/overlays/dev` selects the A1 fixtures, whose user routes answer 501 `A1_STUB`, so the
+   eval Job and `load_validate.py` fail there. Add `profile` to `ORCH_READY_REQUIRES`. The
+   `models` PVC keeps the base model; for a new one load its image and use the new Job.
 5. `scripts/scorer_check.py`, then one Validate run by hand: no `stand-in` in any version or model.
 6. Labels and baseline (spec Z10 C6), then `KUBE_CONTEXT=idea-validator scripts/check_eval.sh`; run
    it once against a perturbed baseline and see exit 1. Run a Job from `drift-report` after an

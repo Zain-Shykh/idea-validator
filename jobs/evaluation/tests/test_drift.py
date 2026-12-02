@@ -276,3 +276,32 @@ def test_an_unflagged_stand_in_drift_run_never_reaches_the_results_folder(
     assert not reports.RESULTS_DIR.exists()
     with TestClient(build_app(database)) as api:
         assert api.get("/drift/latest").status_code == 404
+
+
+@pytest.mark.parametrize("stand_in_kb", [False, True])
+def test_drift_leaves_out_stored_eval_users_and_still_marks_a_stand_in(
+    database: Any,
+    tmp_path: Path,
+    stand_in_kb: bool,
+) -> None:
+    """Both sides of the merge at once: the eval users of stored reports and the stand-in mark."""
+    reports.store(
+        {"kind": "eval", "git_sha": "a", "created_at": "2026-01-01T00:00:00+00:00",
+         "fake": False, "metrics": {"eval_user_ids": [EVAL_USER]}},
+        tmp_path / "eval.json",
+    )  # fmt: skip
+    reply = stats_reply
+    if stand_in_kb:
+        body = STATS.model_copy(update={"kb_version": "stand-in"}).model_dump_json()
+
+        def reply(_: httpx.Request) -> httpx.Response:
+            return httpx.Response(200, content=body)
+
+    assert drift.main(["--out", str(tmp_path / "out")], kb(reply)) == 0
+    (path,) = (tmp_path / "out").iterdir()
+    written = json.loads(path.read_text())
+    # the one PIVOT inside the current window belongs to the eval user
+    assert written["metrics"]["verdict_mix"]["current"] == {"NO-GO": 10}
+    assert written["fake"] is stand_in_kb
+    with TestClient(build_app(database)) as api:
+        assert api.get("/drift/latest").status_code == (404 if stand_in_kb else 200)

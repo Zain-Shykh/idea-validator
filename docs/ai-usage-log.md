@@ -47,3 +47,4 @@
 | 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | Enter the resolution Zain and Ahmad agreed (EVAL-1) | `resolved.csv`, records | Verdicts and reasons as pasted; Zain states AI did not help |
 | 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | 3-idea trial of the real evaluation (EVAL-2) | none kept | Stopped: hosted models unavailable (503, timeouts) |
 | 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | Replay, drift report, eval image and model image checks (AO-1, AO-5, AO-4, FT-7) | drift report, records | All passed with the limits noted in the plan log; no hosted model used |
+| 2026-12-02 | Zain | Claude Code (Sonnet 5.5) with one testing subagent | Resume Z11 against the real services (no cluster) | stand-in fix, tests, runbook, records | 2580 tests passed; one real load run; cluster criteria still open |

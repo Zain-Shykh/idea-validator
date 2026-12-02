@@ -21,7 +21,7 @@
 | Z8 | M8 Ideation + Discover + challenge / what-if | Done | [Z8](specs/Z8-ideation-discover.md) | [#19](https://github.com/Zain-Shykh/idea-validator/pull/19) | 2026-11-27 16:57 | 2026-11-28 12:11 |
 | Z9 | M10t Fine-tuning pipeline + model comparison | Closed, 2 items deferred | [Z9](specs/Z9-finetuning.md) | [#44](https://github.com/Zain-Shykh/idea-validator/pull/44) | 2026-11-27 | — |
 | Z10 | Evaluation harness, behaviour tests, replay, drift, verdict tuning | In progress | [Z10](specs/Z10-evaluation-tuning.md) | [#23](https://github.com/Zain-Shykh/idea-validator/pull/23) | — | — |
-| Z11 | Cluster integration, measurements, end-to-end acceptance | In progress | [Z11](specs/Z11-integration-acceptance.md) | [#25](https://github.com/Zain-Shykh/idea-validator/pull/25) | 2026-11-28 | — |
+| Z11 | Cluster integration, measurements, end-to-end acceptance | Blocked | [Z11](specs/Z11-integration-acceptance.md) | [#25](https://github.com/Zain-Shykh/idea-validator/pull/25) | 2026-11-28 | — |
 | Z12 | Report and submission (shared with Ahmad) | Not started | — | — | — | — |
 
 Status values: `Not started` · `In progress` · `In review` (PR open) · `Done` (merged) · `Blocked` (say why in the log) · `Closed, items deferred` (owner closed it; the unmet criteria stay unticked and are listed under the phase).
@@ -526,7 +526,7 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 
 ## Z11 — Cluster integration, measurements, end-to-end acceptance
 
-- **Status:** Blocked (Ahmad's services and UI, Gemini key and human labels do not exist: U1–U10, SS-10..16, GIT-4 and sizing of the other services are open; owner runbook in spec C6) · **Spec:** `docs/specs/Z11-integration-acceptance.md` · **Branch:** `feat/z11-integration`
+- **Status:** Blocked (real services now exist; open: a cluster with room for them, a hosted model, human UI walk and screenshots, GIT-4 with Ahmad; runbook in spec C6) · **Spec:** `docs/specs/Z11-integration-acceptance.md` · **Branch:** `feat/z11-integration`
 - **Requirements:** U1–U10 (end-to-end on the cluster), K8S-5 (requests/limits from measurements), K8S-11, M3-5, AO-6, SS-10..16, GIT-4 (merge conflict with Ahmad)
 - **Depends on:** S4, S5, S6; Ahmad's A8/A9/A10. **Unblocks:** S7.
 
@@ -554,6 +554,8 @@ To resume: free the disk, run spec C6 steps 12 and 14, then tick the two criteri
 | 2026-11-28 07:28 | Implementation and cluster checks done | Resumed: stand-in report fix, load and sampling tools, load runs, scorer sizing, `validators` liveness fix, evidence |
 | 2026-11-28 07:54 | Tests | Testing subagent: 6 findings fixed; 2385 passed, 2 skipped; 7 integration passed |
 | 2026-11-28 07:57 | Draft PR, phase Blocked | [#25](https://github.com/Zain-Shykh/idea-validator/pull/25) into `feat/z10-evaluation-tuning`, closes #24. Not merged |
+| 2026-12-02 | Resumed | Merged Z10, `main` and A0–A11 (`fa8511d`); stand-in registers users like M2; one real-service load run on the host completed (410 s) |
+| 2026-12-02 | Tests | Testing subagent: no code bug; 13 cases added; 2580 passed; runbook corrected (dev overlay uses A1 fixtures). No cluster work |
 
 ---
 
