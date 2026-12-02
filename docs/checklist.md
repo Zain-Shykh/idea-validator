@@ -307,7 +307,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [~] | EVAL-1 | Labelled set (all case types), labelled independently by both | Both | Z10 | Z10: 40 AI-drafted candidates pending review, label format and checks (`test_labelled.py`); **no human labels yet** |
+| [~] | EVAL-1 | Labelled set (all case types), labelled independently by both | Both | Z10 | Z10: 40 ideas, label files and `resolved.csv` for all 40 (Z10-30, Z10-31). Not fully met: Zain's labels are AI-drafted and approved, not independent |
 | [~] | EVAL-2 | Confusion matrix vs human verdicts | Zain | Z10 | Z10: matrix, κ and false GO computed by `run_eval.py` (`test_eval_metrics.py`); no real matrix yet |
 | [~] | EVAL-3 | Tuning; false GO on human NO-GO reported separately | Zain | Z10 | Z10: `tune.py` (`test_tune.py`); nothing tuned yet |
 | [ ] | EVAL-4 | Final values in ConfigMap; before/after matrices; no overfitting | Zain | Z10 | |
