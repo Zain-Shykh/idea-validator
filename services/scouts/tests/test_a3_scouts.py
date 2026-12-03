@@ -144,6 +144,8 @@ async def test_empty_malformed_duplicate_and_distinct_items() -> None:
     def serve(req):
         body = assert_tools_call(req)
         if body["connector"] == "hackernews":
+            if httpx.URL(body["url"]).params["tags"] == "ask_hn":
+                return response({"hits": [], "nbPages": 0})
             return response({"hits": [HN, HN, {}, {**HN, "objectID": "13"}], "nbPages": 1})
         if body["connector"] == "yc":
             return response([])
@@ -151,11 +153,11 @@ async def test_empty_malformed_duplicate_and_distinct_items() -> None:
 
     scout = collector(serve)
     try:
-        report = await scout.collect(request("hackernews", "github", "yc", budget=4))
+        report = await scout.collect(request("hackernews", "github", "yc", budget=5))
         keys = {(item.source, item.external_id) for item in report.records}
         assert keys == {("hackernews", "12"), ("hackernews", "13"),
                         ("github", "repo:12"), ("github", "issue:12")}  # fmt: skip
-        assert report.fetched == 4 and report.duplicates == 1 and report.dropped == 1
+        assert report.fetched == 5 and report.duplicates == 1 and report.dropped == 1
     finally:
         await scout.aclose()
 
@@ -231,7 +233,7 @@ async def test_partial_source_failure_keeps_other_source(status: int) -> None:
         await scout.aclose()
 
 
-@pytest.mark.parametrize(("hint", "attempts", "collected"), [("1", 2, 1), ("3600", 1, 0)])
+@pytest.mark.parametrize(("hint", "attempts", "collected"), [("1", 3, 1), ("3600", 1, 0)])
 async def test_retry_after_is_bounded_and_deferred(
     hint: str, attempts: int, collected: int
 ) -> None:
@@ -297,5 +299,20 @@ async def test_exact_a4_contract_and_real_501_do_not_claim_ingestion(acknowledge
         assert report.receiver == ("accepted" if acknowledged else "unavailable")
         if not acknowledged:
             assert report.receiver_status == 501
+    finally:
+        await scout.aclose()
+
+
+async def test_ask_hn_is_planned_and_a_post_without_a_link_is_kept() -> None:
+    scout = collector(Mock())
+    try:
+        for scheduled, first in ((True, "show_hn"), (False, "story")):
+            plan = make_plan("hackernews", ["notes"], scout.policy, scheduled=scheduled)
+            assert [httpx.URL(p.url).params["tags"] for p in plan[:2]] == [first, "ask_hn"]
+            assert plan[0].series != plan[1].series
+        provenance = Provenance(STAMP, None, 0)
+        ask = normalise(plan[1], HN | {"title": "Ask HN: Notes?", "url": None}, provenance)
+        assert ask and ask.url == "https://news.ycombinator.com/item?id=12"
+        assert normalise(plan[1], HN | {"url": None}, provenance) is None
     finally:
         await scout.aclose()

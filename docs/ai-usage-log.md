@@ -48,3 +48,4 @@
 | 2026-12-02 | Zain | Claude Code (Sonnet 5.5) | Replay, drift report, eval image and model image checks (AO-1, AO-5, AO-4, FT-7) | drift report, records | All passed with the limits noted in the plan log; no hosted model used |
 | 2026-12-03 | Zain | Claude Code (Sonnet 5.5) | Serve `scorer-lora@v1` in the cluster and run the fallback check (Z9-R1) | spec Z9 C4, plan, checklist, decisions | Checks run by Claude; no person has reviewed them yet |
 | 2026-12-03 | Zain | Claude Code (Sonnet 5.5); Gemini (`gemini-3.1-flash-lite`) | Start the full evaluation run; find why every verdict was `INSUFFICIENT_EVIDENCE` | plan, decisions (Z10-32) | Run stopped after 4 ideas; no result kept |
+| 2026-12-03 | Zain | Claude Code (Sonnet 5.5) | Fix: Ask HN posts are collected and tagged `complaint` (M4/M6, Ahmad's files, approved by Zain) | `connectors.py`, `records.py`, tests | Awaiting Ahmad's review |
