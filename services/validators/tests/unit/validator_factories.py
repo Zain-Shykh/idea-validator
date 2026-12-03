@@ -124,6 +124,7 @@ def engine(
     analyst: Any = "fake",
     model: LLMClient | None = None,
     records: list[TraceRecord] | None = None,
+    relevance: Any = None,
     **settings: Any,
 ) -> Engine:
     """``model=None`` means no effort model: the band midpoint is used."""
@@ -150,4 +151,5 @@ def engine(
         rubrics=load_rubrics(Path(config.rubrics_dir))[1],
         tracer=tracer,
         today=lambda: TODAY,
+        relevance=relevance,
     )

@@ -17,8 +17,18 @@ class DemandFeatures(ContractModel):
 
 async def run(engine: Engine, request: ScorerRequest) -> ScorerResponse:
     deadline = engine.deadline()
-    hits = await engine.retrieve(request, idea_text(request.idea))
+    judge = engine.relevance
+    # with a judge, search complaints alone: products would crowd them out of the top results
+    hits = await engine.retrieve(request, idea_text(request.idea), complaints_only=bool(judge))
     complaints = [h for h in hits if f.is_complaint(h.card)]
+    checked = ""
+    if judge is not None:
+        usable = {i.evidence_id for i in engine.unflagged(h.item for h in complaints)}
+        complaints = [h for h in complaints if h.item.evidence_id in usable]
+        kept = await judge.keep(request.idea, [h.item for h in complaints], request.run_id)
+        # unchecked evidence is not evidence: nothing is counted when the check fails
+        checked = " Relevance check failed." if kept is None else ""
+        complaints = [h for h in complaints if kept and h.item.evidence_id in kept]
     cards = [h.card for h in complaints]
     niche = f.matched_niche(cards, await engine.niches(request.run_id)) if cards else None
     # counted over everything relevant, not only what fits in the prompt
@@ -35,7 +45,7 @@ async def run(engine: Engine, request: ScorerRequest) -> ScorerResponse:
         Dimension.DEMAND_PAIN,
         [h.item for h in f.round_robin(complaints, lambda h: h.item.source)],
         values.model_dump(),
-        f"{n_sources} independent sources on {n_platforms} platforms with this complaint.",
+        f"{n_sources} independent sources on {n_platforms} platforms with this complaint.{checked}",
         deadline,
     )
     return ScorerResponse(

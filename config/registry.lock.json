@@ -33,6 +33,10 @@
     "sha256": "25a22cd43d31a23deae828cc8866e4604f35a695bf8682d1df3f2927b97fea4c",
     "version": "v1"
   },
+  "prompt/relevance": {
+    "sha256": "9e79ffad7abefd038f2bd4ecaf18d90d2b30c9f33994cff03c186a22c674a450",
+    "version": "v1"
+  },
   "prompt/scorer": {
     "sha256": "d35737302582629324f81d356d99b4eb187a9722c4c215812076cbbd45f4876f",
     "version": "v1"

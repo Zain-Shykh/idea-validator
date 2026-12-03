@@ -431,6 +431,7 @@ def _memo_key(r: ValidateContext, name: str, request: ScorerRequest) -> str | No
         return None
     rules = r.deps.rules
     prompts = ["scorer", *(["effort"] if name in PROFILE_SCORERS else [])]
+    prompts += ["relevance"] if name == "demand" else []
     inputs: dict[str, Any] = {
         "idea": request.idea,
         "evidence": [[e.evidence_id, e.quote] for e in request.evidence],
