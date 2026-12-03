@@ -18,6 +18,7 @@ from common.trace import TraceClient
 from validators.api.routes import router
 from validators.services.effort import EffortEstimator
 from validators.services.engine import Engine
+from validators.services.relevance import RelevanceJudge
 from validators.services.tools import HttpAnalyst, HttpKnowledgeBase
 from validators.settings import ValidatorSettings
 
@@ -38,8 +39,8 @@ def build_engine(settings: ValidatorSettings, llm: LlmSettings | None = None) ->
     try:
         _, rubrics = load_rubrics(Path(settings.rubrics_dir))
         prompts = load_prompts(Path(settings.prompts_dir))
-        if "effort" not in prompts:
-            raise RegistryError("the effort prompt is missing")
+        if not {"effort", "relevance"} <= prompts.keys():
+            raise RegistryError("the effort or relevance prompt is missing")
         return Engine(
             settings,
             kb=HttpKnowledgeBase(settings.kb_url, settings.kb_timeout_s),
@@ -52,6 +53,17 @@ def build_engine(settings: ValidatorSettings, llm: LlmSettings | None = None) ->
             effort=EffortEstimator(prompts["effort"], client, settings.effort_timeout_s),
             rubrics=rubrics,
             tracer=tracer,
+            # without a model there is no check and complaints are counted as retrieved
+            relevance=(
+                RelevanceJudge(
+                    prompts["relevance"],
+                    client,
+                    settings.effort_timeout_s,
+                    settings.max_quote_chars,
+                )
+                if client is not None
+                else None
+            ),
         )
     except RegistryError:
         log.error("invalid rubric or prompt files", exc_info=True)

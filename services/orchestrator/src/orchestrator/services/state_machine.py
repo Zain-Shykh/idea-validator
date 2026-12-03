@@ -71,7 +71,8 @@ STEP_TRANSITIONS: dict[Step, frozenset[Step]] = {
     _S.EVIDENCE: frozenset({_S.DEEP_SEARCH, _S.FEATURES}),
     _S.DEEP_SEARCH: frozenset({_S.EVIDENCE}),
     _S.FEATURES: frozenset({_S.SCORING}),
-    _S.SCORING: frozenset({_S.PRELIM_VERDICT}),
+    # DEEP_SEARCH: too few relevant complaints, known only once demand is scored
+    _S.SCORING: frozenset({_S.PRELIM_VERDICT, _S.DEEP_SEARCH}),
     _S.PRELIM_VERDICT: frozenset({_S.CLARIFY, _S.CHALLENGE}),
     _S.CLARIFY: frozenset({_S.SCORING}),
     _S.CHALLENGE: frozenset({_S.VERDICT}),

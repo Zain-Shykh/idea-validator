@@ -89,7 +89,9 @@ def prepare(item: RawItem) -> tuple[str, str, IdeaCard] | None:
         if isinstance(supplied_tags, list)
         else []
     )
-    if item.source == "github" and item.payload.get("kind") == "issue":
+    if (item.source == "github" and item.payload.get("kind") == "issue") or (
+        item.source == "hackernews" and name.casefold().startswith("ask hn:")
+    ):
         tags = sorted(set(tags) | {"complaint"})
     card = IdeaCard(
         id="card_" + sha1(canonical.encode(), usedforsecurity=False).hexdigest()[:8],

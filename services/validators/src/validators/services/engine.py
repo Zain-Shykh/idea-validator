@@ -27,13 +27,15 @@ from common.contracts.core import (
     TraceKind,
     TraceRecord,
 )
-from common.contracts.kb import SearchRequest, SearchResponse
+from common.contracts.kb import SearchFilters, SearchRequest, SearchResponse
 from common.contracts.ops import InjectionBlockedEvent, OpsEvent
 from common.http import ServiceClient, ServiceError
+from common.idea_rules import COMPLAINT_TAG
 from common.idea_text import shorten
 from common.injection import scan_text
 from common.trace import TraceClient, new_step_id
 from validators.services.effort import AGENT, EffortEstimator
+from validators.services.relevance import RelevanceJudge
 from validators.services.tools import Analyst, KnowledgeBase
 from validators.settings import ValidatorSettings
 
@@ -80,6 +82,7 @@ class Engine:
         rubrics: dict[Dimension, Rubric],
         tracer: TraceClient,
         today: Callable[[], date] = date.today,
+        relevance: RelevanceJudge | None = None,
     ) -> None:
         self.settings = settings
         self.kb = kb
@@ -89,6 +92,7 @@ class Engine:
         self.rubrics = rubrics
         self.tracer = tracer
         self.today = today
+        self.relevance = relevance
         # one per process: calls wait here, so the HTTP timeout covers only the scoring
         self._slots = asyncio.Semaphore(settings.scorer_concurrency)
 
@@ -112,12 +116,17 @@ class Engine:
 
     # --- retrieval -----------------------------------------------------------------------------
 
-    async def retrieve(self, request: ScorerRequest, query: str) -> list[Hit]:
+    async def retrieve(
+        self, request: ScorerRequest, query: str, *, complaints_only: bool = False
+    ) -> list[Hit]:
         """One search of its own plus the request's evidence as M6 knows it; one hit per card,
         the most similar first."""
         run_id = request.run_id
         try:
-            search = SearchRequest(query=shorten(query, MAX_QUERY_CHARS), k=self.settings.search_k)
+            filters = SearchFilters(niches=[COMPLAINT_TAG] if complaints_only else None)
+            search = SearchRequest(
+                query=shorten(query, MAX_QUERY_CHARS), k=self.settings.search_k, filters=filters
+            )
             found: SearchResponse = await self._tool(
                 run_id, "search_kb", search.model_dump_json(), self.kb.search(search),
                 lambda r: [x.evidence_id for x in r.results],

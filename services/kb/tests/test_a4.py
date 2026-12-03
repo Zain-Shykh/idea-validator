@@ -46,3 +46,18 @@ def test_evidence_lookup_limit_and_a1_fixture_behavior() -> None:
     response = client.post("/evidence", json={"ids": [*ids, "card_extra#c0"]})
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "TOO_MANY_IDS"
+
+
+def test_only_ask_hn_posts_are_complaints_on_hacker_news() -> None:
+    def tags(title: str) -> list[str]:
+        item = RawItem(
+            source="hackernews", external_id="12", url="https://news.ycombinator.com/item?id=12",
+            payload={"kind": "story", "title": title},
+            fetched_at=datetime(2026, 11, 29, tzinfo=UTC),
+        )  # fmt: skip
+        prepared = prepare(item)
+        assert prepared and prepared[0].endswith("item?id=12")  # the id survives canonicalising
+        return prepared[2].niche_tags
+
+    assert tags("Ask HN: How do you share notes?") == ["complaint"]
+    assert tags("Show HN: Notes") == []
