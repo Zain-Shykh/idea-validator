@@ -49,3 +49,4 @@
 | 2026-12-03 | Zain | Claude Code (Sonnet 5.5) | Serve `scorer-lora@v1` in the cluster and run the fallback check (Z9-R1) | spec Z9 C4, plan, checklist, decisions | Checks run by Claude; no person has reviewed them yet |
 | 2026-12-03 | Zain | Claude Code (Sonnet 5.5); Gemini (`gemini-3.1-flash-lite`) | Start the full evaluation run; find why every verdict was `INSUFFICIENT_EVIDENCE` | plan, decisions (Z10-32) | Run stopped after 4 ideas; no result kept |
 | 2026-12-03 | Zain | Claude Code (Sonnet 5.5) | Fix: Ask HN posts are collected and tagged `complaint` (M4/M6, Ahmad's files, approved by Zain) | `connectors.py`, `records.py`, tests | Awaiting Ahmad's review |
+| 2026-12-04 | Zain | Claude Code (Sonnet 5.5) | Collect broad complaint data; add the relevance check and the post-scoring deep search (Z10-33, Z10-34) | validators, orchestrator, prompt, tests, records | Not yet reviewed by a person |

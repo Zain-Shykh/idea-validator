@@ -35,6 +35,7 @@ VALIDATE = {  # architecture §6.2, plus the cache shortcut of §6.3
     ("DEEP_SEARCH", "EVIDENCE"),
     ("FEATURES", "SCORING"),
     ("SCORING", "PRELIM_VERDICT"),
+    ("SCORING", "DEEP_SEARCH"),
     ("PRELIM_VERDICT", "CLARIFY"),
     ("PRELIM_VERDICT", "CHALLENGE"),
     ("CLARIFY", "SCORING"),
