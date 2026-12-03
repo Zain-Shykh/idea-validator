@@ -9,4 +9,5 @@
 - **Why:** Runs on CPU in ~1.5 GB RAM; OpenAI-compatible API so the wrapper code is identical for llama.cpp, Ollama (dev) and hosted (comparison); kubelet pulls the model image, so no pod needs internet egress (keeps M5-7 true).
 - **Cost:** Q4 quantisation may lose some accuracy (measured in the comparison table); CPU latency per score ~1–4 s; one extra image to build.
 - **Measured (Z4, 2026-11-27, i3-1215U, 2 threads):** p50 35 s per score in the pod, not 1–4 s; llama.cpp container 1.1 GiB working set (≈ 2 GiB with file cache). The decision stands; D-009 records the effect on call deadlines.
+- **Measured (Z9, 2026-12-01 and 12-04):** on 62 test rows the tuned model has MAE 0.85 against 1.30 (base) and 0.74 (hosted), but a constant per-dimension guess gets 0.79. In the cluster: p50 32 s per score, 10 of 10 valid.
 - **AI use:** Drafted by AI; model choice to be confirmed by our evaluation.
