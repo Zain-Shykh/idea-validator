@@ -63,19 +63,22 @@ def make_plan(
     for index in range(limit.pages):
         for query in queries:
             if source == "hackernews":
-                params: dict[str, str | int] = {
-                    "query": "" if scheduled else query,
-                    "tags": "show_hn" if scheduled else "story",
-                    "page": index,
-                    "hitsPerPage": min(limit.records_per_page, 100),
-                }
-                if since is not None:
-                    stamp = int(
-                        datetime(since.year, since.month, since.day, tzinfo=UTC).timestamp()
-                    )
-                    params["numericFilters"] = f"created_at_i>={stamp}"
-                url = httpx.URL("https://hn.algolia.com/api/v1/search_by_date", params=params)
-                pages.append(Page(source, "story", str(url), query, index))
+                # Ask HN posts are the complaint source on this platform (architecture, M7-4)
+                for tag in ("show_hn" if scheduled else "story", "ask_hn"):
+                    params: dict[str, str | int] = {
+                        "query": "" if scheduled else query,
+                        "tags": tag,
+                        "page": index,
+                        "hitsPerPage": min(limit.records_per_page, 100),
+                    }
+                    if since is not None:
+                        stamp = int(
+                            datetime(since.year, since.month, since.day, tzinfo=UTC).timestamp()
+                        )
+                        params["numericFilters"] = f"created_at_i>={stamp}"
+                    url = httpx.URL("https://hn.algolia.com/api/v1/search_by_date", params=params)
+                    # its own series: one tag running out of pages must not stop the other
+                    pages.append(Page(source, "story", str(url), f"{tag}:{query}", index))
             else:
                 words = " ".join(re.findall(r"[\w-]+", query)[:12])
                 variants = (
@@ -175,6 +178,8 @@ def normalise(page: Page, item: object, provenance: Provenance) -> RawItem | Non
         title = text(item.get("title"), 200)
         excerpt = text(item.get("story_text"), 4000)
         url = public_url(item.get("url"))
+        if url is None and title.casefold().startswith("ask hn:"):  # a text post has no link
+            url = f"https://news.ycombinator.com/item?id={key}"
         published = date_value(item.get("created_at")) or date_value(item.get("created_at_i"))
     elif page.source == "github":
         repo = page.kind == "repo"
