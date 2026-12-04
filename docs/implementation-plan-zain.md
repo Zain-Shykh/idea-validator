@@ -513,6 +513,9 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 | 2026-12-02 | Trial run | Host-process stack came up (10/10 ready, KB 1648 cards). 3-idea trial stopped: `gemini-3.1-flash-lite` mostly 503/timeouts; a probe of `gemma-4-31b-it` got 2 of 3 503 and one empty reply after 35 s. Local scorer 47–56 s per score against a 60 s limit. No result kept |
 | 2026-12-02 | No-model checks | Replay of the completed trial run: same requests, decisions and verdict. Drift on the local KB (`eval/results/drift-20261202T174001Z-aa60623.json`): only 1 niche, so coverage says little; the verdict counts come from local development runs, not students; PSI not computed (too few). Eval image `aa60623` (275 MB) runs as uid 10001, read-only, no network; its scripts start; packaging tests 53 passed |
 | 2026-12-03 02:18 | Full run stopped | Gemini Flash Lite answered; stopped after 4 of 40 ideas, all `INSUFFICIENT_EVIDENCE`. Only GitHub issues carry the `complaint` tag (182 cards; Hacker News 658 and YC 614 have none), and the evidence gate needs complaints on 2 platforms, so no idea can pass (Z10-32). No report kept |
+| 2026-12-04 | First full run | `eval-4de6812.json`: agreement 6/40, κ -0.01, 23 `INSUFFICIENT_EVIDENCE`, 1 false GO of 10 |
+| 2026-12-04 | Second full run | Broad complaint data, old demand check (`eval-e63761f.json`): agreement 9/40, κ 0.02, 11 `INSUFFICIENT_EVIDENCE`, false GO 1 of 10. Much of the counted evidence is unrelated to the ideas (Z10-33) |
+| 2026-12-04 15:11 | Third run started | Relevance check and post-scoring deep search (Z10-33..35) |
 
 **Remaining in Z9 and Z10 (listed 2026-12-02; do as soon as possible):**
 
