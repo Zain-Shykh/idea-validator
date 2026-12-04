@@ -33,8 +33,8 @@ Done: sections a, c, e, f and Zain's part of h; PDF 8 pages; contribution counts
 
 | # | Item | Waits for |
 |---|------|-----------|
-| 1 | Results after the relevance check and deep search; tuning; after confusion matrix | Z10 runs |
-| 2 | Dashboard, fresh drift report, eval Job, baseline text in section f | Z10-R2..R4 |
+| 1 | An after-tuning confusion matrix (tuning kept the current rules) | better evidence coverage |
+| 2 | Dashboard and cluster eval Job in section f | Z10-R3, R4 |
 | 3 | Screenshots SS-10..16; a real capture for SS-18 (a rendered table is in place) | a cluster with the whole stack and the UI; owner |
 | 4 | ADRs with final measured numbers | Z10, Z11 measurements |
 | 5 | Roll numbers, hours, signatures | both members |

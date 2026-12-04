@@ -102,11 +102,16 @@
     <tr><td>Course project</td><td>10</td><td>10</td><td>15</td><td>35</td><td>10</td><td>20</td></tr>
   </tbody></table>
   <p>Each dimension has a versioned rubric with an anchor for every score 0–5. <strong>Worked example</strong> (portfolio; scores 3.5, 2.0, 3.0, 4.0, 3.5, 4.5; all gates pass): the weighted score is 70.5, so GO. With the feasibility weight 20% lower it is about 69.9 (PIVOT), so the card says GO, BORDERLINE. Raising competition from 2.0 to 3.0 gives 73.5, stable GO. This example is a unit test.</p>
-  <h3>Labelled set and first full run (before tuning)</h3>
-  <p>40 ideas, labelled by both members; they first agreed on 28 (κ 0.59) and resolved the rest. The idea texts and one member's labels were AI-drafted and reviewed. First complete run: agreement 6/40, κ -0.01, false GO on a human NO-GO 1 of 10, errors 0.</p>
-  <table class="numbers"><thead><tr><th>Human \ System</th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td>GO</td><td>0</td><td>4</td><td>3</td><td>12</td></tr><tr><td>PIVOT</td><td>1</td><td>2</td><td>0</td><td>5</td></tr><tr><td>NO-GO</td><td>1</td><td>1</td><td>3</td><td>5</td></tr><tr><td>INSUFF.</td><td>1</td><td>1</td><td>0</td><td>1</td></tr></tbody></table>
-  <p>The result is no better than chance. Investigation showed the demand evidence was thin and often unrelated to the idea, which led to the relevance check and the second deep-search trigger.</p>
-  <p class="status">Pending: results after those changes, threshold tuning with cross-validation, and the after-tuning confusion matrix.</p>
+  <h3>Labelled set, three runs and tuning</h3>
+  <p>40 ideas labelled by both members (agreement 28/40, κ 0.59, then resolved). Idea texts and one member's labels were AI-drafted and reviewed.</p>
+  <table class="numbers"><thead><tr><th>Run</th><th>Agreement</th><th>κ</th><th>INSUFF.</th><th>False GO on NO-GO</th></tr></thead><tbody>
+    <tr><td>1. First complete run</td><td>6/40</td><td>-0.01</td><td>23</td><td>1/10</td></tr>
+    <tr><td>2. More complaint data</td><td>9/40</td><td>0.02</td><td>11</td><td>1/10</td></tr>
+    <tr><td>3. Relevance check and live search (baseline)</td><td>6/40</td><td>0.06</td><td>36</td><td>0/10</td></tr>
+  </tbody></table>
+  <p>Run 2 scores higher, but much of its counted evidence was unrelated to the ideas, so it is not used. Baseline confusion matrix (rows human, columns system):</p>
+  <table class="numbers"><thead><tr><th></th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td>GO</td><td>1</td><td>1</td><td>0</td><td>17</td></tr><tr><td>PIVOT</td><td>0</td><td>0</td><td>0</td><td>8</td></tr><tr><td>NO-GO</td><td>0</td><td>0</td><td>2</td><td>8</td></tr><tr><td>INSUFF.</td><td>0</td><td>0</td><td>0</td><td>3</td></tr></tbody></table>
+  <p><strong>Tuning</strong> replayed the stored scores over 2,325 rule sets with 5-fold cross-validation. The best choice (T_go 60) gave the same held-out agreement as the current rules (15.0%, no false GO), so the rules stay unchanged and there is no separate after-tuning matrix. Thresholds cannot help while 36 of 40 ideas stop at the evidence gate: public developer forums and GitHub rarely discuss those problems.</p>
 </article>
 
 <article>
@@ -156,13 +161,13 @@
   <p class="eyebrow">CS4032 · Working report</p>
   <h2>f. AgenticOps results</h2>
   <table><thead><tr><th>Capability</th><th>What was observed</th></tr></thead><tbody>
-    <tr><td>Tracing and budgets</td><td>Every step is recorded. In the first full run, budgets were kept in 40/40 runs, expected tools were used in 40/40, and 96% of cited ids had been retrieved in the same run.</td></tr>
-    <tr><td>Replay</td><td>A recorded real run replayed offline with the same requests, decisions and verdict.</td></tr>
+    <tr><td>Tracing and budgets</td><td>Every step is recorded. In the baseline run, budgets were kept in 40/40 runs, expected tools were used in 40/40, and 88% of cited ids had been retrieved in the same run.</td></tr>
+    <tr><td>Replay</td><td>Three recorded runs (GO, NO-GO, PIVOT), two with a live search, replayed with the same requests, decisions and verdict.</td></tr>
     <tr><td>Behaviour tests</td><td>Invalid scorer output, tool timeout, empty source and poisoned page pass in the test suite with no model or network.</td></tr>
     <tr><td>Fallback</td><td>With the model server stopped in the cluster, all 10 scores abstained rather than invent a value (no hosted model configured there).</td></tr>
-    <tr><td>Drift</td><td>First report on the local knowledge base: 1,648 cards, median age 48 days, share newer than 90 days: GitHub 82%, Hacker News 88%, YC 32%. Only one niche then, and too few verdicts for a stability index.</td></tr>
+    <tr><td>Drift</td><td>After live ingestion: 8,173 cards, median age 39 days, share newer than 90 days: GitHub 78%, Hacker News 61%, YC 31%. Too few verdicts per window for a stability index.</td></tr>
   </tbody></table>
-  <p class="status">Pending: dashboard screenshot, a drift report after a new ingestion, the evaluation job in the cluster, and the regression baseline.</p>
+  <p class="status">Pending: dashboard screenshot and the evaluation job in the cluster.</p>
 </article>
 
 <article>
@@ -192,7 +197,7 @@
   </tbody></table>
   <h3>Zain's modules: limits and next steps</h3>
   <ul>
-    <li>Verdict quality is weak: the knowledge base holds little complaint evidence about many ideas. Next: more targeted sources, then tuning.</li>
+    <li>Verdict quality is weak (6 of 40): the sources hold little complaint evidence about most ideas. Next: sources that cover their fields.</li>
     <li>The tuned scorer loses to a constant guess and underrates risk. Next: person-checked training labels.</li>
     <li>CPU scoring takes about 35 s per dimension.</li>
     <li>Labels and several drafts were AI-assisted; see the AI-usage log.</li>
