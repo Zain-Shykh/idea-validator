@@ -37,6 +37,6 @@ Done: sections a, c, e, f and Zain's part of h; PDF 8 pages; contribution counts
 | 2 | Dashboard and cluster eval Job in section f | Z10-R3, R4 |
 | 3 | Screenshots SS-10..16; a real capture for SS-18 (a rendered table is in place) | a cluster with the whole stack and the UI; owner |
 | 4 | ADRs with final measured numbers | Z10, Z11 measurements |
-| 5 | Ahmad's signature; both to correct the estimated hours | members |
+| 5 | ~~Roll numbers, hours, signatures~~ entered 2026-12-04 | — |
 | 6 | README start-up test on a clean checkout | Ahmad |
 | 7 | ~~Owner reads the AI-drafted sections~~ stated reviewed by Zain 2026-12-04 | — |

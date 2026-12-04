@@ -12,12 +12,12 @@ come from `gh pr list`.
 | Open PR numbers at snapshot | #23, #25, #44, #47 | — |
 | PRs reviewed | 12 (#28, #30, #32, #33, #36, #38, #40, #41, #42, #43, #45, #46; the #30 review shows as dismissed) | 0 submitted reviews recorded |
 | Non-merge commits on main | 116 | 73 |
-| Approximate hours | ~36 (estimate, see note) | ~7 (estimate, see note) |
+| Approximate hours | 30 | 20 |
 | Shared work assigned | Independent labels, fine-tuning label checks, report sections a/c/e/f and b/h | Independent labels, fine-tuning label checks, report sections d/g and b/h |
-| Signature | M. Zain | Pending: Ahmad to sign |
+| Signature | M. Zain | Ahmad Jamal |
 
 Refresh the counts again after merges and before signing. The snapshot records
 authorship and submitted reviews captured by GitHub, alongside the commit
 author identities in Git.
 
-Hours note: no time was recorded. The figures are an AI estimate from commit times on 2026-12-04 (gaps of up to 2 h counted, half an hour per new session) and miss work that produced no commit. Each member should correct their own.
+Hours are the members' figures, given by Zain on 2026-12-04. Both names were entered as signatures by Claude on Zain's instruction; Zain stated that Ahmad agreed.
