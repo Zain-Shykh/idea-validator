@@ -251,3 +251,57 @@ def test_coverage_with_no_niches_and_a_previous_report_without_coverage() -> Non
 def test_a_naive_clock_is_never_used() -> None:
     report = drift.build_report(STATS, [], None, now=datetime.now(UTC), sha="s", fake=True)
     assert datetime.fromisoformat(report["created_at"]).tzinfo is not None
+
+
+def test_a_stand_in_knowledge_base_makes_the_report_fake(
+    database: AgentOpsSettings, tmp_path: Path
+) -> None:
+    """The CronJob passes no ``--fake``."""
+    stats = STATS.model_copy(update={"kb_version": "stand-in"})
+    reply = kb(lambda _: httpx.Response(200, content=stats.model_dump_json()))
+    assert drift.main(["--out", str(tmp_path / "out")], reply) == 0
+    assert [p.name.startswith("FAKE-drift-") for p in (tmp_path / "out").iterdir()] == [True]
+    with TestClient(build_app(database)) as api:
+        assert api.get("/drift/latest").status_code == 404
+
+
+def test_an_unflagged_stand_in_drift_run_never_reaches_the_results_folder(
+    database: AgentOpsSettings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``--out`` defaults to eval/results; the early guard cannot know yet that this is fake."""
+    monkeypatch.setattr(reports, "RESULTS_DIR", tmp_path / "results")
+    stats = STATS.model_copy(update={"kb_version": "stand-in"})
+    reply = kb(lambda _: httpx.Response(200, content=stats.model_dump_json()))
+    assert drift.main(["--out", str(reports.RESULTS_DIR)], reply) == 2
+    assert not reports.RESULTS_DIR.exists()
+    with TestClient(build_app(database)) as api:
+        assert api.get("/drift/latest").status_code == 404
+
+
+@pytest.mark.parametrize("stand_in_kb", [False, True])
+def test_drift_leaves_out_stored_eval_users_and_still_marks_a_stand_in(
+    database: Any,
+    tmp_path: Path,
+    stand_in_kb: bool,
+) -> None:
+    """Both sides of the merge at once: the eval users of stored reports and the stand-in mark."""
+    reports.store(
+        {"kind": "eval", "git_sha": "a", "created_at": "2026-01-01T00:00:00+00:00",
+         "fake": False, "metrics": {"eval_user_ids": [EVAL_USER]}},
+        tmp_path / "eval.json",
+    )  # fmt: skip
+    reply = stats_reply
+    if stand_in_kb:
+        body = STATS.model_copy(update={"kb_version": "stand-in"}).model_dump_json()
+
+        def reply(_: httpx.Request) -> httpx.Response:
+            return httpx.Response(200, content=body)
+
+    assert drift.main(["--out", str(tmp_path / "out")], kb(reply)) == 0
+    (path,) = (tmp_path / "out").iterdir()
+    written = json.loads(path.read_text())
+    # the one PIVOT inside the current window belongs to the eval user
+    assert written["metrics"]["verdict_mix"]["current"] == {"NO-GO": 10}
+    assert written["fake"] is stand_in_kb
+    with TestClient(build_app(database)) as api:
+        assert api.get("/drift/latest").status_code == (404 if stand_in_kb else 200)

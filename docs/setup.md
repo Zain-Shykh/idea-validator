@@ -98,6 +98,8 @@ is for local development.
 
 Evaluation, tuning, replay and drift commands (and their env vars): [`jobs/evaluation/README.md`](../jobs/evaluation/README.md). On the cluster, `scripts/check_eval.sh` needs the Secret `db`, the evaluation image and `eval/results/baseline.json`.
 
+Load and resource sizing (K8S-5): `scripts/load_validate.py` (needs `ORCHESTRATOR_URL`, `PROFILE_URL`, `AGENTOPS_URL`) wrapped by `scripts/sample_resources.py` (`KUBE_CONTEXT`, `NAMESPACE`). Commands and the cold-cache step for model servers: [`evidence/resources.md`](evidence/resources.md). `scripts/standins/` replaces M2, M5 and M6 for cluster checks only; its numbers are no result.
+
 ### A1 Validate demo
 
 Run from the repository root with the Python 3.12 development environment.
