@@ -53,3 +53,4 @@
 | 2026-12-03 | Zain | Claude Code (Sonnet 5.5) | Fix: Ask HN posts are collected and tagged `complaint` (M4/M6, Ahmad's files, approved by Zain) | `connectors.py`, `records.py`, tests | Awaiting Ahmad's review |
 | 2026-12-04 | Zain | Claude Code (Sonnet 5.5) | Collect broad complaint data; add the relevance check and the post-scoring deep search (Z10-33, Z10-34) | validators, orchestrator, prompt, tests, records | Not yet reviewed by a person |
 | 2026-12-04 | Zain | Claude Code (Sonnet 5.5) | Draft report sections a, c, e, f, h (Z12) | `report.html`, `report.pdf`, contribution counts, spec Z12 | AI-drafted; not yet read by a person |
+| 2026-12-04 | Zain | Claude Code (Sonnet 5.5); Gemini (`gemini-3.1-flash-lite`) | Third evaluation run, tuning, baseline, replay fix, drift report | `eval/results/*`, `replay.py`, records | Not yet reviewed by a person |

@@ -472,7 +472,7 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 
 ## Z10 — Evaluation harness, behaviour tests, replay, drift, verdict tuning
 
-- **Status:** In progress (labels resolved; next a real run, tuning and a baseline; cluster steps need disk: spec Z10 C6) · **Spec:** `docs/specs/Z10-evaluation-tuning.md` · **Branch:** `feat/z10-evaluation-tuning`
+- **Status:** In progress: runs, tuning and baseline done; open: dashboard, cluster eval Job, weak verdict quality · **Spec:** `docs/specs/Z10-evaluation-tuning.md` · **Branch:** `feat/z10-evaluation-tuning`
 - **Requirements:** AO-1 (replay), AO-4, AO-5, AO-7, M13-4, M13-5, EVAL-1..4, VE-10, JEN-1 (nightly eval stage content), SUB-2c, SUB-2f, SS-14, SS-15, SS-16
 - **Depends on:** Z8, Z9 (or base scorer), S4 cluster. Shared labelling with Ahmad. **Unblocks:** Jenkins nightly eval (A10), S6.
 
@@ -491,10 +491,10 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 
 **Acceptance criteria.**
 - [ ] Labelled set ≥ 40 ideas with all four case types; both members' independent labels + resolution committed. *(Blocked: 40 AI-drafted candidates await review; no labels.)*
-- [ ] Before and after confusion matrices produced; false-GO-on-NO-GO reported separately; tuned values in the ConfigMap with justification; CV shows no overfitting (fold variance reported). *(Blocked: needs labels and a real run; `tune.py` is ready.)*
-- [ ] The four behaviour tests pass in CI without any model or network. *(They pass offline in the default `pytest` run; no CI workflow exists yet, A0.)*
+- [ ] Before and after confusion matrices produced; false-GO-on-NO-GO reported separately; tuned values in the ConfigMap with justification; CV shows no overfitting (fold variance reported). *(2026-12-04: before matrix, 5-fold CV and false GO (0 of 10) in `eval/results/tune-1126849.md`; tuning recommends keeping v1, so there is no changed value or after matrix to justify. Not ticked.)*
+- [x] The four behaviour tests pass in CI without any model or network. *(They are in the default `pytest` run of the PR checks.)*
 - [x] Replay of a recorded run reproduces the same verdict offline.
-- [ ] Drift report generated after an ingestion run, visible via `/drift/latest` and on the dashboard. *(Blocked: no ingestion (A4) or dashboard (A9); job and endpoint tested on stand-in data.)*
+- [ ] Drift report generated after an ingestion run, visible via `/drift/latest` and on the dashboard. *(2026-12-04: report after real ingestion, served by `/drift/latest` (`drift-20261204T131446Z-1126849.json`). Dashboard not checked: no UI run.)*
 - [ ] Eval Job runs in the cluster and `check_eval.sh` fails when a metric regresses past tolerance (tested by perturbing the baseline). *(Blocked: no cluster stack. `check_eval.sh` failing on a perturbed baseline passes with FAKE fixtures.)*
 
 **Progress log.**
@@ -513,16 +513,21 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 | 2026-12-02 | Trial run | Host-process stack came up (10/10 ready, KB 1648 cards). 3-idea trial stopped: `gemini-3.1-flash-lite` mostly 503/timeouts; a probe of `gemma-4-31b-it` got 2 of 3 503 and one empty reply after 35 s. Local scorer 47–56 s per score against a 60 s limit. No result kept |
 | 2026-12-02 | No-model checks | Replay of the completed trial run: same requests, decisions and verdict. Drift on the local KB (`eval/results/drift-20261202T174001Z-aa60623.json`): only 1 niche, so coverage says little; the verdict counts come from local development runs, not students; PSI not computed (too few). Eval image `aa60623` (275 MB) runs as uid 10001, read-only, no network; its scripts start; packaging tests 53 passed |
 | 2026-12-03 02:18 | Full run stopped | Gemini Flash Lite answered; stopped after 4 of 40 ideas, all `INSUFFICIENT_EVIDENCE`. Only GitHub issues carry the `complaint` tag (182 cards; Hacker News 658 and YC 614 have none), and the evidence gate needs complaints on 2 platforms, so no idea can pass (Z10-32). No report kept |
+| 2026-12-04 | First full run | `eval-4de6812.json`: agreement 6/40, κ -0.01, 23 `INSUFFICIENT_EVIDENCE`, 1 false GO of 10 |
+| 2026-12-04 | Second full run | Broad complaint data, old demand check (`eval-e63761f.json`): agreement 9/40, κ 0.02, 11 `INSUFFICIENT_EVIDENCE`, false GO 1 of 10. Much of the counted evidence is unrelated to the ideas (Z10-33) |
+| 2026-12-04 15:11 | Third run started | Relevance check and post-scoring deep search (Z10-33..35) |
+| 2026-12-04 18:15 | Third run, tuning, baseline | `eval-b1bc9ce.json`: agreement 6/40, κ 0.06, 36 `INSUFFICIENT_EVIDENCE`, false GO 0 of 10, no errors. Tuning: keep. Three runs replay exactly after Z10-37. Drift report on 8,173 cards (live searches added about half) |
 
 **Remaining in Z9 and Z10 (listed 2026-12-02; do as soon as possible):**
 
 | # | Item | Waits for |
 |---|------|-----------|
 | Z9-R1 | ~~Cluster serving and fallback check~~ | done 2026-12-03 (spec Z9 C4) |
-| Z10-R1 | Full 40-idea evaluation run | complaint evidence from a second platform (Z10-32); then about 2 hours with `scorer-lora@v1` and Flash Lite |
-| Z10-R2 | Tuning, then `eval/results/baseline.json`, replay of a run from that report | Z10-R1 |
-| Z10-R3 | Drift report after a real ingestion, shown on the dashboard | ingestion run, enough verdicts, UI |
-| Z10-R4 | Cluster eval Job and `scripts/check_eval.sh` | Z10-R2, disk |
+| Z10-R1 | ~~Full 40-idea evaluation run~~ | done 2026-12-04, three runs |
+| Z10-R2 | ~~Tuning, baseline, replay~~ | done 2026-12-04 (keep v1) |
+| Z10-R3 | Drift report shown on the dashboard | running the UI (report and endpoint done) |
+| Z10-R5 | Raise verdict quality | complaint sources that cover the ideas' fields (36 of 40 lack evidence) |
+| Z10-R4 | Cluster eval Job and `scripts/check_eval.sh` | the whole stack in the cluster |
 
 ---
 

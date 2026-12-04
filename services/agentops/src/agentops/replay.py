@@ -130,8 +130,8 @@ class Recording:
         if not queued:
             self.differences.append(f"{tools[0]}: a call the recorded run did not make")
             raise ServiceError("REPLAY_MISSING", "no recorded reply", 400)
-        wanted = _canonical(sent)
-        same = [r for r in queued if _canonical(r.input) == wanted]
+        wanted = _comparable(tools[0], sent)
+        same = [r for r in queued if _comparable(r.tool, r.input) == wanted]
         # of several answer attempts with one text, the last is the one that took effect
         if same and same[-1].tool == ANSWER_RAIL:
             same.reverse()
@@ -148,6 +148,15 @@ class Recording:
             for t, q in self.calls.items()
             if q and t != ANSWER_RAIL
         ]
+
+
+def _comparable(tool: str | None, request: str | None) -> object:
+    """A request without what a replay cannot know: the budget left holds the model tokens and
+    cost that M3 read from M13 while the run was live."""
+    value = _canonical(request)
+    if tool == "approval_policy" and isinstance(value, dict):
+        return {key: entry for key, entry in value.items() if key != "remaining"}
+    return value
 
 
 def _failure(record: TraceRecord) -> ServiceError:
