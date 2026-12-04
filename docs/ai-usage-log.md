@@ -56,3 +56,4 @@
 | 2026-12-04 | Zain | Claude Code (Sonnet 5.5); Gemini (`gemini-3.1-flash-lite`) | Third evaluation run, tuning, baseline, replay fix, drift report | `eval/results/*`, `replay.py`, records | Not yet reviewed by a person |
 | 2026-12-04 | Zain | Claude Code (Sonnet 5.5) with five review subagents | Review PRs #23, #25, #44, #47, #48 and fix findings; contribution entries | fixes, records | Zain stated having reviewed the report sections; review fixes made after that are not yet re-read |
 | 2026-12-03 | Zain | Claude Code (Sonnet 5.5) | Fix: Ask HN posts are collected and tagged `complaint` (M4/M6, Ahmad's files, approved by Zain) | `connectors.py`, `records.py`, tests | Awaiting Ahmad's review |
+| 2026-12-05 | Zain | Claude Code (Sonnet 5.5); Gemini (`gemini-3.5-flash-lite`) | Rerun the baseline | `eval/results/*`, report, records | Not yet reviewed by a person |

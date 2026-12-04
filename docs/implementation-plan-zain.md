@@ -517,6 +517,7 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 | 2026-12-04 | Second full run | Broad complaint data, old demand check (`eval-e63761f.json`): agreement 9/40, κ 0.02, 11 `INSUFFICIENT_EVIDENCE`, false GO 1 of 10. Much of the counted evidence is unrelated to the ideas (Z10-33) |
 | 2026-12-04 15:11 | Third run started | Relevance check and post-scoring deep search (Z10-33..35) |
 | 2026-12-04 18:15 | Third run, tuning, baseline | `eval-b1bc9ce.json`: agreement 6/40, κ 0.06, 36 `INSUFFICIENT_EVIDENCE`, false GO 0 of 10, no errors. Tuning: keep. Three runs replay exactly after Z10-37. Drift report on 8,173 cards (live searches added about half) |
+| 2026-12-05 01:19 | Baseline rerun | `eval-f4f0f2a.json` (`gemini-3.5-flash-lite`, default temperature, KB 8,173+ cards): agreement 3/40, κ -0.01, 37 `INSUFFICIENT_EVIDENCE`, false GO 0 of 10, no errors, no relevance failures. One PIVOT run replays exactly. Tuning suggests T_go 60 (not adopted, Z10-39). Not like-for-like with the earlier runs |
 
 **Remaining in Z9 and Z10 (listed 2026-12-02; do as soon as possible):**
 

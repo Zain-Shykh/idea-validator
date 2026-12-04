@@ -109,11 +109,12 @@
   <table class="numbers"><thead><tr><th>Run</th><th>Agreement</th><th>κ</th><th>INSUFF.</th><th>False GO on NO-GO</th></tr></thead><tbody>
     <tr><td>1. First complete run</td><td>6/40</td><td>-0.01</td><td>23</td><td>1/10</td></tr>
     <tr><td>2. More complaint data</td><td>9/40</td><td>0.02</td><td>11</td><td>1/10</td></tr>
-    <tr><td>3. Relevance check and live search (baseline)</td><td>6/40</td><td>0.06</td><td>36</td><td>0/10</td></tr>
+    <tr><td>3. Relevance check and live search</td><td>6/40</td><td>0.06</td><td>36</td><td>0/10</td></tr>
+    <tr><td>4. Same, timeout fault fixed, newer model (baseline)</td><td>3/40</td><td>-0.01</td><td>37</td><td>0/10</td></tr>
   </tbody></table>
-  <p>Five baseline ideas had a relevance-check timeout counted as missing evidence; the fault is fixed and the baseline is to be rerun. Run 2 scores higher, but much of its counted evidence was unrelated to the ideas, so it is not used. Baseline confusion matrix (rows human, columns system):</p>
-  <table class="numbers"><thead><tr><th></th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td>GO</td><td>1</td><td>1</td><td>0</td><td>17</td></tr><tr><td>PIVOT</td><td>0</td><td>0</td><td>0</td><td>8</td></tr><tr><td>NO-GO</td><td>0</td><td>0</td><td>2</td><td>8</td></tr><tr><td>INSUFF.</td><td>0</td><td>0</td><td>0</td><td>3</td></tr></tbody></table>
-  <p><strong>Tuning</strong> replayed the stored scores over 2,325 rule sets with 5-fold cross-validation. The best choice (T_go 60) gave the same held-out agreement as the current rules (15.0%, no false GO), so the rules stay unchanged and there is no separate after-tuning matrix. Thresholds cannot help while 36 of 40 ideas stop at the evidence gate: public developer forums and GitHub rarely discuss those problems.</p>
+  <p>Run 3 had a relevance-check timeout counted as missing evidence on five ideas; run 4 repeats it with the fault fixed, using gemini-3.5-flash-lite at its default temperature on a larger knowledge base, so runs 3 and 4 are not like-for-like. Run 2 scores higher, but much of its counted evidence was unrelated to the ideas, so it is not used. Baseline confusion matrix (rows human, columns system):</p>
+  <table class="numbers"><thead><tr><th></th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td>GO</td><td>0</td><td>3</td><td>0</td><td>16</td></tr><tr><td>PIVOT</td><td>0</td><td>0</td><td>0</td><td>8</td></tr><tr><td>NO-GO</td><td>0</td><td>0</td><td>0</td><td>10</td></tr><tr><td>INSUFF.</td><td>0</td><td>0</td><td>0</td><td>3</td></tr></tbody></table>
+  <p><strong>Tuning</strong> replayed stored scores over 2,325 rule sets with 5-fold cross-validation. On run 3 it recommended keeping the rules. On run 4 it suggests T_go 60 (held-out 15.0% against 7.5%), a difference of three ideas, too small and unstable to act on, so the rules are unchanged and there is no after-tuning matrix. Thresholds cannot help while most ideas stop at the evidence gate: the sources rarely discuss those problems.</p>
 </article>
 
 <article>
@@ -163,7 +164,7 @@
   <p class="eyebrow">CS4032 · Working report</p>
   <h2>f. AgenticOps results</h2>
   <table><thead><tr><th>Capability</th><th>What was observed</th></tr></thead><tbody>
-    <tr><td>Tracing and budgets</td><td>Every step is recorded. In the baseline run, budgets were kept in 40/40 runs, expected tools were used in 40/40, and 88% of cited ids had been retrieved in the same run.</td></tr>
+    <tr><td>Tracing and budgets</td><td>Every step is recorded. In the baseline run, budgets were kept in 40/40 runs, expected tools were used in 40/40, and 93% of cited ids had been retrieved in the same run.</td></tr>
     <tr><td>Replay</td><td>Three recorded runs (GO, NO-GO, PIVOT), two with a live search, replayed with the same requests, decisions and verdict.</td></tr>
     <tr><td>Behaviour tests</td><td>Invalid scorer output, tool timeout, empty source and poisoned page pass in the test suite with no model or network.</td></tr>
     <tr><td>Fallback</td><td>With the model server stopped in the cluster, all 10 scores abstained rather than invent a value (no hosted model configured there).</td></tr>
@@ -193,13 +194,13 @@
   <h2>h. Limits and next steps</h2>
   <table><thead><tr><th>Open item</th><th>Acceptance dependency</th></tr></thead><tbody>
     <tr><td>Cluster and resource evidence</td><td>Use an authorized dedicated Calico cluster with adequate disk and CPU. First verify A7 migration, trusted access and restart persistence. Then verify A8 TLS, cross-owner denial and SSE replay, followed by A10 live rollouts, policy, HPA and container measurements.</td></tr>
-    <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. Open: run the evaluation Job on a cluster with the whole system, and rerun the baseline (five ideas were affected by a relevance-check timeout, since fixed).</td></tr>
+    <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. Open: run the evaluation Job on a cluster with the whole system.</td></tr>
     <tr><td>Retrieval baseline</td><td>Obtain independent judgments, adjudicate the pooled relevance, and approve expected cards before activating the quality gate. The provisional comparison measures a fixed snapshot.</td></tr>
     <tr><td>Submission assembly</td><td>Screenshots and the two-member merge-conflict exercise are still to come.</td></tr>
   </tbody></table>
   <h3>Zain's modules: limits and next steps</h3>
   <ul>
-    <li>Verdict quality is weak (6 of 40): the sources hold little complaint evidence about most ideas. Next: sources that cover their fields.</li>
+    <li>Verdict quality is weak (3 of 40 in the baseline): the sources hold little complaint evidence about most ideas. Next: sources that cover their fields.</li>
     <li>The tuned scorer loses to a constant guess and underrates risk. Next: person-checked training labels.</li>
     <li>CPU scoring takes about 32–35 s per dimension (tuned and base model).</li>
     <li>Labels and several drafts were AI-assisted; see the AI-usage log.</li>
