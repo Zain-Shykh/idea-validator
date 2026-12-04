@@ -21,9 +21,13 @@ async def test_only_kept_complaints_count() -> None:
     assert len(one.scores[0].evidence_ids) == 1
 
 
-async def test_nothing_relevant_or_no_answer_means_no_demand_evidence() -> None:
-    for reply, failed in (('{"relevant": []}', False), ("not json", True)):
-        response = await SCORERS["demand"](judged(reply, reply, reply), body("symptom_bot"))
-        assert (response.gate_inputs.n_sources, response.gate_inputs.n_platforms) == (0, 0)
-        (score,) = response.scores
-        assert score.score is None and score.features["complaint_count"] == 0, failed
+async def test_nothing_relevant_counts_nothing() -> None:
+    response = await SCORERS["demand"](judged('{"relevant": []}'), body("symptom_bot"))
+    assert (response.gate_inputs.n_sources, response.gate_inputs.n_platforms) == (0, 0)
+
+
+async def test_a_failed_check_is_a_failure_not_missing_evidence() -> None:
+    response = await SCORERS["demand"](judged("no", "no", "no"), body("symptom_bot"))
+    (score,) = response.scores
+    assert score.reason.startswith("scoring failed: relevance") and score.score is None
+    assert response.gate_inputs.n_sources is None

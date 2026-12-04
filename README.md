@@ -74,9 +74,9 @@ Checks: `ruff check . && ruff format --check . && mypy libs services jobs/finetu
 
 Tests: `pytest -q` (unit + contract) · `pytest -m integration` (needs `docker compose up -d postgres redis`; the AgentOps tests also need `AGENTOPS_TEST_DATABASE_URL`, docs/setup.md §5) · UI: `cd services/ui && npm test`.
 
-Evaluation, verdict tuning, run replay and drift: [`jobs/evaluation/README.md`](jobs/evaluation/README.md). No evaluation results exist yet.
+Evaluation, verdict tuning, run replay and drift: [`jobs/evaluation/README.md`](jobs/evaluation/README.md). Results are in `eval/results/`; verdict quality is weak so far.
 
-Fine-tuning the scorer (data scripts, Colab notebook, comparison): [`jobs/finetune/README.md`](jobs/finetune/README.md). The test labels were proposed by an AI and approved by both of us; the tuned model is trained, compared and released, but not yet served.
+Fine-tuning the scorer (data scripts, Colab notebook, comparison): [`jobs/finetune/README.md`](jobs/finetune/README.md). The test labels were proposed by an AI and approved by both of us; the tuned model is trained, compared and released, and has been served on the laptop cluster only.
 
 For Scout sources, a bounded live sample, scheduled Job verification and the A4 receiver, see [A3 Scouts setup](docs/setup.md#a3-scouts-and-the-a4-receiver).
 

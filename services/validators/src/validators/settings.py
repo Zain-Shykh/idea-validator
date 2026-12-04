@@ -23,6 +23,8 @@ class ValidatorSettings(ServiceSettings):
     deadline_s: float = Field(default=570.0, gt=0)
     kb_timeout_s: float = Field(default=10.0, gt=0, le=30)
     effort_timeout_s: float = Field(default=20.0, gt=0, le=60)
+    # up to SEARCH_K complaints in one prompt, with one repair
+    relevance_timeout_s: float = Field(default=60.0, gt=0, le=120)
 
     # bounds on what is sent to the model (CPU latency, spec Z4 C4)
     search_k: int = Field(default=20, ge=1, le=50)
