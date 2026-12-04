@@ -1,0 +1,248 @@
+{
+  "created_at": "2026-12-04T20:19:08.054319+00:00",
+  "fake": false,
+  "from_results": "baseline.json",
+  "git_sha": "f4f0f2a",
+  "kind": "tune",
+  "labels_sha256": "12bcd4f71958943658ae5408ac57ab52924f845ae86f5995be9fdc228bdcfe0f",
+  "result": {
+    "after": {
+      "agreement": 0.15,
+      "confusion": {
+        "GO": {
+          "GO": 3,
+          "INSUFFICIENT_EVIDENCE": 16,
+          "NO-GO": 0,
+          "PIVOT": 0
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "INSUFFICIENT_EVIDENCE": 3,
+          "NO-GO": 0,
+          "PIVOT": 0
+        },
+        "NO-GO": {
+          "GO": 0,
+          "INSUFFICIENT_EVIDENCE": 10,
+          "NO-GO": 0,
+          "PIVOT": 0
+        },
+        "PIVOT": {
+          "GO": 0,
+          "INSUFFICIENT_EVIDENCE": 8,
+          "NO-GO": 0,
+          "PIVOT": 0
+        }
+      },
+      "false_go_on_no_go": 0,
+      "false_go_on_no_go_ids": [],
+      "human_no_go": 10,
+      "kappa": 0.05027932960893854
+    },
+    "before": {
+      "agreement": 0.075,
+      "confusion": {
+        "GO": {
+          "GO": 0,
+          "INSUFFICIENT_EVIDENCE": 16,
+          "NO-GO": 0,
+          "PIVOT": 3
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "INSUFFICIENT_EVIDENCE": 3,
+          "NO-GO": 0,
+          "PIVOT": 0
+        },
+        "NO-GO": {
+          "GO": 0,
+          "INSUFFICIENT_EVIDENCE": 10,
+          "NO-GO": 0,
+          "PIVOT": 0
+        },
+        "PIVOT": {
+          "GO": 0,
+          "INSUFFICIENT_EVIDENCE": 8,
+          "NO-GO": 0,
+          "PIVOT": 0
+        }
+      },
+      "false_go_on_no_go": 0,
+      "false_go_on_no_go_ids": [],
+      "human_no_go": 10,
+      "kappa": -0.01023890784982936
+    },
+    "best_on_all": {
+      "changes": {
+        "T_go": 60.0
+      },
+      "thresholds": {
+        "T_go": 60.0,
+        "T_no": 50.0,
+        "floor": 1.5
+      },
+      "weights": {
+        "course_project": {
+          "competition": 10.0,
+          "demand_pain": 10.0,
+          "differentiation": 15.0,
+          "feasibility": 35.0,
+          "learning": 20.0,
+          "risk": 10.0
+        },
+        "portfolio": {
+          "competition": 15.0,
+          "demand_pain": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "learning": 20.0,
+          "risk": 10.0
+        },
+        "startup": {
+          "competition": 20.0,
+          "demand_pain": 25.0,
+          "differentiation": 20.0,
+          "feasibility": 15.0,
+          "learning": 5.0,
+          "risk": 15.0
+        }
+      }
+    },
+    "cross_validation": {
+      "current": {
+        "false_go_on_no_go": 0,
+        "fold_mean": 0.075,
+        "fold_stdev": 0.06846531968814576,
+        "held_out_agreement": 0.075
+      },
+      "folds": [
+        {
+          "chosen": {
+            "T_go": 60.0
+          },
+          "current_agreement": 0.125,
+          "current_false_go": 0,
+          "current_right": 1,
+          "fold": 1,
+          "n": 8,
+          "train_agreement": 0.15625,
+          "tuned_agreement": 0.125,
+          "tuned_false_go": 0,
+          "tuned_right": 1
+        },
+        {
+          "chosen": {
+            "T_go": 60.0
+          },
+          "current_agreement": 0.125,
+          "current_false_go": 0,
+          "current_right": 1,
+          "fold": 2,
+          "n": 8,
+          "train_agreement": 0.09375,
+          "tuned_agreement": 0.375,
+          "tuned_false_go": 0,
+          "tuned_right": 3
+        },
+        {
+          "chosen": {
+            "T_go": 60.0
+          },
+          "current_agreement": 0.0,
+          "current_false_go": 0,
+          "current_right": 0,
+          "fold": 3,
+          "n": 8,
+          "train_agreement": 0.1875,
+          "tuned_agreement": 0.0,
+          "tuned_false_go": 0,
+          "tuned_right": 0
+        },
+        {
+          "chosen": {
+            "T_go": 60.0
+          },
+          "current_agreement": 0.0,
+          "current_false_go": 0,
+          "current_right": 0,
+          "fold": 4,
+          "n": 8,
+          "train_agreement": 0.15625,
+          "tuned_agreement": 0.125,
+          "tuned_false_go": 0,
+          "tuned_right": 1
+        },
+        {
+          "chosen": {
+            "T_go": 60.0
+          },
+          "current_agreement": 0.125,
+          "current_false_go": 0,
+          "current_right": 1,
+          "fold": 5,
+          "n": 8,
+          "train_agreement": 0.15625,
+          "tuned_agreement": 0.125,
+          "tuned_false_go": 0,
+          "tuned_right": 1
+        }
+      ],
+      "k": 5,
+      "train_agreement_mean": 0.15,
+      "train_test_gap": 0.0,
+      "tuned": {
+        "false_go_on_no_go": 0,
+        "fold_mean": 0.15,
+        "fold_stdev": 0.13693063937629152,
+        "held_out_agreement": 0.15
+      }
+    },
+    "current_labels": {
+      "lab_01": "INSUFFICIENT_EVIDENCE",
+      "lab_02": "INSUFFICIENT_EVIDENCE",
+      "lab_03": "INSUFFICIENT_EVIDENCE",
+      "lab_04": "INSUFFICIENT_EVIDENCE",
+      "lab_05": "INSUFFICIENT_EVIDENCE",
+      "lab_06": "INSUFFICIENT_EVIDENCE",
+      "lab_07": "INSUFFICIENT_EVIDENCE",
+      "lab_08": "INSUFFICIENT_EVIDENCE",
+      "lab_09": "INSUFFICIENT_EVIDENCE",
+      "lab_10": "INSUFFICIENT_EVIDENCE",
+      "lab_11": "INSUFFICIENT_EVIDENCE",
+      "lab_12": "INSUFFICIENT_EVIDENCE",
+      "lab_13": "INSUFFICIENT_EVIDENCE",
+      "lab_14": "INSUFFICIENT_EVIDENCE",
+      "lab_15": "INSUFFICIENT_EVIDENCE",
+      "lab_16": "INSUFFICIENT_EVIDENCE",
+      "lab_17": "INSUFFICIENT_EVIDENCE",
+      "lab_18": "INSUFFICIENT_EVIDENCE",
+      "lab_19": "INSUFFICIENT_EVIDENCE",
+      "lab_20": "INSUFFICIENT_EVIDENCE",
+      "lab_21": "INSUFFICIENT_EVIDENCE",
+      "lab_22": "INSUFFICIENT_EVIDENCE",
+      "lab_23": "PIVOT",
+      "lab_24": "INSUFFICIENT_EVIDENCE",
+      "lab_25": "INSUFFICIENT_EVIDENCE",
+      "lab_26": "INSUFFICIENT_EVIDENCE",
+      "lab_27": "INSUFFICIENT_EVIDENCE",
+      "lab_28": "INSUFFICIENT_EVIDENCE",
+      "lab_29": "INSUFFICIENT_EVIDENCE",
+      "lab_30": "PIVOT",
+      "lab_31": "INSUFFICIENT_EVIDENCE",
+      "lab_32": "INSUFFICIENT_EVIDENCE",
+      "lab_33": "INSUFFICIENT_EVIDENCE",
+      "lab_34": "INSUFFICIENT_EVIDENCE",
+      "lab_35": "INSUFFICIENT_EVIDENCE",
+      "lab_36": "INSUFFICIENT_EVIDENCE",
+      "lab_37": "INSUFFICIENT_EVIDENCE",
+      "lab_38": "INSUFFICIENT_EVIDENCE",
+      "lab_39": "INSUFFICIENT_EVIDENCE",
+      "lab_40": "PIVOT"
+    },
+    "n_candidates": 2325,
+    "n_ideas": 40,
+    "recommendation": "adopt"
+  },
+  "rules_version": "v1",
+  "warnings": []
+}
