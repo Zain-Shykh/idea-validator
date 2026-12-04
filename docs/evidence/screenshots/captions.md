@@ -21,4 +21,4 @@ Save files in this folder as `SS-<n>-<slug>.png`. Each needs a **one-line captio
 | SS-15 | The dashboard | Zain | | | [ ] |
 | SS-16 | A drift report | Zain | | | [ ] |
 | SS-17 | The retrieval result | Ahmad | [SS-17-a11-retrieval.png](SS-17-a11-retrieval.png) | Rendered summary of the frozen-corpus rerun of the provisional four-method A5 result. A real screen capture is pending. | [~] |
-| SS-18 | The fine-tuning comparison | Zain | | | [ ] |
+| SS-18 | The fine-tuning comparison | Zain | [SS-18-z9-comparison.png](SS-18-z9-comparison.png) | Rendered table of the base, tuned and hosted comparison on 62 approved test rows. A real screen capture is pending. | [~] |

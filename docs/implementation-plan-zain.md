@@ -568,7 +568,7 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 
 ## Z12 — Report and submission (shared)
 
-- **Status:** Not started · **Spec:** `docs/specs/Z12-report.md` · **Branch:** `docs/z12-report`
+- **Status:** In progress: sections drafted; blocked items in spec Z12 part C · **Spec:** `docs/specs/Z12-report.md` · **Branch:** `docs/z12-report`
 - **Requirements:** SUB-1..5, SS-*, GEN-2
 - **Depends on:** everything.
 
@@ -586,4 +586,4 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 **Progress log.**
 | Date & time | Event | Notes |
 |-------------|-------|-------|
-| — | — | — |
+| 2026-12-04 04:41 | Draft | Spec, sections a, c, e, f, h drafted (AI), PDF 8 pages, contribution counts refreshed; results, screenshots and signatures pending |

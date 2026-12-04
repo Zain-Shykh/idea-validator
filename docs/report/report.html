@@ -34,7 +34,32 @@
 <article>
   <p class="eyebrow">CS4032 · Working report · A11 contribution</p>
   <h1>Idea Validator</h1>
-  <p class="status">Submission draft. This revision contains Ahmad’s sections d and g and shared material for b and h. Sections a, c, e and f await Zain’s report contributions. Screenshots and contribution records are separate appendices.</p>
+  <p class="status">Submission draft. Sections a–h are present. Results marked pending and screenshots are still to come.</p>
+    <p class="eyebrow">CS4032 · Working report</p>
+  <h2>a. Summary and changes from the architecture</h2>
+  <p>The product helps a student choose a project. <strong>Discover</strong> turns a profile into ranked ideas built on gaps in public data. <strong>Validate</strong> returns GO, PIVOT, NO-GO or INSUFFICIENT EVIDENCE with cited evidence, what would make it GO, and a stability flag. Language models score dimensions and criticise claims; only a plain-code engine decides the verdict.</p>
+  <p>Baseline choices that differ from the course's reference design:</p>
+  <table><thead><tr><th>Choice</th><th>Reason</th></tr></thead><tbody>
+    <tr><td>pgvector inside Postgres instead of a separate vector store</td><td>One query for hybrid search and filters; fewer stateful services</td></tr>
+    <tr><td>Separate ideation, validators and profile deployments</td><td>Each module in its own container; layered backend for storage</td></tr>
+    <tr><td>All hosted model calls go through the tool layer (M5)</td><td>Only one service reaches the internet</td></tr>
+    <tr><td>Features computed inside each scorer; four scorers for six dimensions</td><td>Scores combine computed features with model judgment</td></tr>
+    <tr><td>Clarifying questions asked only when an answer would flip the verdict</td><td>Only questions that change the result</td></tr>
+    <tr><td>Scouts are scheduled jobs plus a small on-demand service</td><td>Scheduled and on-demand collection</td></tr>
+    <tr><td>Dashboard is a page in our UI, not Prometheus and Grafana</td><td>One interface, less to run</td></tr>
+    <tr><td>Model weights shipped as an image and copied to a volume</td><td>No extra pod needs internet access</td></tr>
+  </tbody></table>
+  <p>Main changes found while building and measuring:</p>
+  <table><thead><tr><th>Designed</th><th>Built</th></tr></thead><tbody>
+    <tr><td>About 1–4 s per score on CPU</td><td>About 35 s measured, so scorer deadlines are longer</td></tr>
+    <tr><td>Complaints counted by search similarity</td><td>Complaints-only search plus a model relevance check, because unrelated text scored as high as related text</td></tr>
+    <tr><td>Deep search triggered by a thin general search</td><td>Also triggered when too few complaints are relevant, with short keyword queries</td></tr>
+    <tr><td>Ask HN posts counted as complaints</td><td>They were dropped for having no link; fixed in the scout and knowledge base</td></tr>
+  </tbody></table>
+  <p class="source">Full list: <a href="https://github.com/Zain-Shykh/idea-validator/blob/main/docs/architecture/deviations.md">deviations log</a>.</p>
+</article>
+
+<article>
   <h2>b. Modules and architecture</h2>
   <p>The UI sends authenticated browser requests and progress subscriptions to the Gateway. The Orchestrator persists run checkpoints in Profile, coordinates evidence collection and scoring, and publishes progress to Redis. Verdict applies configured rules to the six dimension scores.</p>
   <figure>
@@ -71,6 +96,28 @@
 
 <article>
   <p class="eyebrow">CS4032 · Working report</p>
+  <h2>c. Verdict design</h2>
+  <p>Gates run first: <strong>evidence</strong> (at least 3 independent sources on 2 platforms), feasibility (effort within available hours, margin 0.8), blocking risk, and duplicate product. Then a weighted score out of 100, with T_go = 70, T_no = 50 and a floor of 1.5 on every dimension except learning. Accepted objections lower a score by 0.5 (at most 1.0). A result that flips under ±20% weight or ±1 score changes is marked BORDERLINE.</p>
+  <table class="numbers"><thead><tr><th>Goal</th><th>Demand</th><th>Competition</th><th>Different.</th><th>Feasibility</th><th>Risk</th><th>Learning</th></tr></thead><tbody>
+    <tr><td>Startup</td><td>25</td><td>20</td><td>20</td><td>15</td><td>15</td><td>5</td></tr>
+    <tr><td>Portfolio</td><td>15</td><td>15</td><td>15</td><td>25</td><td>10</td><td>20</td></tr>
+    <tr><td>Course project</td><td>10</td><td>10</td><td>15</td><td>35</td><td>10</td><td>20</td></tr>
+  </tbody></table>
+  <p>Each dimension has a versioned rubric with an anchor for every score 0–5. <strong>Worked example</strong> (portfolio; scores 3.5, 2.0, 3.0, 4.0, 3.5, 4.5; all gates pass): the weighted score is 70.5, so GO. With the feasibility weight 20% lower it is about 69.9 (PIVOT), so the card says GO, BORDERLINE. Raising competition from 2.0 to 3.0 gives 73.5, stable GO. This example is a unit test.</p>
+  <h3>Labelled set, three runs and tuning</h3>
+  <p>40 ideas labelled by both members (agreement 28/40, κ 0.59, then resolved). Idea texts and one member's labels were AI-drafted and reviewed.</p>
+  <table class="numbers"><thead><tr><th>Run</th><th>Agreement</th><th>κ</th><th>INSUFF.</th><th>False GO on NO-GO</th></tr></thead><tbody>
+    <tr><td>1. First complete run</td><td>6/40</td><td>-0.01</td><td>23</td><td>1/10</td></tr>
+    <tr><td>2. More complaint data</td><td>9/40</td><td>0.02</td><td>11</td><td>1/10</td></tr>
+    <tr><td>3. Relevance check and live search (baseline)</td><td>6/40</td><td>0.06</td><td>36</td><td>0/10</td></tr>
+  </tbody></table>
+  <p>Five baseline ideas had a relevance-check timeout counted as missing evidence; the fault is fixed and the baseline is to be rerun. Run 2 scores higher, but much of its counted evidence was unrelated to the ideas, so it is not used. Baseline confusion matrix (rows human, columns system):</p>
+  <table class="numbers"><thead><tr><th></th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td>GO</td><td>1</td><td>1</td><td>0</td><td>17</td></tr><tr><td>PIVOT</td><td>0</td><td>0</td><td>0</td><td>8</td></tr><tr><td>NO-GO</td><td>0</td><td>0</td><td>2</td><td>8</td></tr><tr><td>INSUFF.</td><td>0</td><td>0</td><td>0</td><td>3</td></tr></tbody></table>
+  <p><strong>Tuning</strong> replayed the stored scores over 2,325 rule sets with 5-fold cross-validation. The best choice (T_go 60) gave the same held-out agreement as the current rules (15.0%, no false GO), so the rules stay unchanged and there is no separate after-tuning matrix. Thresholds cannot help while 36 of 40 ideas stop at the evidence gate: public developer forums and GitHub rarely discuss those problems.</p>
+</article>
+
+<article>
+  <p class="eyebrow">CS4032 · Working report</p>
   <h2>d. Knowledge base</h2>
   <p>Scouts collect public records through Tools. Ingestion normalizes canonical URLs and source IDs, groups duplicates, and stores provenance. The pinned pgvector snapshot uses a distinct card identifier for each product and stable citation IDs for its chunks.</p>
   <table class="numbers"><thead><tr><th>Public source</th><th>Stored raw items</th><th>Searchable cards</th><th>Chunks</th></tr></thead><tbody>
@@ -96,6 +143,37 @@
 
 <article>
   <p class="eyebrow">CS4032 · Working report</p>
+  <h2>e. Fine-tuning</h2>
+  <p>402 examples from 91 knowledge-base cards, split by idea (293 train, 38 validation, test rows below). Labels were drafted by a hosted Gemini model; training labels were not checked by a person. Qwen2.5-1.5B-Instruct, QLoRA (r 16, α 32, dropout 0.05, learning rate 2e-4, 2 epochs, effective batch 8) on a free Colab T4; three epochs overfit. Validation loss fell from 1.13 to 0.85. Merged and quantised to GGUF Q4_K_M, served by llama.cpp.</p>
+  <p>62 test rows with AI-proposed labels that both members approved (29 corrected by the checker). This is not independent labelling.</p>
+  <table class="numbers"><thead><tr><th>Metric</th><th>Base</th><th>Tuned</th><th>Hosted</th></tr></thead><tbody>
+    <tr><td>Mean absolute error</td><td>1.30</td><td>0.85</td><td>0.74</td></tr>
+    <tr><td>Within 1 point</td><td>67%</td><td>81%</td><td>79%</td></tr>
+    <tr><td>Valid JSON</td><td>97%</td><td>100%</td><td>100%</td></tr>
+    <tr><td>Real evidence ids</td><td>100%</td><td>100%</td><td>100%</td></tr>
+    <tr><td>Median latency (s)</td><td>44.4</td><td>39.8</td><td>1.3</td></tr>
+    <tr><td>API cost per score (USD)</td><td>0</td><td>0</td><td>0.0004</td></tr>
+  </tbody></table>
+  <p><strong>A constant guess</strong> of each dimension's median training score gets 0.79, better than the tuned model. It also beats it within 1 point (87%). The hosted model here is an override for this comparison, not the app's fallback alias. The hosted model is from the same family as the label teacher.</p>
+  <p><strong>Where tuning did not help:</strong> for an AI voice caller handling healthcare insurance claims, the checked risk score was 2. The tuned model answered 5 and saw no risk. On the 11 risk rows it scored above the label on 6 and below on none. Likely causes, untested: 24 of 52 risk training labels are 5, and the code-computed features reported no regulated domain.</p>
+  <p class="source">Source: <a href="https://github.com/Zain-Shykh/idea-validator/blob/main/eval/results/finetune-comparison.md">comparison report</a>.</p>
+</article>
+
+<article>
+  <p class="eyebrow">CS4032 · Working report</p>
+  <h2>f. AgenticOps results</h2>
+  <table><thead><tr><th>Capability</th><th>What was observed</th></tr></thead><tbody>
+    <tr><td>Tracing and budgets</td><td>Every step is recorded. In the baseline run, budgets were kept in 40/40 runs, expected tools were used in 40/40, and 88% of cited ids had been retrieved in the same run.</td></tr>
+    <tr><td>Replay</td><td>Three recorded runs (GO, NO-GO, PIVOT), two with a live search, replayed with the same requests, decisions and verdict.</td></tr>
+    <tr><td>Behaviour tests</td><td>Invalid scorer output, tool timeout, empty source and poisoned page pass in the test suite with no model or network.</td></tr>
+    <tr><td>Fallback</td><td>With the model server stopped in the cluster, all 10 scores abstained rather than invent a value (no hosted model configured there).</td></tr>
+    <tr><td>Drift</td><td>After live ingestion: 8,173 cards, median age 39 days, share newer than 90 days: GitHub 78%, Hacker News 61%, YC 31%. Too few verdicts per window for a stability index.</td></tr>
+  </tbody></table>
+  <p class="status">Pending: dashboard screenshot and the evaluation job in the cluster.</p>
+</article>
+
+<article>
+  <p class="eyebrow">CS4032 · Working report</p>
   <h2>g. Delivery and Kubernetes</h2>
   <p>The verified submission stack has separate A7 Profile, A8 Gateway, A9 UI and A10 delivery drafts. GitHub reports <code>main</code> as protected. The integration token could not read the detailed protection settings.</p>
   <table><thead><tr><th>Stage</th><th>Behavior</th><th>Observed evidence</th></tr></thead><tbody>
@@ -115,16 +193,19 @@
   <h2>h. Limits and next steps</h2>
   <table><thead><tr><th>Open item</th><th>Acceptance dependency</th></tr></thead><tbody>
     <tr><td>Cluster and resource evidence</td><td>Use an authorized dedicated Calico cluster with adequate disk and CPU. First verify A7 migration, trusted access and restart persistence. Then verify A8 TLS, cross-owner denial and SSE replay, followed by A10 live rollouts, policy, HPA and container measurements.</td></tr>
-    <tr><td>Nightly evaluation and tuning</td><td>Z10’s Job and image source, resolved labels and an approved real baseline must be available. The evaluator needs server-issued A7 identities and saved profiles. The current Z10 branch supplies synthetic identities. Leave model and verdict measurements to the Z10 owner.</td></tr>
+    <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. Open: run the evaluation Job on a cluster with the whole system, and rerun the baseline (five ideas were affected by a relevance-check timeout, since fixed).</td></tr>
     <tr><td>Retrieval baseline</td><td>Obtain independent judgments, adjudicate the pooled relevance, and approve expected cards before activating the quality gate. The provisional comparison measures a fixed snapshot.</td></tr>
-    <tr><td>Submission assembly</td><td>Integrate the accepted stacks and Zain’s report sections and evidence. Both contributors must enter their own signatures, roll numbers and approximate hours. The current contribution snapshot distinguishes merged history from the A10 draft.</td></tr>
+    <tr><td>Submission assembly</td><td>Screenshots and the two-member merge-conflict exercise are still to come.</td></tr>
   </tbody></table>
-  <h3>Reserved report sections</h3>
-  <p><strong>a. Summary and architecture changes.</strong> Zain’s section pending.</p>
-  <p><strong>c. Verdict design and tuning.</strong> Zain’s worked example and before/after confusion matrices pending.</p>
-  <p><strong>e. Fine-tuning.</strong> Zain’s final settings, three-model comparison and accepted failure explanation are pending. The <a href="https://github.com/Zain-Shykh/idea-validator/blob/6944d91c95b55d1ac54fafc1d81684ef4094353d/eval/results/finetune-local-preliminary.md">Z9 preliminary comparison</a> uses AI-checked labels, and its constant baseline beats both models on MAE.</p>
-  <p><strong>f. AgenticOps results.</strong> Zain’s final trace, budget, behavior, drift and dashboard evidence is pending. The <a href="https://github.com/Zain-Shykh/idea-validator/blob/a015d9cfe9290ea50148091a8f59610398b4c4a1/docs/evidence/cluster-z11.md">Z11 draft observations</a> separate the actual scorer from the stand-in flow.</p>
-  <p class="source">Companion records: <a href="https://github.com/Zain-Shykh/idea-validator">repository</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/23">Z10 draft</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/25">Z11 draft</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/45">A10 draft</a>.</p>
+  <h3>Zain's modules: limits and next steps</h3>
+  <ul>
+    <li>Verdict quality is weak (6 of 40): the sources hold little complaint evidence about most ideas. Next: sources that cover their fields.</li>
+    <li>The tuned scorer loses to a constant guess and underrates risk. Next: person-checked training labels.</li>
+    <li>CPU scoring takes about 32–35 s per dimension (tuned and base model).</li>
+    <li>Labels and several drafts were AI-assisted; see the AI-usage log.</li>
+    <li>Not yet shown: all ten user scenarios on the cluster, and measured limits for services other than the scorer.</li>
+  </ul>
+  <p class="source">Companion records: <a href="https://github.com/Zain-Shykh/idea-validator">repository</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/23">Z10</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/25">Z11</a>.</p>
 </article>
 </body>
 </html>

@@ -47,6 +47,7 @@
 -->
 | D-035 | 2026-12-04 | Z10 | Zain | Demand counts complaint cards by similarity → complaints-only search plus a model relevance check before counting | Similarity does not separate related from unrelated text | VE-4a, M9-4; one more cheap model call per demand score (Z10-33) | Compare runs in Z10 |
 | D-036 | 2026-12-04 | Z10 | Zain | Deep search only from EVIDENCE → also from SCORING, when too few relevant complaints; queries are title keyword pairs | The first trigger never fired; sentence queries found nothing | M3-4, U4; at most once per run still (Z10-34) | State diagram §6.2 not redrawn |
+| D-037 | 2026-12-03 | Z10 | Zain | Ask HN posts counted as complaints (M7-4) → they were dropped for having no link and never tagged; the scout now builds their address and the KB tags them | Evidence gate needs complaints on two platforms | M4, M6, VE-4a (PR #47) | None |
 
 ## 2. Design choices that differ from the course's reference architecture (by design, baseline)
 
