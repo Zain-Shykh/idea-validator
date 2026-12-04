@@ -8,7 +8,9 @@ from common.contracts.core import Budget, Dimension, Workflow
 from common.registry import RegistryError, load_budgets, load_prompts, load_rubrics
 
 # the prompts whose text can change a Validate card
-VALIDATE_PROMPTS = ("intake", "scorer", "effort", "skeptic", "critic_check", "concretizer")
+VALIDATE_PROMPTS = (
+    "intake", "scorer", "effort", "relevance", "skeptic", "critic_check", "concretizer",
+)  # fmt: skip
 
 
 @dataclass(frozen=True)
