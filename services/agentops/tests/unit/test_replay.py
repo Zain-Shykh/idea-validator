@@ -191,3 +191,12 @@ def test_the_command_line(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
     path.write_text('{"idea": "secret text"}\n')
     assert main(args) == 2
     assert "secret text" not in capsys.readouterr().err
+
+
+def test_the_budget_left_is_not_part_of_matching_an_approval_request() -> None:
+    from agentops.replay import _comparable
+
+    first = '{"action":"deep_search","remaining":{"max_tokens":10}}'
+    other = '{"action":"deep_search","remaining":{"max_tokens":99}}'
+    assert _comparable("approval_policy", first) == _comparable("approval_policy", other)
+    assert _comparable("search_kb", first) != _comparable("search_kb", other)
