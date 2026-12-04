@@ -45,6 +45,8 @@
     <tr><td>All hosted model calls go through the tool layer (M5)</td><td>Only one service reaches the internet</td></tr>
     <tr><td>Features computed inside each scorer; four scorers for six dimensions</td><td>Scores combine computed features with model judgment</td></tr>
     <tr><td>Clarifying questions asked only when an answer would flip the verdict</td><td>Only questions that change the result</td></tr>
+    <tr><td>Scouts are scheduled jobs plus a small on-demand service</td><td>Scheduled and on-demand collection</td></tr>
+    <tr><td>Dashboard is a page in our UI, not Prometheus and Grafana</td><td>One interface, less to run</td></tr>
     <tr><td>Model weights shipped as an image and copied to a volume</td><td>No extra pod needs internet access</td></tr>
   </tbody></table>
   <p>Main changes found while building and measuring:</p>
@@ -109,7 +111,7 @@
     <tr><td>2. More complaint data</td><td>9/40</td><td>0.02</td><td>11</td><td>1/10</td></tr>
     <tr><td>3. Relevance check and live search (baseline)</td><td>6/40</td><td>0.06</td><td>36</td><td>0/10</td></tr>
   </tbody></table>
-  <p>Run 2 scores higher, but much of its counted evidence was unrelated to the ideas, so it is not used. Baseline confusion matrix (rows human, columns system):</p>
+  <p>Five baseline ideas had a relevance-check timeout counted as missing evidence; the fault is fixed and the baseline is to be rerun. Run 2 scores higher, but much of its counted evidence was unrelated to the ideas, so it is not used. Baseline confusion matrix (rows human, columns system):</p>
   <table class="numbers"><thead><tr><th></th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td>GO</td><td>1</td><td>1</td><td>0</td><td>17</td></tr><tr><td>PIVOT</td><td>0</td><td>0</td><td>0</td><td>8</td></tr><tr><td>NO-GO</td><td>0</td><td>0</td><td>2</td><td>8</td></tr><tr><td>INSUFF.</td><td>0</td><td>0</td><td>0</td><td>3</td></tr></tbody></table>
   <p><strong>Tuning</strong> replayed the stored scores over 2,325 rule sets with 5-fold cross-validation. The best choice (T_go 60) gave the same held-out agreement as the current rules (15.0%, no false GO), so the rules stay unchanged and there is no separate after-tuning matrix. Thresholds cannot help while 36 of 40 ideas stop at the evidence gate: public developer forums and GitHub rarely discuss those problems.</p>
 </article>
@@ -152,7 +154,7 @@
     <tr><td>Median latency (s)</td><td>44.4</td><td>39.8</td><td>1.3</td></tr>
     <tr><td>API cost per score (USD)</td><td>0</td><td>0</td><td>0.0004</td></tr>
   </tbody></table>
-  <p><strong>A constant guess</strong> of each dimension's median training score gets 0.79, better than the tuned model. The hosted model is from the same family as the label teacher.</p>
+  <p><strong>A constant guess</strong> of each dimension's median training score gets 0.79, better than the tuned model. It also beats it within 1 point (87%). The hosted model here is an override for this comparison, not the app's fallback alias. The hosted model is from the same family as the label teacher.</p>
   <p><strong>Where tuning did not help:</strong> for an AI voice caller handling healthcare insurance claims, the checked risk score was 2. The tuned model answered 5 and saw no risk. On the 11 risk rows it scored above the label on 6 and below on none. Likely causes, untested: 24 of 52 risk training labels are 5, and the code-computed features reported no regulated domain.</p>
   <p class="source">Source: <a href="https://github.com/Zain-Shykh/idea-validator/blob/main/eval/results/finetune-comparison.md">comparison report</a>.</p>
 </article>
@@ -191,19 +193,19 @@
   <h2>h. Limits and next steps</h2>
   <table><thead><tr><th>Open item</th><th>Acceptance dependency</th></tr></thead><tbody>
     <tr><td>Cluster and resource evidence</td><td>Use an authorized dedicated Calico cluster with adequate disk and CPU. First verify A7 migration, trusted access and restart persistence. Then verify A8 TLS, cross-owner denial and SSE replay, followed by A10 live rollouts, policy, HPA and container measurements.</td></tr>
-    <tr><td>Nightly evaluation and tuning</td><td>Z10’s Job and image source, resolved labels and an approved real baseline must be available. The evaluator needs server-issued A7 identities and saved profiles. The current Z10 branch supplies synthetic identities. Leave model and verdict measurements to the Z10 owner.</td></tr>
+    <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. Open: run the evaluation Job on a cluster with the whole system, and rerun the baseline (five ideas were affected by a relevance-check timeout, since fixed).</td></tr>
     <tr><td>Retrieval baseline</td><td>Obtain independent judgments, adjudicate the pooled relevance, and approve expected cards before activating the quality gate. The provisional comparison measures a fixed snapshot.</td></tr>
-    <tr><td>Submission assembly</td><td>Integrate the accepted stacks and Zain’s report sections and evidence. Both contributors must enter their own signatures, roll numbers and approximate hours. The current contribution snapshot distinguishes merged history from the A10 draft.</td></tr>
+    <tr><td>Submission assembly</td><td>Screenshots, Ahmad's signature and the two-member merge-conflict exercise are still to come.</td></tr>
   </tbody></table>
   <h3>Zain's modules: limits and next steps</h3>
   <ul>
     <li>Verdict quality is weak (6 of 40): the sources hold little complaint evidence about most ideas. Next: sources that cover their fields.</li>
     <li>The tuned scorer loses to a constant guess and underrates risk. Next: person-checked training labels.</li>
-    <li>CPU scoring takes about 35 s per dimension.</li>
+    <li>CPU scoring takes about 32–35 s per dimension (tuned and base model).</li>
     <li>Labels and several drafts were AI-assisted; see the AI-usage log.</li>
     <li>Not yet shown: all ten user scenarios on the cluster, and measured limits for services other than the scorer.</li>
   </ul>
-  <p class="source">Companion records: <a href="https://github.com/Zain-Shykh/idea-validator">repository</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/23">Z10 draft</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/25">Z11 draft</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/45">A10 draft</a>.</p>
+  <p class="source">Companion records: <a href="https://github.com/Zain-Shykh/idea-validator">repository</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/23">Z10</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/25">Z11</a>.</p>
 </article>
 </body>
 </html>
