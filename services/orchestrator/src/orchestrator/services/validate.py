@@ -9,6 +9,7 @@ what-would-make-GO.
 
 import asyncio
 import json
+import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -71,6 +72,7 @@ from common.contracts.verdict import (
     WhatIfResponse,
 )
 from common.http import ServiceError
+from common.idea_rules import words
 from common.idea_text import CLARIFICATIONS, append, shorten
 from common.injection import scan_text
 from orchestrator.services import budget
@@ -171,11 +173,13 @@ async def _cached(r: ValidateContext) -> Verdict | None:
     return verdict
 
 
-async def rail[C: BaseCheckpoint](r: RunContext[C], text: str) -> InputRailResponse:
+async def rail[C: BaseCheckpoint](
+    r: RunContext[C], text: str, tool: str = "input_rail"
+) -> InputRailResponse:
     """The input rail fails closed: without it no model sees the text (M12-3)."""
     try:
         reply: InputRailResponse = await r.call(
-            "critic", "/rail/input", body=InputRailRequest(text=text), tool="input_rail",
+            "critic", "/rail/input", body=InputRailRequest(text=text), tool=tool,
             agent="critic", response_model=InputRailResponse,
             summary=lambda x: {"allowed": x.allowed},
         )  # fmt: skip
@@ -259,7 +263,7 @@ async def _search(r: ValidateContext) -> SearchResponse:
         )
         memo = await r.deps.memo.get(key, SearchResponse)
         if memo is not None:
-            await r.cache_hit("search_kb", AGENT, "Evidence search reused")
+            await r.cache_hit("search_kb", AGENT, "Evidence search reused", memo)
             return memo
     await r.spend_steps(1)
     try:
@@ -395,7 +399,7 @@ async def deep_search(r: ValidateContext) -> Step | None:
             reply: ScoutResponse = await r.call(
                 "scouts", "/scout", tool="deep_search", agent="scouts", retry=False,
                 body=ScoutRequest(
-                    queries=[idea.title, idea.text[:200]], sources=sources,
+                    queries=_search_terms(idea), sources=sources,
                     page_budget=pages, run_id=r.run_id,
                 ),
                 response_model=ScoutResponse,
@@ -408,6 +412,8 @@ async def deep_search(r: ValidateContext) -> Step | None:
     else:
         cp.degrade("deep search was interrupted")
     cp.deep_search = "done"
+    # the new cards may hold complaints: score demand again
+    cp.scorer_results.pop("demand", None)
     # the search may have added cards
     cp.kb_version = await _kb_version(r)
     return Step.EVIDENCE
@@ -429,6 +435,7 @@ def _memo_key(r: ValidateContext, name: str, request: ScorerRequest) -> str | No
         return None
     rules = r.deps.rules
     prompts = ["scorer", *(["effort"] if name in PROFILE_SCORERS else [])]
+    prompts += ["relevance"] if name == "demand" else []
     inputs: dict[str, Any] = {
         "idea": request.idea,
         "evidence": [[e.evidence_id, e.quote] for e in request.evidence],
@@ -508,6 +515,7 @@ async def _call_scorer(r: ValidateContext, name: str, request: ScorerRequest) ->
                     step.output = json.dumps(
                         [[s.dimension, s.score, s.model] for s in reply.scores]
                     )
+                    step.reply = reply.model_dump_json(by_alias=True)
                     return reply
         except TimeoutError:
             code = "TIMEOUT"
@@ -586,7 +594,7 @@ async def scoring(r: ValidateContext) -> Step | None:
         memo = None if key is None else await r.deps.memo.get(key, ScorerResponse)
         if memo is not None:
             cp.scorer_results[name] = memo
-            await r.cache_hit(f"score_{name}", f"{name}_scorer", f"{name} scores reused")
+            await r.cache_hit(f"score_{name}", f"{name}_scorer", f"{name} scores reused", memo)
             continue
         todo[name] = (request, key)
 
@@ -611,7 +619,43 @@ async def scoring(r: ValidateContext) -> Step | None:
             if key is not None and reply == raw[name] and trustworthy(r, reply):
                 await r.deps.memo.put(key, reply)
         await r.sync_spend()
-    return Step.PRELIM_VERDICT
+    return await _after_scoring(r)
+
+
+def _demand_is_short(r: ValidateContext) -> bool:
+    reply = r.cp.scorer_results.get("demand")
+    if reply is None or reply.gate_inputs.n_sources is None:
+        return False  # the scorer failed: nothing says the evidence is missing
+    gates = reply.gate_inputs
+    return (gates.n_sources or 0) < r.cp.min_sources or (
+        gates.n_platforms or 0
+    ) < r.cp.min_platforms
+
+
+async def _after_scoring(r: ValidateContext) -> Step | None:
+    """One deep search when too few complaints are about the idea (VE-4a). The general search
+    before scoring cannot see that: it counts every kind of card."""
+    cp = r.cp
+    if cp.deep_search == "approved":
+        return Step.DEEP_SEARCH
+    if cp.deep_search != "no" or not _demand_is_short(r):
+        return Step.PRELIM_VERDICT
+    await r.sync_spend()
+    if r.budget_problems(1):
+        # every score exists: an optional search must not stop the run without a card
+        cp.degrade("no budget left for a deep search")
+        return Step.PRELIM_VERDICT
+    step = await _ask_for_deep_search(r)
+    # FEATURES: the search was skipped, and the scores are already here
+    return Step.PRELIM_VERDICT if step is Step.FEATURES else step
+
+
+def _search_terms(idea: IdeaInput) -> list[str]:
+    """Short keyword pairs from the title. The sources match every word, so sentences find
+    nothing."""
+    kept = [word for word in re.findall(r"\w+", idea.title) if words(word)]
+    terms = [" ".join(kept[:2]), " ".join(kept[-2:])]
+    return list(dict.fromkeys(t for t in terms if t)) or [idea.title[:80]]
 
 
 # --- verdicts ----------------------------------------------------------------------------------

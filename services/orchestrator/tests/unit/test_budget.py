@@ -160,3 +160,28 @@ def test_budget_arithmetic() -> None:
         "pages": 25,
         "tokens": 0,
     }
+
+
+async def test_few_relevant_complaints_search_once_and_rescore_only_demand() -> None:
+    stack = Stack(fixture_cards()[:-3])  # the general search finds plenty
+    stack.scout_cards = fixture_cards()[-3:]  # the search brings new cards
+    stack.n_sources, stack.n_platforms = 1, 1  # but demand counts too few complaints
+    m3 = Orchestrator(stack)
+    run_id = await m3.run()
+
+    assert m3.status(run_id) == "COMPLETED"
+    (scout,) = stack.sent("scouts/scout", ScoutRequest)
+    assert all(len(query.split()) <= 2 for query in scout.queries)
+    assert stack.scored().count("demand") == 2 and stack.scored().count("risk") == 1
+    assert "DEEP_SEARCH" in m3.path(run_id)[m3.path(run_id).index("SCORING") :]
+
+
+async def test_the_post_scoring_search_can_ask_and_be_declined() -> None:
+    stack = Stack()
+    stack.n_sources, stack.n_platforms = 1, 1
+    m3 = Orchestrator(stack, **OVER)
+    run_id = await m3.run()
+    assert m3.status(run_id) == "AWAITING_APPROVAL" and stack.scored()
+    assert (await m3.approve(run_id, "decline")).status_code == 202
+    assert m3.status(run_id) == "COMPLETED" and not stack.paths("scouts")
+    assert stack.scored().count("demand") == 1

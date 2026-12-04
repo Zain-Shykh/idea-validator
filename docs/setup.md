@@ -96,6 +96,8 @@ Use `docker compose up --build` for the service stack when its dependencies are
 available. See §7 for working paths and architecture §19 for host ports. Compose
 is for local development.
 
+Evaluation, tuning, replay and drift commands (and their env vars): [`jobs/evaluation/README.md`](../jobs/evaluation/README.md). On the cluster, `scripts/check_eval.sh` needs the Secret `db`, the evaluation image and `eval/results/baseline.json`.
+
 ### A1 Validate demo
 
 Run from the repository root with the Python 3.12 development environment.

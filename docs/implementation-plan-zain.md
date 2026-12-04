@@ -20,7 +20,7 @@
 | Z7 | M3 Orchestrator: run lifecycle + Validate | Done | [Z7](specs/Z7-orchestrator-validate.md) | [#17](https://github.com/Zain-Shykh/idea-validator/pull/17) | 2026-11-27 15:55 | 2026-11-28 12:11 |
 | Z8 | M8 Ideation + Discover + challenge / what-if | Done | [Z8](specs/Z8-ideation-discover.md) | [#19](https://github.com/Zain-Shykh/idea-validator/pull/19) | 2026-11-27 16:57 | 2026-11-28 12:11 |
 | Z9 | M10t Fine-tuning pipeline + model comparison | Closed, 2 items deferred | [Z9](specs/Z9-finetuning.md) | [#44](https://github.com/Zain-Shykh/idea-validator/pull/44) | 2026-11-27 | — |
-| Z10 | Evaluation harness, behaviour tests, replay, drift, verdict tuning | Not started | — | — | — | — |
+| Z10 | Evaluation harness, behaviour tests, replay, drift, verdict tuning | In progress | [Z10](specs/Z10-evaluation-tuning.md) | [#23](https://github.com/Zain-Shykh/idea-validator/pull/23) | — | — |
 | Z11 | Cluster integration, measurements, end-to-end acceptance | Not started | — | — | — | — |
 | Z12 | Report and submission (shared with Ahmad) | Not started | — | — | — | — |
 
@@ -413,7 +413,7 @@ flowchart LR
 
 - **Status:** Closed by the owner on 2026-12-01 with 2 items deferred (Z9-31, D-034) · **Spec:** `docs/specs/Z9-finetuning.md` · **Branch:** `feat/z9-data`
 
-**Deferred until there is enough free disk (about 12 GB; 3.9 GB when closed). Not done:**
+**Deferred until there is enough free disk (about 12 GB; 3.9 GB when closed). Not done** (update 2026-12-02: item 1 was built and verified locally, see the progress log; it is not in the cluster):
 
 1. **Model image `scorer-model:v1`** (FT-7, M10-5). A build with about 5 GB free filled the disk; the image was removed and never verified. GGUF: release `scorer-lora-v1`.
 2. **Cluster serving and fallback check** (FT-7, M10-1; screenshot SS-18 still to be taken). Steps: `jobs/finetune/export_gguf.md` §3–4. Until then the cluster serves `scorer-base@v1`.
@@ -464,6 +464,7 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 | 2026-12-01 18:36 | Checks approved | `checked.csv` written from the approved AI proposals (Z9-28); split rerun, data files unchanged. Next: failure explanation review, model image, cluster (on hold) |
 | 2026-12-01 | Explanation approved | Zain and Ahmad approved the failure explanation (Z9-29). Open: model image, cluster and fallback check (disk) |
 | 2026-12-01 | Closed | Owner closed Z9 with the model image and cluster check deferred (Z9-31, D-034). Next: Z10 |
+| 2026-12-02 | Model image | `scorer-model:v1` built from release `scorer-lora-v1`: digest `d7e3d1bf…` matches inside the image, readable as uid 10001, llama.cpp server loaded it and answered one request. Image 1.96 GB; free disk fell from 11 to 6 GB with build cache, 10 GB after pruning. Image removed afterwards: **not published, not loaded in the cluster**; cluster and fallback check still deferred |
 | 2026-11-30 00:40 | Checks | Zain's decisions on 202 rows committed (Z9-22); dataset reassembled to 402 rows; `split.py` stops with "Ahmad checked 0, needs 20" |
 | 2026-12-03 02:17 | Cluster | `scorer-model:v1` built and loaded; scorer and orchestrator switched to `scorer-lora@v1`; scorer check and fallback check passed (Z9-32). No full verdict run: that cluster has no M2 or M6 |
 
@@ -471,7 +472,7 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 
 ## Z10 — Evaluation harness, behaviour tests, replay, drift, verdict tuning
 
-- **Status:** Not started · **Spec:** `docs/specs/Z10-evaluation-tuning.md` · **Branch:** `feat/z10-evaluation-tuning`
+- **Status:** In progress: runs, tuning and baseline done; open: dashboard, cluster eval Job, weak verdict quality · **Spec:** `docs/specs/Z10-evaluation-tuning.md` · **Branch:** `feat/z10-evaluation-tuning`
 - **Requirements:** AO-1 (replay), AO-4, AO-5, AO-7, M13-4, M13-5, EVAL-1..4, VE-10, JEN-1 (nightly eval stage content), SUB-2c, SUB-2f, SS-14, SS-15, SS-16
 - **Depends on:** Z8, Z9 (or base scorer), S4 cluster. Shared labelling with Ahmad. **Unblocks:** Jenkins nightly eval (A10), S6.
 
@@ -489,17 +490,44 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 **Deliverables.** `jobs/evaluation/**`, `eval/labelled/**`, `eval/behaviour/**`, `eval/results/baseline.json`, `k8s/base/eval-job.yaml`, `k8s/base/drift-cronjob.yaml`, `scripts/check_eval.sh`.
 
 **Acceptance criteria.**
-- [ ] Labelled set ≥ 40 ideas with all four case types; both members' independent labels + resolution committed.
-- [ ] Before and after confusion matrices produced; false-GO-on-NO-GO reported separately; tuned values in the ConfigMap with justification; CV shows no overfitting (fold variance reported).
-- [ ] The four behaviour tests pass in CI without any model or network.
-- [ ] Replay of a recorded run reproduces the same verdict offline.
-- [ ] Drift report generated after an ingestion run, visible via `/drift/latest` and on the dashboard.
-- [ ] Eval Job runs in the cluster and `check_eval.sh` fails when a metric regresses past tolerance (tested by perturbing the baseline).
+- [ ] Labelled set ≥ 40 ideas with all four case types; both members' independent labels + resolution committed. *(Blocked: 40 AI-drafted candidates await review; no labels.)*
+- [ ] Before and after confusion matrices produced; false-GO-on-NO-GO reported separately; tuned values in the ConfigMap with justification; CV shows no overfitting (fold variance reported). *(2026-12-04: before matrix, 5-fold CV and false GO (0 of 10) in `eval/results/tune-1126849.md`; tuning recommends keeping v1, so there is no changed value or after matrix to justify. Not ticked.)*
+- [x] The four behaviour tests pass in CI without any model or network. *(They are in the default `pytest` run of the PR checks.)*
+- [x] Replay of a recorded run reproduces the same verdict offline.
+- [ ] Drift report generated after an ingestion run, visible via `/drift/latest` and on the dashboard. *(2026-12-04: report after real ingestion, served by `/drift/latest` (`drift-20261204T131446Z-1126849.json`). Dashboard not checked: no UI run.)*
+- [ ] Eval Job runs in the cluster and `check_eval.sh` fails when a metric regresses past tolerance (tested by perturbing the baseline). *(Blocked: no cluster stack. `check_eval.sh` failing on a perturbed baseline passes with FAKE fixtures.)*
 
 **Progress log.**
 | Date & time | Event | Notes |
 |-------------|-------|-------|
-| — | — | — |
+| 2026-11-28 01:40 | Started | Branch `feat/z10-evaluation-tuning` from `feat/z9-finetuning` (unmerged draft PR #21) |
+| 2026-11-28 01:42 | Spec | `docs/specs/Z10-evaluation-tuning.md` Part A |
+| 2026-11-28 01:44 | Plan | Part B |
+| 2026-11-28 03:04 | Implementation | Tasks 1–9 done and pushed; image built, smoke-tested and removed |
+| 2026-11-28 03:04 | Tests | Testing subagent: 6 root causes, all fixed; 2116 passed, 2 skipped; 7 integration tests passed |
+| 2026-11-28 03:04 | Blocked | **No labels, baseline, confusion matrix, tuned value, cluster run or real drift report.** Needs: owner review of the ideas, labels by Zain and Ahmad, M2/M5/M6 (A2, A4, A7), Gemini key, cluster stack, UI (A9). Steps: spec Z10 C6 |
+| 2026-11-28 03:05 | PR | Draft PR [#23](https://github.com/Zain-Shykh/idea-validator/pull/23) against `feat/z9-finetuning`, closes #22; no reviewer could be requested (Ahmad is not a collaborator yet) |
+| 2026-12-01 | Resumed | Merged `feat/z9-data` (with `main`); fixed the harness for the real M2 (Z10-28), checked against the real Profile app and Postgres; sheet for Ahmad's labels. PR retargeted to `feat/z9-data`. Still blocked: Ahmad's labels, a full real run, cluster (disk) |
+| 2026-12-02 | Labels | Ahmad's 40 labels recorded (Z10-30): 28/40 agree, κ 0.59, 12 disagreements to resolve together in `resolved.csv` |
+| 2026-12-02 | Resolved | `resolved.csv` covers all 40 (Z10-31); next: full real run, tuning, baseline |
+| 2026-12-02 | Trial run | Host-process stack came up (10/10 ready, KB 1648 cards). 3-idea trial stopped: `gemini-3.1-flash-lite` mostly 503/timeouts; a probe of `gemma-4-31b-it` got 2 of 3 503 and one empty reply after 35 s. Local scorer 47–56 s per score against a 60 s limit. No result kept |
+| 2026-12-02 | No-model checks | Replay of the completed trial run: same requests, decisions and verdict. Drift on the local KB (`eval/results/drift-20261202T174001Z-aa60623.json`): only 1 niche, so coverage says little; the verdict counts come from local development runs, not students; PSI not computed (too few). Eval image `aa60623` (275 MB) runs as uid 10001, read-only, no network; its scripts start; packaging tests 53 passed |
+| 2026-12-03 02:18 | Full run stopped | Gemini Flash Lite answered; stopped after 4 of 40 ideas, all `INSUFFICIENT_EVIDENCE`. Only GitHub issues carry the `complaint` tag (182 cards; Hacker News 658 and YC 614 have none), and the evidence gate needs complaints on 2 platforms, so no idea can pass (Z10-32). No report kept |
+| 2026-12-04 | First full run | `eval-4de6812.json`: agreement 6/40, κ -0.01, 23 `INSUFFICIENT_EVIDENCE`, 1 false GO of 10 |
+| 2026-12-04 | Second full run | Broad complaint data, old demand check (`eval-e63761f.json`): agreement 9/40, κ 0.02, 11 `INSUFFICIENT_EVIDENCE`, false GO 1 of 10. Much of the counted evidence is unrelated to the ideas (Z10-33) |
+| 2026-12-04 15:11 | Third run started | Relevance check and post-scoring deep search (Z10-33..35) |
+| 2026-12-04 18:15 | Third run, tuning, baseline | `eval-b1bc9ce.json`: agreement 6/40, κ 0.06, 36 `INSUFFICIENT_EVIDENCE`, false GO 0 of 10, no errors. Tuning: keep. Three runs replay exactly after Z10-37. Drift report on 8,173 cards (live searches added about half) |
+
+**Remaining in Z9 and Z10 (listed 2026-12-02; do as soon as possible):**
+
+| # | Item | Waits for |
+|---|------|-----------|
+| Z9-R1 | ~~Cluster serving and fallback check~~ | done 2026-12-03 (spec Z9 C4) |
+| Z10-R1 | ~~Full 40-idea evaluation run~~ | done 2026-12-04, three runs |
+| Z10-R2 | ~~Tuning, baseline, replay~~ | done 2026-12-04 (keep v1) |
+| Z10-R3 | Drift report shown on the dashboard | running the UI (report and endpoint done) |
+| Z10-R5 | Raise verdict quality | complaint sources that cover the ideas' fields (36 of 40 lack evidence) |
+| Z10-R4 | Cluster eval Job and `scripts/check_eval.sh` | the whole stack in the cluster |
 
 ---
 
