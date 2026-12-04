@@ -6,7 +6,7 @@ smarter one.
 
 > **Status:** the dataset and split exist ([`data/`](data/README.md)). **The test labels are
 > proposed by an AI and approved by Zain and Ahmad** (Z9-28). The model is trained (log in `eval/results/`) and compared with the base and a hosted model
-> ([results](../../eval/results/finetune-comparison.md); read its caveats). It is [released](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) but not served. See the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
+> ([results](../../eval/results/finetune-comparison.md); read its caveats). It is [released](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1) and was served on the laptop cluster (2026-12-03), not in the base manifests. See the owner runbook in [`docs/specs/Z9-finetuning.md`](../../docs/specs/Z9-finetuning.md) (C6).
 
 ## Pipeline
 
