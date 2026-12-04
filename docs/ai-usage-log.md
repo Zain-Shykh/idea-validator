@@ -40,3 +40,4 @@
 | 2026-12-01 | Zain | Claude Code (Sonnet 5.5) | Record the team's approval of the AI-drafted failure explanation | `finetune-comparison.md` and records | Approved unchanged by both, stated by Zain; causes untested |
 | 2026-12-01 | Zain | Claude Code (Sonnet 5.5) | Add the `ai_approved` check type; close Z9 with deferred items | code, tests, reports, records | 148 fine-tuning tests pass; data files unchanged |
 | 2026-12-03 | Zain | Claude Code (Sonnet 5.5) | Serve `scorer-lora@v1` in the cluster and run the fallback check (Z9-R1) | spec Z9 C4, plan, checklist, decisions | Checks run by Claude; no person has reviewed them yet |
+| 2026-12-03 | Zain | Claude Code (Sonnet 5.5) | Fix: Ask HN posts are collected and tagged `complaint` (M4/M6, Ahmad's files, approved by Zain) | `connectors.py`, `records.py`, tests | Awaiting Ahmad's review |
