@@ -176,9 +176,9 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [x] | M10-1 | Fine-tuned 1B–3B (LoRA/QLoRA) in own container | Zain | Z4, Z9 | Z4: own container serving the base model. Z9: `scorer-lora@v1` served by the scorer in the laptop cluster, 2026-12-03 (spec Z9 C4) |
 | [x] | M10-2 | POST /score, /health, /ready | Zain | Z4 | Z4: `services/scorer`, `test_api.py`; probes green on minikube |
 | [x] | M10-3 | Schema validation, retry once, hosted fallback logged | Zain | Z4 | Z4: `eval/behaviour/test_scorer_cassettes.py` (live hosted call not verified: no key, M5 not built) |
-| [x] | M10-4 | Comparison base vs fine-tuned vs hosted | Zain | Z9 | Z9: `evaluate.py`; three-model run (`eval/results/finetune-comparison.md`) on AI-checked labels. Z9-28: labels approved by both |
+| [x] | M10-4 | Comparison base vs fine-tuned vs hosted | Zain | Z9 | Z9: `evaluate.py`; three-model run (`eval/results/finetune-comparison.md`) on AI-proposed labels approved by both (Z9-28) |
 | [~] | M10-5 | No weights in git; requests/limits measured | Zain | Z9, Z11 | Z4: base model measured (spec Z4 C4). Z9: no-weights check (`test_packaging.py`); tuned weights published as a release asset, not in git ([release](https://github.com/Zain-Shykh/idea-validator/releases/tag/scorer-lora-v1)); final limits Z11 |
-| [x] | M10t-1 | Data, scripts, documented commands in repo | Zain | Z9 | Z9: data, split and scripts in `jobs/finetune/`; documented commands. Test labels are AI-checked (Z9-23) |
+| [x] | M10t-1 | Data, scripts, documented commands in repo | Zain | Z9 | Z9: data, split and scripts in `jobs/finetune/`; documented commands. Test labels are AI-proposed, approved by both (Z9-28) |
 
 ## M11 Verdict Engine
 
@@ -284,7 +284,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 |:----:|----|-------------|-------|-------|----------|
 | [x] | FT-1 | Cheaper/faster/consistent goal stated | Zain | Z9 | Z9: `jobs/finetune/README.md`, spec Z9 A1 |
 | [x] | FT-2 | ≥ 300 examples, all dims, all levels | Zain | Z9 | Z9: 402 rows from the real KB, all dimensions and levels overall (`data/report.json`); gaps per dimension in spec Z9 C4 |
-| [x] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: 497 drafts by `gemini-flash-lite-latest` (Z9-21); 62 rows **AI-checked, not hand-checked** (Z9-23, D-033). The hand-check requirement is not met. Z9-28: Zain (40) and Ahmad (22) approved the AI proposals (`checked.csv`) |
+| [~] | FT-3 | Hosted-drafted labels, ≥ 60 hand-checked and marked | Both | Z9 | Z9: 497 drafts by `gemini-flash-lite-latest` (Z9-21); 62 rows **AI-checked, not hand-checked** (Z9-23, D-033). The hand-check requirement is not met. Z9-28: Zain (40) and Ahmad (22) approved the AI proposals (`checked.csv`) |
 | [x] | FT-4 | Split by idea; no labelled-set ideas in training | Zain | Z9 | Z9: real split 293 train / 38 val / 62 test by idea; leakage assertions pass on the committed files (`test_committed_data.py`) |
 | [x] | FT-5 | JSONL messages format | Zain | Z9 | Z9: `all.jsonl` rows validate as `FineTuneExample` and equal the served prompt (`test_build_dataset.py`) |
 | [x] | FT-6 | LoRA/QLoRA 1B–3B on free GPU; settings recorded | Zain | Z9 | Z9: real QLoRA run on a free Colab T4, 2 epochs (Z9-24); settings and loss curves in `eval/results/finetune-train-log.json`; validation loss 1.130 → 0.852 (38 unchecked drafts) |
