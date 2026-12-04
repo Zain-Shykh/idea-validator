@@ -70,9 +70,11 @@ kubectl --context idea-validator get pods -n idea-validator
 # map idea-validator.local to the Minikube IP, then run the S2 steps in docs/setup.md §6
 ```
 
-Checks: `ruff check . && ruff format --check . && mypy libs services` · `python scripts/check_registry.py` (a changed rubric, prompt, budget or verdict rule needs a new version, then `--update`) · after a contract change `python -m common.contracts.export`, verified by `--check`.
+Checks: `ruff check . && ruff format --check . && mypy libs services jobs/finetune` · `python scripts/check_registry.py` (a changed rubric, prompt, budget or verdict rule needs a new version, then `--update`) · after a contract change `python -m common.contracts.export`, verified by `--check`.
 
 Tests: `pytest -q` (unit + contract) · `pytest -m integration` (needs `docker compose up -d postgres redis`; the AgentOps tests also need `AGENTOPS_TEST_DATABASE_URL`, docs/setup.md §5) · UI: `cd services/ui && npm test`.
+
+Fine-tuning the scorer (data scripts, Colab notebook, comparison): [`jobs/finetune/README.md`](jobs/finetune/README.md). The test labels were proposed by an AI and approved by both of us; the tuned model is trained, compared and released, but served on the laptop cluster only.
 
 For Scout sources, a bounded live sample, scheduled Job verification and the A4 receiver, see [A3 Scouts setup](docs/setup.md#a3-scouts-and-the-a4-receiver).
 
