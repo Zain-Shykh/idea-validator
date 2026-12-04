@@ -225,3 +225,7 @@ been made. `jobs`, `eval/behaviour` and `agentops`: 590 passed, 7 integration te
 10. **Drift:** after an ingestion, `kubectl -n idea-validator create job drift-now --from=cronjob/drift-report`; `curl` agentops `/drift/latest`; copy the JSON to `eval/results/`; screenshot SS-16 (and the dashboard once A9 exists).
 11. **Replay a real run** (command in `jobs/evaluation/README.md`) → exit 0; screenshot the trace (SS-14).
 12. Tick EVAL-1..4, VE-10, AO-4, AO-5, M13-4, M13-5 and the plan's criteria; set Z10 to Done.
+
+**Update 2026-12-04.** Real runs, tuning and replay are done: see `eval/results/` and the plan's
+progress log. The text above that says no real run exists is superseded. Known fault in the
+baseline (Z10-38): five ideas had a relevance-check timeout counted as no evidence; rerun it.

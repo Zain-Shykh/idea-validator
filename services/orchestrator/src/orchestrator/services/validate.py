@@ -640,6 +640,11 @@ async def _after_scoring(r: ValidateContext) -> Step | None:
         return Step.DEEP_SEARCH
     if cp.deep_search != "no" or not _demand_is_short(r):
         return Step.PRELIM_VERDICT
+    await r.sync_spend()
+    if r.budget_problems(1):
+        # every score exists: an optional search must not stop the run without a card
+        cp.degrade("no budget left for a deep search")
+        return Step.PRELIM_VERDICT
     step = await _ask_for_deep_search(r)
     # FEATURES: the search was skipped, and the scores are already here
     return Step.PRELIM_VERDICT if step is Step.FEATURES else step

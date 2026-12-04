@@ -308,8 +308,8 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [~] | EVAL-1 | Labelled set (all case types), labelled independently by both | Both | Z10 | Z10: 40 ideas, label files and `resolved.csv` for all 40 (Z10-30, Z10-31). Not fully met: Zain's labels are AI-drafted and approved, not independent |
-| [~] | EVAL-2 | Confusion matrix vs human verdicts | Zain | Z10 | Z10: matrix, κ and false GO computed by `run_eval.py` (`test_eval_metrics.py`); no real matrix yet |
-| [~] | EVAL-3 | Tuning; false GO on human NO-GO reported separately | Zain | Z10 | Z10: `tune.py` (`test_tune.py`); nothing tuned yet |
+| [~] | EVAL-2 | Confusion matrix vs human verdicts | Zain | Z10 | Z10: matrix, κ and false GO computed by `run_eval.py` (`test_eval_metrics.py`); 2026-12-04: three runs; baseline matrix, κ 0.06, 5 of 40 ideas affected by a relevance timeout |
+| [~] | EVAL-3 | Tuning; false GO on human NO-GO reported separately | Zain | Z10 | Z10: `tune.py` (`test_tune.py`); 2026-12-04: `tune-1126849.md`, recommendation keep |
 | [ ] | EVAL-4 | Final values in ConfigMap; before/after matrices; no overfitting | Zain | Z10 | |
 | [ ] | EVAL-5 | Retrieval metrics on ≥ 20 queries + baseline gate | Ahmad | A5 | |
 
