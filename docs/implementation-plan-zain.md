@@ -23,6 +23,7 @@
 | Z10 | Evaluation harness, behaviour tests, replay, drift, verdict tuning | In progress | [Z10](specs/Z10-evaluation-tuning.md) | [#23](https://github.com/Zain-Shykh/idea-validator/pull/23) | — | — |
 | Z11 | Cluster integration, measurements, end-to-end acceptance | Blocked | [Z11](specs/Z11-integration-acceptance.md) | [#25](https://github.com/Zain-Shykh/idea-validator/pull/25) | 2026-11-28 | — |
 | Z12 | Report and submission (shared with Ahmad) | Not started | — | — | — | — |
+| Z13 | Better complaint search (fewer insufficient-evidence results) | In progress | [Z13](specs/Z13-complaint-search.md) | — | 2026-12-05 | — |
 
 Status values: `Not started` · `In progress` · `In review` (PR open) · `Done` (merged) · `Blocked` (say why in the log) · `Closed, items deferred` (owner closed it; the unmet criteria stay unticked and are listed under the phase).
 
@@ -588,3 +589,25 @@ Update 2026-12-03: both were done on the laptop cluster (spec Z9 C4). Still open
 | Date & time | Event | Notes |
 |-------------|-------|-------|
 | 2026-12-04 04:41 | Draft | Spec, sections a, c, e, f, h drafted (AI), PDF 8 pages, contribution counts refreshed; results, screenshots and signatures pending |
+
+---
+
+## Z13 — Better complaint search
+
+- **Status:** In progress · **Spec:** `docs/specs/Z13-complaint-search.md` · **Branch:** `feat/z13-complaint-sources`
+- **Requirements:** VE-4a, M4-1, M5-1, GEN-3, ETH-1..4
+- **Depends on:** Z10 baseline (PR #49).
+
+**Objective.** Find existing complaints the system misses, without weakening the evidence gate.
+
+**Description.** Model-written search words and Stack Exchange site choice for the deep search; a Stack Exchange connector; rerun of the 40 labelled ideas.
+
+**Acceptance criteria.**
+- [ ] Deep search uses planned queries and sites, with a title-word fallback.
+- [ ] Stack Exchange read through the official API; cards keep their URL and are tagged `complaint`.
+- [ ] 40-idea rerun reported next to the baseline, including false GO.
+
+**Progress log.**
+| Date & time | Event | Notes |
+|-------------|-------|-------|
+| 2026-12-05 12:51 | Spec and plan | Source terms checked; prototype 3 of 8 ideas pass the gate |
