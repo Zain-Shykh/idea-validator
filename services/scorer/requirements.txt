@@ -1,5 +1,7 @@
 # Pins match requirements-dev.txt and libs/common/pyproject.toml.
 fastapi==0.165.0
+# 1.46.0 breaks fastapi 0.165.0 telemetry (every request fails)
+opentelemetry-api==1.45.3
 pydantic==2.14.4
 pydantic-settings==2.16.3
 httpx==0.29.0
