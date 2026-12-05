@@ -27,7 +27,7 @@ from common.contracts.core import (
     TraceKind,
     TraceRecord,
 )
-from common.contracts.kb import SearchFilters, SearchRequest, SearchResponse
+from common.contracts.kb import SearchFilters, SearchRequest, SearchResponse, SearchResult
 from common.contracts.ops import InjectionBlockedEvent, OpsEvent
 from common.http import ServiceClient, ServiceError
 from common.idea_rules import COMPLAINT_TAG
@@ -47,6 +47,8 @@ FAILED_PREFIX = "scoring failed"
 MAX_QUERY_CHARS = 2000
 MAX_REQUEST_EVIDENCE = 20
 MAX_GAPS = 20
+# platforms M6 holds complaints from
+COMPLAINT_SOURCES = ("hackernews", "github", "stackexchange")
 _MAX_NAME_CHARS = 80
 
 
@@ -126,16 +128,24 @@ class Engine:
         the most similar first."""
         run_id = request.run_id
         try:
-            filters = SearchFilters(niches=[COMPLAINT_TAG] if complaints_only else None)
-            search = SearchRequest(
-                query=shorten(query, MAX_QUERY_CHARS), k=self.settings.search_k, filters=filters
+            text = shorten(query, MAX_QUERY_CHARS)
+            # complaints are searched site by site: one search is filled by whichever site writes
+            # the longest posts, and the gate needs complaints from two (VE-4a)
+            filters = (
+                [SearchFilters(niches=[COMPLAINT_TAG], sources=[s]) for s in COMPLAINT_SOURCES]
+                if complaints_only
+                else [SearchFilters()]
             )
-            found: SearchResponse = await self._tool(
-                run_id, "search_kb", search.model_dump_json(), self.kb.search(search),
-                lambda r: [x.evidence_id for x in r.results],
-            )  # fmt: skip
+            results: list[SearchResult] = []
+            for chosen in filters:
+                search = SearchRequest(query=text, k=self.settings.search_k, filters=chosen)
+                found: SearchResponse = await self._tool(
+                    run_id, "search_kb", search.model_dump_json(), self.kb.search(search),
+                    lambda r: [x.evidence_id for x in r.results],
+                )  # fmt: skip
+                results += found.results
             candidates: list[tuple[EvidenceItem, float | None]] = []
-            for result in sorted(found.results, key=lambda r: -r.score):
+            for result in sorted(results, key=lambda r: -r.score):
                 if result.score < self.settings.min_similarity:
                     continue
                 item = EvidenceItem(**result.model_dump(exclude={"score", "card_name"}))
