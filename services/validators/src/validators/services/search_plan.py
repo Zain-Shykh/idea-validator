@@ -7,6 +7,7 @@ relevance check still judges every complaint found, and nothing here scores or d
 import asyncio
 import html
 import logging
+import re
 
 from common.contracts.agents import SearchPlan
 from common.contracts.base import ContractModel
@@ -61,6 +62,6 @@ class SearchPlanner:
         queries = [" ".join(q.split()[:4])[:80] for q in result.data.queries]
         sites = [s.strip()[:40] for s in result.data.sites]
         return SearchPlan(
-            queries=list(dict.fromkeys(q for q in queries if q))[:2],
+            queries=list(dict.fromkeys(q for q in queries if re.search(r"\w", q)))[:2],
             sites=list(dict.fromkeys(s for s in sites if s))[:3],
         )

@@ -385,6 +385,9 @@ async def deep_search(r: ValidateContext) -> Step | None:
     cp = r.cp
     if cp.deep_search == "approved":
         pages = cp.deep_search_pages
+        idea = _agent_idea(r)
+        # planned before the search is marked as bought: a crash here loses nothing
+        plan = await _search_plan(r, idea)
         # tokens or cost may be used up although the search itself was within budget
         await r.spend_steps(1)
         if cp.parent_run_id is not None and pages > r.remaining().max_pages:
@@ -395,9 +398,7 @@ async def deep_search(r: ValidateContext) -> Step | None:
         r.add_spend(pages=pages)
         # stored before the call: after a crash the search is not bought a second time
         await r.save()
-        idea = _agent_idea(r)
         sources = [s.strip() for s in r.deps.settings.scout_sources.split(",") if s.strip()]
-        plan = await _search_plan(r, idea)
         try:
             reply: ScoutResponse = await r.call(
                 "scouts", "/scout", tool="deep_search", agent="scouts", retry=False,
