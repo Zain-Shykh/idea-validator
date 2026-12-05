@@ -57,6 +57,7 @@ def make_plan(
     since: date | None = None,
     batches: list[str] | None = None,
     sites: list[str] | None = None,
+    complaints_only: bool = False,
 ) -> list[Page]:
     limit = policy.limits(source)
     pages: list[Page] = []
@@ -91,7 +92,8 @@ def make_plan(
         for query in queries:
             if source == "hackernews":
                 # Ask HN posts are the complaint source on this platform (architecture, M7-4)
-                for tag in ("show_hn" if scheduled else "story", "ask_hn"):
+                product = () if complaints_only else ("show_hn" if scheduled else "story",)
+                for tag in (*product, "ask_hn"):
                     params: dict[str, str | int] = {
                         "query": "" if scheduled else query,
                         "tags": tag,
@@ -117,6 +119,8 @@ def make_plan(
                     ("issue", "issues", "" if scheduled else words, "is:issue label:enhancement"),
                 )  # fmt: skip
                 for kind, path, terms, scope in variants:
+                    if complaints_only and kind == "repo":
+                        continue
                     qualifiers = [terms, scope]
                     if since is not None:
                         qualifiers.append(f"created:>={since.isoformat()}")

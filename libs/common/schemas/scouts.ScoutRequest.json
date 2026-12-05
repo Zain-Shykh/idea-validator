@@ -1,6 +1,11 @@
 {
   "additionalProperties": false,
   "properties": {
+    "complaints_only": {
+      "default": false,
+      "title": "Complaints Only",
+      "type": "boolean"
+    },
     "page_budget": {
       "minimum": 1,
       "title": "Page Budget",

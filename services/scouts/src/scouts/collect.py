@@ -246,6 +246,7 @@ class Collector:
                 (source, deque(make_plan(
                     source, request.queries, self.policy, scheduled=scheduled,
                     since=since, batches=batches, sites=request.sites,
+                    complaints_only=request.complaints_only,
                 )))
                 for source in selected
             )  # fmt: skip

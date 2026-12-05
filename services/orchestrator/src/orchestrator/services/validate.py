@@ -403,7 +403,7 @@ async def deep_search(r: ValidateContext) -> Step | None:
                 "scouts", "/scout", tool="deep_search", agent="scouts", retry=False,
                 body=ScoutRequest(
                     queries=plan.queries or _search_terms(idea), sources=sources,
-                    sites=plan.sites,
+                    sites=plan.sites, complaints_only=True,
                     page_budget=pages, run_id=r.run_id,
                 ),
                 response_model=ScoutResponse,

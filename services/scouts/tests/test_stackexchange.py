@@ -40,3 +40,10 @@ def test_question_becomes_a_record_without_its_author() -> None:
     assert record.external_id == "academia:12"
     assert "someone" not in record.model_dump_json()
     assert normalise(page, item | {"item_type": "answer"}, provenance) is None
+
+
+def test_complaints_only_skips_product_searches() -> None:
+    hn = make_plan("hackernews", ["lost property"], POLICY, complaints_only=True)
+    github = make_plan("github", ["lost property"], POLICY, complaints_only=True)
+    assert {page.series.split(":")[0] for page in hn} == {"ask_hn"}
+    assert {page.kind for page in github} == {"issue"}
