@@ -49,6 +49,9 @@ spec:
             - name: tools-policy
               mountPath: /etc/tools
               readOnly: true
+            # the root filesystem is read-only; the model client needs a temporary directory
+            - name: tmp
+              mountPath: /tmp
           readinessProbe:
             httpGet:
               path: /ready
@@ -65,10 +68,10 @@ spec:
           resources:
             requests:
               cpu: 50m
-              memory: 128Mi
+              memory: 384Mi
             limits:
               cpu: 500m
-              memory: 384Mi
+              memory: 512Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -78,6 +81,9 @@ spec:
         - name: tools-policy
           configMap:
             name: tools-policy
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
 ---
 apiVersion: v1
 kind: Service
