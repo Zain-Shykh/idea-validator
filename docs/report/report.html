@@ -34,7 +34,7 @@
 <article>
   <p class="eyebrow">CS4032 · Working report · A11 contribution</p>
   <h1>Idea Validator</h1>
-  <p class="status">Submission draft. Sections a–h are present. Results marked pending and screenshots are still to come.</p>
+  <p class="status">Screenshots with captions are in docs/evidence/screenshots. Items not shown are listed in section h.</p>
     <p class="eyebrow">CS4032 · Working report</p>
   <h2>a. Summary and changes from the architecture</h2>
   <p>The product helps a student choose a project. <strong>Discover</strong> turns a profile into ranked ideas built on gaps in public data. <strong>Validate</strong> returns GO, PIVOT, NO-GO or INSUFFICIENT EVIDENCE with cited evidence, what would make it GO, and a stability flag. Language models score dimensions and criticise claims; only a plain-code engine decides the verdict.</p>
@@ -168,9 +168,11 @@
     <tr><td>Replay</td><td>Three recorded runs (GO, NO-GO, PIVOT), two with a live search, replayed with the same requests, decisions and verdict.</td></tr>
     <tr><td>Behaviour tests</td><td>Invalid scorer output, tool timeout, empty source and poisoned page pass in the test suite with no model or network.</td></tr>
     <tr><td>Fallback</td><td>With the model server stopped in the cluster, all 10 scores abstained rather than invent a value (no hosted model configured there).</td></tr>
-    <tr><td>Drift</td><td>After live ingestion: 8,173 cards, median age 39 days, share newer than 90 days: GitHub 78%, Hacker News 61%, YC 31%. Too few verdicts per window for a stability index.</td></tr>
+    <tr><td>Drift</td><td>Latest report: 9,650 cards, median age 38 days, share newer than 90 days: GitHub 77%, Hacker News 59%, YC 31%. Too few verdicts per window for a stability index.</td></tr>
+    <tr><td>Dashboard</td><td>The Operations page shows cost per verdict, latency per agent, cache hit rate, fallbacks, approvals and blocked injections (SS-15).</td></tr>
+    <tr><td>Live app run</td><td>In the local app: a PIVOT card, a challenge that removed an unsupported claim, a what-if change giving a new version, and an INSUFFICIENT EVIDENCE card (SS-10–13).</td></tr>
   </tbody></table>
-  <p class="status">Pending: dashboard screenshot and the evaluation job in the cluster.</p>
+  <p class="status">Not shown: the evaluation job in the cluster.</p>
 </article>
 
 <article>
@@ -196,11 +198,11 @@
     <tr><td>Cluster and resource evidence</td><td>Use an authorized dedicated Calico cluster with adequate disk and CPU. First verify A7 migration, trusted access and restart persistence. Then verify A8 TLS, cross-owner denial and SSE replay, followed by A10 live rollouts, policy, HPA and container measurements.</td></tr>
     <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. Open: run the evaluation Job on a cluster with the whole system.</td></tr>
     <tr><td>Retrieval baseline</td><td>Obtain independent judgments, adjudicate the pooled relevance, and approve expected cards before activating the quality gate. The provisional comparison measures a fixed snapshot.</td></tr>
-    <tr><td>Submission assembly</td><td>Screenshots and the two-member merge-conflict exercise are still to come.</td></tr>
+    <tr><td>Submission assembly</td><td>The two-member merge-conflict exercise is still to come.</td></tr>
   </tbody></table>
   <h3>Zain's modules: limits and next steps</h3>
   <ul>
-    <li>Verdict quality is weak (3 of 40 in the baseline): the sources hold little complaint evidence about most ideas. Next: sources that cover their fields.</li>
+    <li>Verdict quality is weak (3 of 40 in the baseline): the sources hold little complaint evidence about most ideas, and one complaint search returned almost only GitHub cards, so the two-platform gate rarely passed. A fix (planned search words, one search per source, Stack Exchange) is built and tested on a separate branch but not fully measured, so it is not part of this submission.</li>
     <li>The tuned scorer loses to a constant guess and underrates risk. Next: person-checked training labels.</li>
     <li>CPU scoring takes about 32–35 s per dimension (tuned and base model).</li>
     <li>Labels and several drafts were AI-assisted; see the AI-usage log.</li>

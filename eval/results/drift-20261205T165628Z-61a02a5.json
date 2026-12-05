@@ -1,0 +1,52 @@
+{
+  "created_at": "2026-12-05T16:56:28.748384+00:00",
+  "fake": false,
+  "git_sha": "61a02a5",
+  "kind": "drift",
+  "metrics": {
+    "coverage": {
+      "cards": 9650,
+      "change": 0.0,
+      "covered_share": 1.0,
+      "newly_thin": [],
+      "niches": 1,
+      "previous_covered_share": 1.0,
+      "thin_niche_limit": 10,
+      "thin_niches": []
+    },
+    "freshness": {
+      "cards_by_source": {
+        "github": 4576,
+        "hackernews": 4460,
+        "yc": 614
+      },
+      "last_ingestion_by_source": {
+        "github": "2026-12-05T14:45:33.502525+00:00",
+        "hackernews": "2026-12-05T14:45:31.672370+00:00",
+        "yc": "2026-11-29T14:25:25.299457+00:00"
+      },
+      "median_age_days": 38.0,
+      "pct_fresh_90d_by_source": {
+        "github": 76.52972027972028,
+        "hackernews": 59.125560538116595,
+        "yc": 30.944625407166125
+      }
+    },
+    "kb_version": "kb-173",
+    "verdict_mix": {
+      "baseline": {
+        "GO": 1,
+        "PIVOT": 2
+      },
+      "baseline_days": 28,
+      "current": {
+        "GO": 1,
+        "INSUFFICIENT_EVIDENCE": 18,
+        "PIVOT": 2
+      },
+      "current_days": 7,
+      "note": "not enough data: 10 verdicts per window needed",
+      "psi": null
+    }
+  }
+}

@@ -369,8 +369,8 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [~] | SUB-1 | Repo link with code, Dockerfiles, workflows, Jenkinsfile, k8s/, FT data/scripts, rubrics, eval sets, README | Both | Z12, A11 | A11 links repository and tracked report artifacts. Final integrated stack pending. |
-| [~] | SUB-2 | Report PDF ≤ 10 pages with sections a–h | Both | Z12, A11 | A11 working PDF verified at four pages. Zain sections and final assembly pending. |
-| [~] | SUB-3 | Screenshots SS-1..18 with captions | Both | Z11, A10 | A11 indexed locally available evidence. Required-check, live and Zain-owned captures pending. |
+| [~] | SUB-2 | Report PDF ≤ 10 pages with sections a–h | Both | Z12, A11 | report.pdf, sections a–h, within 10 pages; the cluster items listed in section h are open. |
+| [~] | SUB-3 | Screenshots SS-1..18 with captions | Both | Z11, A10 | captions.md: SS-1–4 and SS-8–18 present (some are rendered transcripts or tables, labelled as such); SS-5–7 (cluster) pending. |
 | [x] | SUB-4 | AI-usage log + ≥ 3 ADRs | Both | all | AI usage log and six ADRs are tracked. |
 | [~] | SUB-5 | Signed contribution table matching git history | Both | Z12, A11 | A11 working Git/PR snapshot. Both signatures and member entries pending. |
 

@@ -1,6 +1,6 @@
 # Report Outline (≤ 10 pages excluding screenshots) — SUB-2
 
-The [working PDF](report.pdf) is rendered from [report.html](report.html) using Chromium print-to-PDF with CSS page size and backgrounds enabled. It holds Ahmad’s contribution and reserves Zain’s sections. The final assembled PDF must remain at or below ten pages.
+The [working PDF](report.pdf) is rendered from [report.html](report.html) using Chromium print-to-PDF with CSS page size and backgrounds enabled. It holds sections a–h. The final assembled PDF must remain at or below ten pages.
 
 | § | Section (required content) | Owner | Inputs |
 |---|---------------------------|-------|--------|
