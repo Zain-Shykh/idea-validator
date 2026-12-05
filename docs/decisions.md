@@ -268,3 +268,4 @@ ID: `<PHASE>-<n>` (e.g. `Z2-3`), or `P-<n>` for process decisions outside a phas
 | A6-1 | 2026-11-29 | A6 | Periodically rebuild a single transactional Analyst snapshot from A4 vectors | Reuse stable citations and fail closed when the KB version changes | Publishing partial tables or copying the corpus | `services/analyst/src/analyst/store.py`, D-031 |
 
 - 2026-12-06: Resource values set from a measured run with real services (`docs/evidence/resources.md`); idle services keep their CPU figures so start-up is not throttled. In the local cluster only, the `agent-cheap` alias was pointed at `gemini-3.1-flash-lite` because the checked-in alias returned a quota error.
+- 2026-12-06: Cluster evaluation ran with every model alias on `gemini-3.1-flash-lite` (cluster only), because `gemini-flash-latest` allows 20 free requests a day. Its numbers are not like-for-like with the baseline.
