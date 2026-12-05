@@ -1,4 +1,48 @@
-# Resource measurements (K8S-5, spec Z11)
+# Resource measurements (K8S-5)
+
+## Real services (2026-12-05)
+
+Method: `scripts/sample_resources.py` around `scripts/load_validate.py -n 3 -c 1` on the minikube
+profile `idea-validator` (one node), all real services, the seeded knowledge base, the base scorer
+model on llama.cpp and Gemini for the other model calls. 270 samples per container. All 3 runs
+completed (396 / 471 / 514 s), all INSUFFICIENT_EVIDENCE; 14 dimensions scored, 4 abstained.
+A light load (one run at a time): it does not size the system for concurrent users.
+
+| Container | CPU m p50 / p95 | Memory Mi p50 / p95 | memory.peak Mi | requests cpu / mem | limits cpu / mem |
+|---|---|---|---|---|---|
+| agentops | 8 / 13 | 80 / 84 | 96 | 50m / 128Mi | 500m / 384Mi |
+| analyst | 6 / 6 | 130 / 130 | 161 | 50m / **160Mi** | 500m / 384Mi |
+| critic | 4 / 5 | 46 / 46 | 58 | 50m / 128Mi | 500m / 384Mi |
+| gateway | 8 / 9 | 56 / 56 | 71 | 50m / 128Mi | 500m / 384Mi |
+| ideation | 4 / 6 | 47 / 47 | 56 | 50m / 128Mi | 500m / 384Mi |
+| kb | 5 / 1786 | 1047 / 1051 | 2767 (cold start) | 250m / **1280Mi** | **3** / **3Gi** |
+| llama | 921 / 1882 | 1140 / 1141 | 1714 | 1850m / 2176Mi | 2 / 2720Mi |
+| orchestrator | 16 / 22 | 72 / 72 | 82 | 50m / 128Mi | 500m / 384Mi |
+| postgres | 42 / 125 | 88 / 97 | 167 | 100m / 128Mi | 500m / 384Mi |
+| profile | 13 / 16 | 113 / 114 | 123 | 50m / **144Mi** | 500m / 384Mi |
+| redis | 22 / 23 | 6 / 6 | 12 | 50m / 64Mi | 250m / 256Mi |
+| scorer | 4 / 5 | 49 / 49 | 62 | 10m / 64Mi | 500m / 128Mi |
+| scouts | 5 / 7 | 58 / 60 | 69 | 50m / 128Mi | 500m / 384Mi |
+| tools | 6 / 187 | 317 / 333 | 348 | 50m / **384Mi** | 500m / **512Mi** |
+| ui | 1 / 1 | 2 / 3 | 9 | 10m / 32Mi | 100m / 128Mi |
+| validators | 5 / 36 | 57 / 57 | 65 | 50m / 128Mi | 500m / 384Mi |
+| verdict (per replica) | 5 / 6 | 43 / 43 | 50 | 50m / 128Mi | 500m / 384Mi |
+
+Rule: memory request at least p50 + 20 %; limit above the peak. CPU requests and limits of mostly
+idle services were left above the rule's figure, so start-up is not throttled.
+
+Changed (bold), and why:
+
+- `kb`: killed for memory at the old 2Gi limit (peak since 2767 Mi, so 3Gi leaves only 11 %).
+  At a 2-CPU limit it was throttled and the validators' 10 s searches timed out on a cold pod;
+  p95 1786m x 1.5, rounded up, gives 3.
+- `tools`: p50 was 2.5 times the old request, and the peak (348 Mi) was close to the old limit.
+- `analyst`, `profile`: request below measured use.
+
+Not measured: the CronJobs and Jobs, `llama` after a node restart (see the cold-cache trap below),
+the tuned model, and the values above under concurrent load.
+
+## Earlier: stand-in load (2026-11-28)
 
 > **STAND-IN load.** M2, M5 and M6 were answered by `scripts/standins` (made-up cards, fixed model
 > replies, data in memory). Verdicts, run latencies and costs below are **no result of the system**

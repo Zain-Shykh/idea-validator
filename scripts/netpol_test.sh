@@ -16,7 +16,8 @@ fi
 
 for name in tools kb; do
     "${kube[@]}" rollout status "deployment/$name" --timeout=15s
-    timeout 15s "${kube[@]}" exec -i "deployment/$name" -- python - "$name" <<'PY'
+    timeout 60s "${kube[@]}" exec -i "deployment/$name" -- python - "$name" <<'PY'
+import errno
 import http.client
 import socket
 import sys
@@ -30,7 +31,11 @@ try:
         "User-Agent": "IdeaValidatorBot/1.0 (+https://github.com/Zain-Shykh/idea-validator)"
     })
     status = client.getresponse().status
-except (TimeoutError, ConnectionRefusedError, ConnectionResetError, PermissionError):
+except OSError as error:
+    blocked = (TimeoutError, ConnectionRefusedError, ConnectionResetError, PermissionError)
+    # ENETUNREACH: the IPv6 address of a pod that has no IPv6 route
+    if not isinstance(error, blocked) and error.errno != errno.ENETUNREACH:
+        raise
     if sys.argv[1] == "tools":
         raise SystemExit("Tools could not reach the approved endpoint")
     print("kb: DNS succeeded and outbound HTTPS was denied")
