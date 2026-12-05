@@ -19,6 +19,8 @@ spec:
             tier: backend
         spec:
           automountServiceAccountToken: false
+          # service links would set POSTGRES_PORT=tcp://... over our env var
+          enableServiceLinks: false
           restartPolicy: Never
           securityContext:
             runAsNonRoot: true

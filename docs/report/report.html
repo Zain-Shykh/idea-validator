@@ -182,7 +182,7 @@
   <table><thead><tr><th>Stage</th><th>Behavior</th><th>Observed evidence</th></tr></thead><tbody>
     <tr><td>PR checks</td><td>Python and UI checks, contract drift, strict manifests, separate image builds and Trivy scans.</td><td>Final A10 CI passed 1,898 Python tests, 16 delivery tests and all 14 source image build/scan jobs.</td></tr>
     <tr><td>Jenkins release</td><td>Trusted main checkout, commit-SHA image tags and scan gate, publication, scoped apply, TLS smoke and accepted release marker. If smoke fails, restore the prior workload definitions while retaining persistent volumes.</td><td>Final A10 SHA: local builds #5 and #6 succeeded and failed intentionally, respectively. The failed build skipped publication and deployment.</td></tr>
-    <tr><td>Test cluster</td><td>Label-checked namespace, default deny and DNS allowances, backend peer rules, Tool-only internet egress, TLS Ingress and Gateway CPU autoscaler.</td><td>304 overlay resources and 61 candidate release resources passed strict validation. Live policy enforcement, publish, rollout, rollback and scaling await a usable Calico host.</td></tr>
+    <tr><td>Test cluster</td><td>Label-checked namespace, default deny and DNS allowances, backend peer rules, Tool-only internet egress, TLS Ingress and Gateway CPU autoscaler.</td><td>304 overlay resources and 61 candidate release resources passed strict validation. On a local Calico cluster (2026-12-05): all deployments Ready, a bad rollout and undo, and the egress policy test (SS-5–7). Publish and scaling are not shown.</td></tr>
     <tr><td>Nightly evaluation</td><td>Only the accepted deployment revision is eligible. The Job compares a report with the approved baseline and distinguishes regression from missing prerequisites.</td><td>A10 preflight exited 2 before contacting a cluster. The Z10 Job, image source, resolved labels and real baseline are absent from the A10 checkout.</td></tr>
   </tbody></table>
   <h3>How resource evidence will be measured</h3>
@@ -195,7 +195,7 @@
   <p class="eyebrow">CS4032 · Working report</p>
   <h2>h. Limits and next steps</h2>
   <table><thead><tr><th>Open item</th><th>Acceptance dependency</th></tr></thead><tbody>
-    <tr><td>Cluster and resource evidence</td><td>Use an authorized dedicated Calico cluster with adequate disk and CPU. First verify A7 migration, trusted access and restart persistence. Then verify A8 TLS, cross-owner denial and SSE replay, followed by A10 live rollouts, policy, HPA and container measurements.</td></tr>
+    <tr><td>Cluster and resource evidence</td><td>Shown locally: pods, rollback and egress policy. Open: Jenkins publish to the cluster, TLS ingress with two accounts, restart persistence, autoscaling, and measured limits for services other than the scorer.</td></tr>
     <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. Open: run the evaluation Job on a cluster with the whole system.</td></tr>
     <tr><td>Retrieval baseline</td><td>Obtain independent judgments, adjudicate the pooled relevance, and approve expected cards before activating the quality gate. The provisional comparison measures a fixed snapshot.</td></tr>
     <tr><td>Submission assembly</td><td>The two-member merge-conflict exercise is still to come.</td></tr>
