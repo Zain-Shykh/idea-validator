@@ -13,7 +13,7 @@ Save files in this folder as `SS-<n>-<slug>.png`. Each needs a **one-line captio
 | SS-7 | The NetworkPolicy test | Ahmad | [SS-7](SS-7-networkpolicy.png) | Rendered terminal output: Tools reaches the approved endpoint; the knowledge-base pod resolves the name but is denied outbound HTTPS. | [x] |
 | SS-8 | UI: profile | Ahmad | [SS-8-a9-profile.png](SS-8-a9-profile.png) | Chromium shows an editable versioned student profile from a deterministic Gateway response. | [x] |
 | SS-9 | UI: Discover results | Ahmad | [SS-9-a9-discover.png](SS-9-a9-discover.png) | Chromium renders ranked Discover, run spend, and the six M11 dimensions from fixture data. | [x] |
-| SS-10 | UI: verdict card | Zain | [SS-10](SS-10-verdict-card.png) | The verdict card in the running app: PIVOT after a challenge removed the demand-pain claim, with gates, scores, weights and cited evidence. | [x] |
+| SS-10 | UI: verdict card | Zain | [SS-10](SS-10-verdict-card.png) | The verdict card in the running app: PIVOT with gates, scores, weights and cited evidence. | [x] |
 | SS-11 | UI: challenge | Zain | [SS-11](SS-11-challenge.png) | Challenging demand pain removed the claim because its cited evidence did not support it, and the verdict was recomputed. | [x] |
 | SS-12 | UI: what-if version 2 | Zain | [proposals](SS-12-whatif-proposals.png), [result](SS-12-whatif-v2.png) | "What would make this GO?" proposals, and the new idea version after applying one (66/100, BORDERLINE). | [x] |
 | SS-13 | UI: INSUFFICIENT EVIDENCE card | Zain | [SS-13](SS-13-insufficient-evidence.png) | INSUFFICIENT EVIDENCE: no independent complaint source was found, and the card says what is missing. | [x] |

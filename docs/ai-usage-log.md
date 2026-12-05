@@ -58,5 +58,4 @@
 | 2026-12-03 | Zain | Claude Code (Sonnet 5.5) | Fix: Ask HN posts are collected and tagged `complaint` (M4/M6, Ahmad's files, approved by Zain) | `connectors.py`, `records.py`, tests | Awaiting Ahmad's review |
 | 2026-12-05 | Zain | Claude Code (Sonnet 5.5); Gemini (`gemini-3.5-flash-lite`) | Rerun the baseline | `eval/results/*`, report, records | Not yet reviewed by a person |
 | 2026-12-05 | Zain | Claude Code (Sonnet 5.5); Gemini (`gemini-3.1-flash-lite`) | App screenshots SS-10–16, captions, report update, pin `opentelemetry-api` | `docs/evidence/screenshots/`, report, requirements files | Not yet reviewed by a person |
-
 | 2026-12-05 | Zain | Claude Code (Sonnet 5.5) | Cluster screenshots SS-5–7; fix recompute CronJob service links and the denial check in `netpol_test.sh` (M14/M7, Ahmad's files) | `k8s/base/analyst-recompute.yaml`, `scripts/netpol_test.sh` | Awaiting Ahmad's review |
