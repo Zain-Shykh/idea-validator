@@ -25,9 +25,19 @@ sources:
       rpm: 12
       robots: true
 
+  stackexchange:
+    - host: api.stackexchange.com  # 300 requests a day without a key
+      paths: ['/2\.3/search/excerpts']
+      query: [q, site, sort, page, pagesize]
+      rpm: 30
+      robots: false
+
 # Scout planning limits. Tools independently enforces fetch and run budgets.
 scouts:
   hackernews: {pages: 6, records_per_page: 30, max_bytes: 1000000}
   github: {pages: 6, records_per_page: 25, max_bytes: 1000000}
   yc: {pages: 4, records_per_page: 300, max_bytes: 4000000}
+  stackexchange: {pages: 6, records_per_page: 30, max_bytes: 1000000}
+  # <site>.stackexchange.com only; prompts/search_plan@v1.md offers the same names
+  stackexchange_sites: [softwarerecs, webapps, lifehacks, academia, workplace, cooking, fitness, money, travel, parenting, matheducators, cseducators, diy, gardening, pets, music, sound, photo, graphicdesign, ux, pm, freelancing, law, health, interpersonal, android, sustainability, bicycles]
   yc_batches: [fall-2026, summer-2026, spring-2026, winter-2026]

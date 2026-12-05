@@ -42,6 +42,7 @@ from common.contracts.agents import (
     ScanResponse,
     ScorerRequest,
     ScorerResponse,
+    SearchPlan,
     SkepticRequest,
     SkepticResponse,
 )
@@ -312,6 +313,7 @@ class Stack(httpx.AsyncBaseTransport):
         self.n_sources, self.n_platforms = 4, 3
         self.effort = 100.0
         self.scout_cards: list[IdeaCard] = []
+        self.search_plan = SearchPlan()
         self.scorer_delay_s = 0.0
         self.in_flight = 0
         self.most_in_flight = 0
@@ -578,6 +580,8 @@ class Stack(httpx.AsyncBaseTransport):
         return ScorerResponse(scores=scores, gate_inputs=gates)
 
     async def _validators(self, request: httpx.Request, path: str) -> httpx.Response:
+        if path == "/search-plan":
+            return _reply(self.search_plan)
         body = ScorerRequest.model_validate_json(request.content)
         self.in_flight += 1
         self.most_in_flight = max(self.most_in_flight, self.in_flight)

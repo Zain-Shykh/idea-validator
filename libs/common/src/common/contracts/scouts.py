@@ -10,6 +10,7 @@ class ScoutRequest(ContractModel):
     sources: list[NonEmptyStr] = Field(min_length=1)
     page_budget: int = Field(ge=1)
     run_id: NonEmptyStr
+    sites: list[NonEmptyStr] = Field(default_factory=list)  # Stack Exchange sites
 
 
 class ScoutResponse(ContractModel):

@@ -20,6 +20,14 @@
       "title": "Run Id",
       "type": "string"
     },
+    "sites": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Sites",
+      "type": "array"
+    },
     "sources": {
       "items": {
         "minLength": 1,

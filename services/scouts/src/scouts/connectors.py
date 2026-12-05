@@ -11,8 +11,8 @@ from pydantic import BaseModel, Field
 
 from common.contracts.kb import RawItem
 
-type Source = Literal["hackernews", "github", "yc"]
-SOURCES: tuple[Source, ...] = ("hackernews", "github", "yc")
+type Source = Literal["hackernews", "github", "yc", "stackexchange"]
+SOURCES: tuple[Source, ...] = ("hackernews", "github", "yc", "stackexchange")
 BATCH = re.compile(r"[a-z0-9-]{1,40}")
 
 
@@ -26,10 +26,17 @@ class ScoutPolicy(BaseModel):
     hackernews: Limit
     github: Limit
     yc: Limit
+    stackexchange: Limit
     yc_batches: list[str] = Field(min_length=1, max_length=8)
+    stackexchange_sites: list[str] = Field(min_length=1)
 
     def limits(self, source: Source) -> Limit:
-        return {"hackernews": self.hackernews, "github": self.github, "yc": self.yc}[source]
+        return {
+            "hackernews": self.hackernews,
+            "github": self.github,
+            "yc": self.yc,
+            "stackexchange": self.stackexchange,
+        }[source]
 
 
 @dataclass(frozen=True)
@@ -49,6 +56,7 @@ def make_plan(
     scheduled: bool = False,
     since: date | None = None,
     batches: list[str] | None = None,
+    sites: list[str] | None = None,
 ) -> list[Page]:
     limit = policy.limits(source)
     pages: list[Page] = []
@@ -60,6 +68,25 @@ def make_plan(
             Page(source, "company", f"https://yc-oss.github.io/api/batches/{batch}.json", batch, 0)
             for batch in selected
         ][: limit.pages]
+    if source == "stackexchange":
+        # one site per request; only sites on our list, never a caller-made host
+        known = policy.stackexchange_sites
+        chosen = [s for s in dict.fromkeys(sites or []) if s in known] or known[:3]
+        for index in range(limit.pages):
+            for query in queries:
+                for site in chosen:
+                    asked: dict[str, str | int] = {
+                        "q": " ".join(re.findall(r"[\w-]+", query)[:12]),
+                        "site": site,
+                        "sort": "relevance",
+                        "page": index + 1,
+                        "pagesize": min(limit.records_per_page, 100),
+                    }
+                    url = httpx.URL(
+                        "https://api.stackexchange.com/2.3/search/excerpts", params=asked
+                    )
+                    pages.append(Page(source, "question", str(url), f"{site}:{query}", index))
+        return pages
     for index in range(limit.pages):
         for query in queries:
             if source == "hackernews":
@@ -76,7 +103,10 @@ def make_plan(
                             datetime(since.year, since.month, since.day, tzinfo=UTC).timestamp()
                         )
                         params["numericFilters"] = f"created_at_i>={stamp}"
-                    url = httpx.URL("https://hn.algolia.com/api/v1/search_by_date", params=params)
+                    path = (
+                        "search_by_date" if scheduled else "search"
+                    )  # on demand: best match first
+                    url = httpx.URL(f"https://hn.algolia.com/api/v1/{path}", params=params)
                     # its own series: one tag running out of pages must not stop the other
                     pages.append(Page(source, "story", str(url), f"{tag}:{query}", index))
             else:
@@ -112,6 +142,8 @@ def page_items(page: Page, data: object, per_page: int) -> tuple[list[object], b
         raise ValueError("Expected a search results array")
     if page.source == "hackernews" and type(data.get("nbPages")) is int:
         return rows, page.index + 1 < data["nbPages"]
+    if page.source == "stackexchange" and type(data.get("has_more")) is bool:
+        return rows, data["has_more"]
     if page.source == "github" and type(data.get("total_count")) is int:
         return rows, (page.index + 1) * per_page < min(data["total_count"], 1000)
     return rows, len(rows) >= per_page
@@ -168,7 +200,8 @@ class Provenance:
 def normalise(page: Page, item: object, provenance: Provenance) -> RawItem | None:
     if not isinstance(item, dict):
         return None
-    key = item.get("objectID") if page.source == "hackernews" else item.get("id")
+    id_field = {"hackernews": "objectID", "stackexchange": "question_id"}.get(page.source, "id")
+    key = item.get(id_field)
     if type(key) is int and 0 < key < 10**20:
         key = str(key)
     if not isinstance(key, str) or not re.fullmatch(r"[1-9][0-9]{0,19}", key):
@@ -181,6 +214,15 @@ def normalise(page: Page, item: object, provenance: Provenance) -> RawItem | Non
         if url is None and title.casefold().startswith("ask hn:"):  # a text post has no link
             url = f"https://news.ycombinator.com/item?id={key}"
         published = date_value(item.get("created_at")) or date_value(item.get("created_at_i"))
+    elif page.source == "stackexchange":
+        if item.get("item_type") != "question":
+            return None
+        site = httpx.URL(page.url).params["site"]
+        title = text(item.get("title"), 200)
+        excerpt = text(item.get("body"), 4000)
+        url = f"https://{site}.stackexchange.com/q/{key}"
+        key = f"{site}:{key}"  # ids are only unique within a site
+        published = date_value(item.get("creation_date"))
     elif page.source == "github":
         repo = page.kind == "repo"
         if (repo and item.get("private") is not False) or (not repo and "pull_request" in item):

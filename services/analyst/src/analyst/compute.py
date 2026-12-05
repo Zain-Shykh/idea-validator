@@ -59,7 +59,7 @@ def series_for(niche_id: str, cards: list[Card], as_of: date) -> NicheSeriesResp
         launched = set()
         for source, kind, published in card.events:
             month = published.strftime("%Y-%m")
-            if source == "hackernews" or kind == "issue":
+            if source == "hackernews" or kind in {"issue", "question"}:
                 mentions[month] += 1
             if kind in {"repo", "company"}:
                 launched.add(published)

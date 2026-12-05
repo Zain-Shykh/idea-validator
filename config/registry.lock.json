@@ -41,6 +41,10 @@
     "sha256": "d35737302582629324f81d356d99b4eb187a9722c4c215812076cbbd45f4876f",
     "version": "v1"
   },
+  "prompt/search_plan": {
+    "sha256": "4760df1511c54414c532909ee8ab9847755b4a8f59f21703fa2676ad52174b44",
+    "version": "v1"
+  },
   "prompt/skeptic": {
     "sha256": "bb03454231dcb979d43c6935551386ad68d92b3d1e62315ccb63c2b5ed85cb67",
     "version": "v1"

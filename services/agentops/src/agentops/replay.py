@@ -58,6 +58,7 @@ TOOLS = {
     ("ideation", "/skeptic"): "skeptic",
     ("ideation", "/concretize"): "concretize",
     ("scouts", "/scout"): "deep_search",
+    ("validators", "/search-plan"): "search_plan",
 }
 # decisions that say what the run did; cache bookkeeping is left out
 DECISIONS = frozenset(
@@ -198,7 +199,7 @@ class ReplayPeers(Peers):
             return await self._verdict(method, path, sent, model)
         tool = (
             f"score_{path.removeprefix('/score/')}"
-            if peer == "validators"
+            if peer == "validators" and path.startswith("/score/")
             else TOOLS.get((peer, path))
         )
         if tool is None:

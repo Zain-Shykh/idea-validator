@@ -32,6 +32,8 @@ from common.contracts.agents import (
     ScanResponse,
     ScorerRequest,
     ScorerResponse,
+    SearchPlan,
+    SearchPlanRequest,
     SkepticRequest,
     SkepticResponse,
 )
@@ -395,11 +397,13 @@ async def deep_search(r: ValidateContext) -> Step | None:
         await r.save()
         idea = _agent_idea(r)
         sources = [s.strip() for s in r.deps.settings.scout_sources.split(",") if s.strip()]
+        plan = await _search_plan(r, idea)
         try:
             reply: ScoutResponse = await r.call(
                 "scouts", "/scout", tool="deep_search", agent="scouts", retry=False,
                 body=ScoutRequest(
-                    queries=_search_terms(idea), sources=sources,
+                    queries=plan.queries or _search_terms(idea), sources=sources,
+                    sites=plan.sites,
                     page_budget=pages, run_id=r.run_id,
                 ),
                 response_model=ScoutResponse,
@@ -417,6 +421,20 @@ async def deep_search(r: ValidateContext) -> Step | None:
     # the search may have added cards
     cp.kb_version = await _kb_version(r)
     return Step.EVIDENCE
+
+
+async def _search_plan(r: ValidateContext, idea: IdeaInput) -> SearchPlan:
+    """Search words the way people with the problem write them; empty when M9 cannot say."""
+    try:
+        plan: SearchPlan = await r.call(
+            "validators", "/search-plan", tool="search_plan", agent="validators", retry=False,
+            body=SearchPlanRequest(run_id=r.run_id, idea=idea),
+            response_model=SearchPlan,
+            summary=lambda x: {"queries": len(x.queries), "sites": x.sites},
+        )  # fmt: skip
+    except ServiceError:
+        return SearchPlan()
+    return plan
 
 
 # --- FEATURES and SCORING ----------------------------------------------------------------------

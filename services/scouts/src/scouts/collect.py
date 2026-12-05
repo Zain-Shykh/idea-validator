@@ -239,13 +239,13 @@ class Collector:
         supplied = list(dict.fromkeys(request.sources))
         available: dict[str, Source] = {source: source for source in SOURCES}
         if set(supplied) - available.keys():
-            raise ApiError(422, "UNSUPPORTED_SOURCE", "Use hackernews, github or yc")
+            raise ApiError(422, "UNSUPPORTED_SOURCE", "Use hackernews, github, yc or stackexchange")
         selected = [available[source] for source in supplied]
         try:
             cursors = deque(
                 (source, deque(make_plan(
                     source, request.queries, self.policy, scheduled=scheduled,
-                    since=since, batches=batches,
+                    since=since, batches=batches, sites=request.sites,
                 )))
                 for source in selected
             )  # fmt: skip

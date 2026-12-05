@@ -36,6 +36,7 @@ from common.injection import scan_text
 from common.trace import TraceClient, new_step_id
 from validators.services.effort import AGENT, EffortEstimator
 from validators.services.relevance import RelevanceJudge
+from validators.services.search_plan import SearchPlanner
 from validators.services.tools import Analyst, KnowledgeBase
 from validators.settings import ValidatorSettings
 
@@ -83,6 +84,7 @@ class Engine:
         tracer: TraceClient,
         today: Callable[[], date] = date.today,
         relevance: RelevanceJudge | None = None,
+        planner: SearchPlanner | None = None,
     ) -> None:
         self.settings = settings
         self.kb = kb
@@ -93,6 +95,7 @@ class Engine:
         self.tracer = tracer
         self.today = today
         self.relevance = relevance
+        self.planner = planner
         # one per process: calls wait here, so the HTTP timeout covers only the scoring
         self._slots = asyncio.Semaphore(settings.scorer_concurrency)
 

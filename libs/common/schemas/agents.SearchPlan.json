@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "description": "Search words for complaints. Never a score or a verdict.",
+  "properties": {
+    "queries": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 2,
+      "title": "Queries",
+      "type": "array"
+    },
+    "sites": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Sites",
+      "type": "array"
+    }
+  },
+  "title": "SearchPlan",
+  "type": "object"
+}
