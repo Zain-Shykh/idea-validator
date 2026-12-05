@@ -319,6 +319,7 @@ class Collector:
                     # Stack Exchange asks callers to wait; the next fetch of that host does
                     backoff = data.get("backoff") if source == "stackexchange" else None
                     if type(backoff) is int and backoff > 0:
+                        backoff = min(backoff, CIRCUIT_SECONDS)  # a source value: bounded
                         if backoff > BACKOFF_WAIT_MAX:
                             self.deferred_until[source] = monotonic() + backoff
                             pages.clear()

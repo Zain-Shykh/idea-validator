@@ -101,3 +101,11 @@ async def test_backoff_is_obeyed() -> None:
 
     await run(serve, "stackexchange")
     assert calls == 1  # the test sleeps for nothing, so any further call ignored the backoff
+
+
+async def test_an_absurd_backoff_does_not_break_collection() -> None:
+    def serve(_: httpx.Request) -> httpx.Response:
+        return fetched({"items": [QUESTION], "has_more": True, "backoff": 10**400})
+
+    report = await run(serve, "stackexchange")
+    assert report.fetched == 1 and report.records
