@@ -11,6 +11,8 @@ namespace: idea-validator
 components:
   - a1
   - kb-image
+  # the fine-tuned scorer scorer-lora@v1 (FT-7, spec Z9); needs ghcr.io/zain-shykh/idea-validator-scorer-model:v1
+  - ../../../jobs/finetune/k8s-lora/component
 images:
   - name: ghcr.io/zain-shykh/idea-validator-orchestrator
     newTag: "fa9a9e2"
