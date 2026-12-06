@@ -372,7 +372,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [~] | SUB-2 | Report PDF ≤ 10 pages with sections a–h | Both | Z12, A11 | report.pdf, sections a–h, within 10 pages; the cluster items listed in section h are open. |
 | [~] | SUB-3 | Screenshots SS-1..18 with captions | Both | Z11, A10 | captions.md: SS-1–18 present; some are rendered transcripts or tables, labelled as such. |
 | [x] | SUB-4 | AI-usage log + ≥ 3 ADRs | Both | all | AI usage log and six ADRs are tracked. |
-| [~] | SUB-5 | Signed contribution table matching git history | Both | Z12, A11 | A11 working Git/PR snapshot. Both signatures and member entries pending. |
+| [x] | SUB-5 | Signed contribution table matching git history | Both | Z12, A11 | A11 working Git/PR snapshot. Both signatures and member entries pending.; 2026-12-06: counts refreshed at 85a2bc7; both signatures entered (Ahmad confirmed to Zain); Ahmad has no submitted GitHub reviews |
 
 ## Anti-requirements (verify none happen)
 
