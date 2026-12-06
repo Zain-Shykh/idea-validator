@@ -14,3 +14,5 @@ The [working PDF](report.pdf) is rendered from [report.html](report.html) using 
 | h | Known limits and next steps | Both | spec follow-ups, deviations |
 
 Appendix (not counted): screenshots SS-1..18 with one-line captions (`docs/evidence/screenshots/captions.md`), AI-usage log, decision records, contribution table.
+
+**Build.** `report.html` prints to `report-body.pdf` (10 pages). `screenshots.html` prints to `screenshots.pdf` (8 pages). `pdfunite report-body.pdf screenshots.pdf report.pdf` makes the single file to submit (18 pages).
