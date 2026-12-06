@@ -48,3 +48,4 @@ Observed while capturing: the browser's live event stream stalled twice through 
 
 | M10, FT-7 | [M10-live-tuned-scorer.png](M10-live-tuned-scorer.png) | Rendered terminal transcript: the scorer pod loads `/models/scorer-lora-v1.gguf`, whose sha256 equals the release asset; `scripts/scorer_check.py` returns 10 of 10 valid scores tagged `scorer-lora@v1` (p50 34 s); one full Validate run records `scorer-lora@v1` on all six scores. |
 
+| GIT-4, SS-2 | [GIT-4-merge-conflict-pr59.png](GIT-4-merge-conflict-pr59.png) | PR #59 after the deliberate conflict: PR #58 merged first and changed the same sentence in `docs/decisions.md`; the commit "Merge origin/main into docs/ghcr-public-b (resolve the deliberate conflict)" resolves it on the branch; 21 checks passed; merged. Both branches were opened by Zain. |
