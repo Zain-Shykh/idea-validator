@@ -2,6 +2,8 @@
 # Each service also has its own pinned requirements.txt used by its Docker image.
 # No PyTorch here on purpose: fine-tuning runs on Colab/Kaggle (jobs/finetune), embeddings use ONNX (fastembed).
 fastapi==0.165.0
+# 1.46.0 breaks fastapi 0.165.0 telemetry (every request fails)
+opentelemetry-api==1.45.3
 uvicorn[standard]==0.54.0
 pydantic==2.14.4
 pydantic-settings==2.16.3

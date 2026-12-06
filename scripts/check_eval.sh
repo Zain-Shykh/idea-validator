@@ -36,7 +36,7 @@ fi
 
 ns=${NAMESPACE:-idea-validator}
 tag=${IMAGE_TAG:-$(git rev-parse --short HEAD)}
-timeout=${EVAL_TIMEOUT_S:-14400}
+timeout=${EVAL_TIMEOUT_S:-28800}
 kc() { kubectl ${KUBE_CONTEXT:+--context "$KUBE_CONTEXT"} -n "$ns" "$@"; }
 
 # Kustomize deploys `app-config` under a name with a content hash and the Job is applied
@@ -49,7 +49,7 @@ if [[ ! $config =~ ^app-config(-[a-z0-9]+)?$ ]]; then
 fi
 
 kc create configmap eval-baseline --from-file=baseline.json="$baseline" \
-  --dry-run=client -o yaml | kc apply -f -
+  --dry-run=client -o yaml | kc apply --server-side --force-conflicts -f -
 # a finished Job cannot be changed; only this Job is removed
 kc delete job eval --ignore-not-found --wait=true
 sed -e "s|\(idea-validator-evaluation\):set-by-overlay|\1:$tag|" \

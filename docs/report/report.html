@@ -34,7 +34,7 @@
 <article>
   <p class="eyebrow">CS4032 · Working report · A11 contribution</p>
   <h1>Idea Validator</h1>
-  <p class="status">Submission draft. Sections a–h are present. Results marked pending and screenshots are still to come.</p>
+  <p class="status">Screenshots with captions are in docs/evidence/screenshots. Items not shown are listed in section h.</p>
     <p class="eyebrow">CS4032 · Working report</p>
   <h2>a. Summary and changes from the architecture</h2>
   <p>The product helps a student choose a project. <strong>Discover</strong> turns a profile into ranked ideas built on gaps in public data. <strong>Validate</strong> returns GO, PIVOT, NO-GO or INSUFFICIENT EVIDENCE with cited evidence, what would make it GO, and a stability flag. Language models score dimensions and criticise claims; only a plain-code engine decides the verdict.</p>
@@ -109,11 +109,12 @@
   <table class="numbers"><thead><tr><th>Run</th><th>Agreement</th><th>κ</th><th>INSUFF.</th><th>False GO on NO-GO</th></tr></thead><tbody>
     <tr><td>1. First complete run</td><td>6/40</td><td>-0.01</td><td>23</td><td>1/10</td></tr>
     <tr><td>2. More complaint data</td><td>9/40</td><td>0.02</td><td>11</td><td>1/10</td></tr>
-    <tr><td>3. Relevance check and live search (baseline)</td><td>6/40</td><td>0.06</td><td>36</td><td>0/10</td></tr>
+    <tr><td>3. Relevance check and live search</td><td>6/40</td><td>0.06</td><td>36</td><td>0/10</td></tr>
+    <tr><td>4. Same, timeout fault fixed, newer model (baseline)</td><td>3/40</td><td>-0.01</td><td>37</td><td>0/10</td></tr>
   </tbody></table>
-  <p>Five baseline ideas had a relevance-check timeout counted as missing evidence; the fault is fixed and the baseline is to be rerun. Run 2 scores higher, but much of its counted evidence was unrelated to the ideas, so it is not used. Baseline confusion matrix (rows human, columns system):</p>
-  <table class="numbers"><thead><tr><th></th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td>GO</td><td>1</td><td>1</td><td>0</td><td>17</td></tr><tr><td>PIVOT</td><td>0</td><td>0</td><td>0</td><td>8</td></tr><tr><td>NO-GO</td><td>0</td><td>0</td><td>2</td><td>8</td></tr><tr><td>INSUFF.</td><td>0</td><td>0</td><td>0</td><td>3</td></tr></tbody></table>
-  <p><strong>Tuning</strong> replayed the stored scores over 2,325 rule sets with 5-fold cross-validation. The best choice (T_go 60) gave the same held-out agreement as the current rules (15.0%, no false GO), so the rules stay unchanged and there is no separate after-tuning matrix. Thresholds cannot help while 36 of 40 ideas stop at the evidence gate: public developer forums and GitHub rarely discuss those problems.</p>
+  <p>Run 3 had a relevance-check timeout counted as missing evidence on five ideas; run 4 repeats it with the fault fixed, using gemini-3.5-flash-lite at its default temperature on a larger knowledge base, so runs 3 and 4 are not like-for-like. Run 2 scores higher, but much of its counted evidence was unrelated to the ideas, so it is not used. Baseline confusion matrix (rows human, columns system):</p>
+  <table class="numbers"><thead><tr><th></th><th>GO</th><th>PIVOT</th><th>NO-GO</th><th>INSUFF.</th></tr></thead><tbody><tr><td>GO</td><td>0</td><td>3</td><td>0</td><td>16</td></tr><tr><td>PIVOT</td><td>0</td><td>0</td><td>0</td><td>8</td></tr><tr><td>NO-GO</td><td>0</td><td>0</td><td>0</td><td>10</td></tr><tr><td>INSUFF.</td><td>0</td><td>0</td><td>0</td><td>3</td></tr></tbody></table>
+  <p><strong>Tuning</strong> replayed stored scores over 2,325 rule sets with 5-fold cross-validation. On run 3 it recommended keeping the rules. On run 4 it suggests T_go 60 (held-out 15.0% against 7.5%), a difference of three ideas, too small and unstable to act on, so the rules are unchanged and there is no after-tuning matrix. Thresholds cannot help while most ideas stop at the evidence gate: the sources rarely discuss those problems.</p>
 </article>
 
 <article>
@@ -163,13 +164,15 @@
   <p class="eyebrow">CS4032 · Working report</p>
   <h2>f. AgenticOps results</h2>
   <table><thead><tr><th>Capability</th><th>What was observed</th></tr></thead><tbody>
-    <tr><td>Tracing and budgets</td><td>Every step is recorded. In the baseline run, budgets were kept in 40/40 runs, expected tools were used in 40/40, and 88% of cited ids had been retrieved in the same run.</td></tr>
+    <tr><td>Tracing and budgets</td><td>Every step is recorded. In the baseline run, budgets were kept in 40/40 runs, expected tools were used in 40/40, and 93% of cited ids had been retrieved in the same run.</td></tr>
     <tr><td>Replay</td><td>Three recorded runs (GO, NO-GO, PIVOT), two with a live search, replayed with the same requests, decisions and verdict.</td></tr>
     <tr><td>Behaviour tests</td><td>Invalid scorer output, tool timeout, empty source and poisoned page pass in the test suite with no model or network.</td></tr>
     <tr><td>Fallback</td><td>With the model server stopped in the cluster, all 10 scores abstained rather than invent a value (no hosted model configured there).</td></tr>
-    <tr><td>Drift</td><td>After live ingestion: 8,173 cards, median age 39 days, share newer than 90 days: GitHub 78%, Hacker News 61%, YC 31%. Too few verdicts per window for a stability index.</td></tr>
+    <tr><td>Drift</td><td>Latest report: 9,650 cards, median age 38 days, share newer than 90 days: GitHub 77%, Hacker News 59%, YC 31%. Too few verdicts per window for a stability index.</td></tr>
+    <tr><td>Dashboard</td><td>The Operations page shows cost per verdict, latency per agent, cache hit rate, fallbacks, approvals and blocked injections (SS-15).</td></tr>
+    <tr><td>Live app run</td><td>In the local app: a PIVOT card, a challenge that removed an unsupported claim, a what-if change giving a new version, and an INSUFFICIENT EVIDENCE card (SS-10–13).</td></tr>
   </tbody></table>
-  <p class="status">Pending: dashboard screenshot and the evaluation job in the cluster.</p>
+  <p class="status">Not shown: the evaluation job in the cluster.</p>
 </article>
 
 <article>
@@ -179,12 +182,12 @@
   <table><thead><tr><th>Stage</th><th>Behavior</th><th>Observed evidence</th></tr></thead><tbody>
     <tr><td>PR checks</td><td>Python and UI checks, contract drift, strict manifests, separate image builds and Trivy scans.</td><td>Final A10 CI passed 1,898 Python tests, 16 delivery tests and all 14 source image build/scan jobs.</td></tr>
     <tr><td>Jenkins release</td><td>Trusted main checkout, commit-SHA image tags and scan gate, publication, scoped apply, TLS smoke and accepted release marker. If smoke fails, restore the prior workload definitions while retaining persistent volumes.</td><td>Final A10 SHA: local builds #5 and #6 succeeded and failed intentionally, respectively. The failed build skipped publication and deployment.</td></tr>
-    <tr><td>Test cluster</td><td>Label-checked namespace, default deny and DNS allowances, backend peer rules, Tool-only internet egress, TLS Ingress and Gateway CPU autoscaler.</td><td>304 overlay resources and 61 candidate release resources passed strict validation. Live policy enforcement, publish, rollout, rollback and scaling await a usable Calico host.</td></tr>
+    <tr><td>Test cluster</td><td>Label-checked namespace, default deny and DNS allowances, backend peer rules, Tool-only internet egress, TLS Ingress and Gateway CPU autoscaler.</td><td>304 overlay resources and 61 candidate release resources passed strict validation. On a local Calico cluster (2026-12-05): all deployments Ready, a bad rollout and undo, and the egress policy test (SS-5–7). The gateway autoscaler scaled to 4 replicas on start-up load. Publishing from Jenkins is not shown.</td></tr>
     <tr><td>Nightly evaluation</td><td>Only the accepted deployment revision is eligible. The Job compares a report with the approved baseline and distinguishes regression from missing prerequisites.</td><td>A10 preflight exited 2 before contacting a cluster. The Z10 Job, image source, resolved labels and real baseline are absent from the A10 checkout.</td></tr>
   </tbody></table>
-  <h3>How resource evidence will be measured</h3>
-  <p>The collection driver records per-container <code>kubectl top</code> output and HPA CPU metrics from the dedicated test cluster. Sample idle and repeatable workflow load, retain CPU and memory peaks, and compare the observed values with requests, limits, throttling, restarts and the load profile. Sample model-serving memory from a cold start so the model is included.</p>
-  <p>The checked-in requests and limits for Ahmad’s workloads retain their prior values. The separate <a href="https://github.com/Zain-Shykh/idea-validator/blob/a015d9cfe9290ea50148091a8f59610398b4c4a1/docs/evidence/resources.md">Z11 resource study</a> measured the real scorer on a stand-in workload. Its figures apply to that host and cannot establish integrated workload sizing. The executor had two CPUs and no current Kubernetes context. The documented Calico setup failed on available CPU, then exhausted Docker storage during a reduced attempt. Local integration, Jenkins rehearsals and rendered manifests provide separate evidence.</p>
+  <h3>How requests and limits were measured</h3>
+  <p><code>scripts/sample_resources.py</code> sampled <code>kubectl top</code> every 5 s around three sequential Validate runs with all real services on the local Calico cluster (2026-12-05; 270 samples per container; runs took 396–514 s, all INSUFFICIENT EVIDENCE). Rule: memory request at least p50 + 20 %, limit above the peak.</p>
+  <p>Changed from the measurements: the knowledge base was killed at 2 GiB (peak 2767 MiB) and timed out searches at 2 CPUs, so it now has 1280 MiB requested, 3 GiB and 3 CPUs limit; the tool layer 384 / 512 MiB; analyst and profile requests 160 and 144 MiB. The real services also exposed a missing writable <code>/tmp</code> in the tool layer, now fixed. Not measured: concurrent users and the Jobs. Full table: <code>docs/evidence/resources.md</code>.</p>
   <p class="source">Sources: <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/specs/A10-delivery-hardening.md">A10 acceptance record</a>, <a href="https://github.com/Zain-Shykh/idea-validator/actions/runs/46485881072">final A10 CI</a>, <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/specs/A9-ui.md">Calico attempt</a>.</p>
 </article>
 
@@ -192,18 +195,18 @@
   <p class="eyebrow">CS4032 · Working report</p>
   <h2>h. Limits and next steps</h2>
   <table><thead><tr><th>Open item</th><th>Acceptance dependency</th></tr></thead><tbody>
-    <tr><td>Cluster and resource evidence</td><td>Use an authorized dedicated Calico cluster with adequate disk and CPU. First verify A7 migration, trusted access and restart persistence. Then verify A8 TLS, cross-owner denial and SSE replay, followed by A10 live rollouts, policy, HPA and container measurements.</td></tr>
-    <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. Open: run the evaluation Job on a cluster with the whole system, and rerun the baseline (five ideas were affected by a relevance-check timeout, since fixed).</td></tr>
+    <tr><td>Cluster and resource evidence</td><td>Shown locally: pods, rollback and egress policy. Open: Jenkins publish to the cluster, TLS ingress with two accounts, a restart-persistence check, and measurements under concurrent load.</td></tr>
+    <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. The evaluation Job ran on the cluster with the whole system (2026-12-06, untuned base scorer, <code>gemini-3.1-flash-lite</code> for all aliases): agreement 0.15, κ 0.07, 35 of 40 INSUFFICIENT EVIDENCE, 0 GO on a human NO-GO, 2 failed runs. The gate failed it against the baseline (2 errors vs 0; evidence cited 0.895 vs 0.929). Open: nightly runs from Jenkins.</td></tr>
     <tr><td>Retrieval baseline</td><td>Obtain independent judgments, adjudicate the pooled relevance, and approve expected cards before activating the quality gate. The provisional comparison measures a fixed snapshot.</td></tr>
-    <tr><td>Submission assembly</td><td>Screenshots and the two-member merge-conflict exercise are still to come.</td></tr>
+    <tr><td>Submission assembly</td><td>The two-member merge-conflict exercise is still to come.</td></tr>
   </tbody></table>
   <h3>Zain's modules: limits and next steps</h3>
   <ul>
-    <li>Verdict quality is weak (6 of 40): the sources hold little complaint evidence about most ideas. Next: sources that cover their fields.</li>
+    <li>Verdict quality is weak (3 of 40 in the baseline): the sources hold little complaint evidence about most ideas, and one complaint search returned almost only GitHub cards, so the two-platform gate rarely passed. A fix (planned search words, one search per source, Stack Exchange) is built and tested on a separate branch but not fully measured, so it is not part of this submission.</li>
     <li>The tuned scorer loses to a constant guess and underrates risk. Next: person-checked training labels.</li>
     <li>CPU scoring takes about 32–35 s per dimension (tuned and base model).</li>
     <li>Labels and several drafts were AI-assisted; see the AI-usage log.</li>
-    <li>Not yet shown: all ten user scenarios on the cluster, and measured limits for services other than the scorer.</li>
+    <li>Not yet shown: all ten user scenarios on the cluster, and behaviour under concurrent load.</li>
   </ul>
   <p class="source">Companion records: <a href="https://github.com/Zain-Shykh/idea-validator">repository</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/23">Z10</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/25">Z11</a>.</p>
 </article>

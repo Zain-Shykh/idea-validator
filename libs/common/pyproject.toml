@@ -9,6 +9,7 @@ description = "Shared contracts and service helpers (the only code both tracks s
 requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.165.0",
+    "opentelemetry-api==1.45.3",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.3",
     "httpx==0.29.0",

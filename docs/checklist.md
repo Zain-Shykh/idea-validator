@@ -298,7 +298,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [x] | AO-1 | Tracing under one run id + replay command | Zain | Z3, Z7, Z10 | Z0 client; Z3 storage; Z7 M3 tracing; Z10 replay (`agentops.replay`, `test_replay.py`, `test_replay_edges.py`; Validate runs, D-022) |
 | [~] | AO-2 | Budgets (tokens, pages, steps, cost) in orchestrator and tool layer | Both | Z7, A2 | Z7 enforcement plus A2 page/step/token/cost reservations. Workflow and approval context remain a cross-owner follow-up. |
 | [~] | AO-3 | Prompt and rubric registry; verdict records versions | Zain | Z3 | Z3: registry + version check; versions on verdicts since Z2; Z10 gives the evaluation a version bump needs, not run yet |
-| [~] | AO-4 | Evaluation harness (agreement, confusion matrix, behaviour) as K8s Job + nightly Jenkins | Both | Z10, A10 | Z10: harness, behaviour checks, `k8s/base/eval-job.yaml`, `scripts/check_eval.sh` (`test_run_eval.py`, `test_check_eval.py`); not run in a cluster; nightly Jenkins is A10; Z11: eval Job ran in the cluster (no M2: exit 2; stand-in: fake report); no real result, Jenkins A10 |
+| [~] | AO-4 | Evaluation harness (agreement, confusion matrix, behaviour) as K8s Job + nightly Jenkins | Both | Z10, A10 | Z10: harness, behaviour checks, `k8s/base/eval-job.yaml`, `scripts/check_eval.sh` (`test_run_eval.py`, `test_check_eval.py`); not run in a cluster; nightly Jenkins is A10; Z11: eval Job ran in the cluster (no M2: exit 2; stand-in: fake report); no real result, Jenkins A10; 2026-12-06: eval Job ran on the full cluster, 40 ideas, gate exit 1 (`eval/results/eval-cluster-25d431d.json`); nightly Jenkins open |
 | [~] | AO-5 | Drift reports after each ingestion | Zain | Z10 | Z10: drift job and endpoint, tested on stand-in data; not yet run on a real ingestion; Z11: drift Job ran in the cluster on the stand-in only |
 | [~] | AO-6 | Dashboard (cost/verdict, latency/agent, cache hit, fallbacks, approvals, blocked injections) | Both | Z3, A9 | Z3: `/summary` and Prometheus metrics; dashboard page A9 |
 | [x] | AO-7 | Behaviour tests: invalid JSON, tool timeout, empty source, poisoned page | Zain | Z10 | `eval/behaviour/test_failures.py` (the four cases, sockets refused); cassettes hand-written except `scorer_base.jsonl`; CI wiring is A0 |
@@ -369,8 +369,8 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [~] | SUB-1 | Repo link with code, Dockerfiles, workflows, Jenkinsfile, k8s/, FT data/scripts, rubrics, eval sets, README | Both | Z12, A11 | A11 links repository and tracked report artifacts. Final integrated stack pending. |
-| [~] | SUB-2 | Report PDF ≤ 10 pages with sections a–h | Both | Z12, A11 | A11 working PDF verified at four pages. Zain sections and final assembly pending. |
-| [~] | SUB-3 | Screenshots SS-1..18 with captions | Both | Z11, A10 | A11 indexed locally available evidence. Required-check, live and Zain-owned captures pending. |
+| [~] | SUB-2 | Report PDF ≤ 10 pages with sections a–h | Both | Z12, A11 | report.pdf, sections a–h, within 10 pages; the cluster items listed in section h are open. |
+| [~] | SUB-3 | Screenshots SS-1..18 with captions | Both | Z11, A10 | captions.md: SS-1–18 present; some are rendered transcripts or tables, labelled as such. |
 | [x] | SUB-4 | AI-usage log + ≥ 3 ADRs | Both | all | AI usage log and six ADRs are tracked. |
 | [~] | SUB-5 | Signed contribution table matching git history | Both | Z12, A11 | A11 working Git/PR snapshot. Both signatures and member entries pending. |
 
