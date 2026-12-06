@@ -195,7 +195,7 @@
   <p class="eyebrow">CS4032 · Working report</p>
   <h2>h. Limits and next steps</h2>
   <table><thead><tr><th>Open item</th><th>Acceptance dependency</th></tr></thead><tbody>
-    <tr><td>Cluster and resource evidence</td><td>Shown locally: pods, rollback and egress policy. Open: TLS login with two accounts, a restart-persistence check, nightly Jenkins evaluation, and measurements under concurrent load.</td></tr>
+    <tr><td>Cluster and resource evidence</td><td>Shown locally: pods, rollback and egress policy. Shown on the cluster (2026-12-06): a TLS login with two accounts, each seeing only its own ideas, and a restart-persistence check (Postgres and Redis pods deleted, every row count and the user-id digest unchanged). Open: nightly Jenkins evaluation and measurements under concurrent load.</td></tr>
     <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. The evaluation Job ran on the cluster with the whole system (2026-12-06, untuned base scorer, <code>gemini-3.1-flash-lite</code> for all aliases): agreement 0.15, κ 0.07, 35 of 40 INSUFFICIENT EVIDENCE, 0 GO on a human NO-GO, 2 failed runs. The gate failed it against the baseline (2 errors vs 0; evidence cited 0.895 vs 0.929). Open: nightly runs from Jenkins.</td></tr>
     <tr><td>Retrieval baseline</td><td>Obtain independent judgments, adjudicate the pooled relevance, and approve expected cards before activating the quality gate. The provisional comparison measures a fixed snapshot.</td></tr>
     <tr><td>Submission assembly</td><td>The two-member merge-conflict exercise is still to come.</td></tr>
@@ -206,7 +206,7 @@
     <li>The tuned scorer loses to a constant guess and underrates risk. Next: person-checked training labels.</li>
     <li>CPU scoring takes about 32–35 s per dimension (tuned and base model).</li>
     <li>Labels and several drafts were AI-assisted; see the AI-usage log.</li>
-    <li>Not yet shown: all ten user scenarios on the cluster, and behaviour under concurrent load.</li>
+    <li>Shown on the cluster UI: U1, U2 (in History only), U3, U6–U10; U4 and U5 did not trigger. Not yet shown: behaviour under concurrent load. A Discover run with two ideas at once failed once when the knowledge base hit its CPU limit.</li>
   </ul>
   <p class="source">Companion records: <a href="https://github.com/Zain-Shykh/idea-validator">repository</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/23">Z10</a>, <a href="https://github.com/Zain-Shykh/idea-validator/pull/25">Z11</a>.</p>
 </article>

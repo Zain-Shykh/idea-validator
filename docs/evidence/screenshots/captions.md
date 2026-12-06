@@ -22,3 +22,27 @@ Save files in this folder as `SS-<n>-<slug>.png`. Each needs a **one-line captio
 | SS-16 | A drift report | Zain | [SS-16](SS-16-drift-report.png) | The drift report, rendered as a table from M13's drift API. Live: [raw drift report in a browser](SS-16-live-drift-raw.png) from `GET /drift/latest` (8,712 cards; verdict-mix drift needs at least 10 verdicts per window, so it is null). | [x] |
 | SS-17 | The retrieval result | Ahmad | [SS-17-a11-retrieval.png](SS-17-a11-retrieval.png) | Rendered summary of the frozen-corpus rerun of the provisional four-method A5 result. A real screen capture is pending. Live: [GitHub-rendered result](SS-17-live-retrieval.png). | [~] |
 | SS-18 | The fine-tuning comparison | Zain | [SS-18-z9-comparison.png](SS-18-z9-comparison.png) | Rendered table of the base, tuned and hosted comparison on 62 approved test rows. A real screen capture is pending. Live: [GitHub-rendered comparison](SS-18-live-comparison.png). | [~] |
+
+## Live UI walk-through on the cluster (2026-12-06)
+
+Real browser captures of the UI served by the minikube cluster (`kubectl port-forward svc/ui`), a throwaway test account, `gemini-3.1-flash-lite` for every alias, and the base scorer. They are extra evidence for the user requirements; they do not replace SS-1..18.
+
+| Req | Capture | What it shows |
+|-----|---------|---------------|
+| U1 | [U1-live-profile-saved.png](U1-live-profile-saved.png) | New account, profile saved ("Saved as version 1."). |
+| U2 | [U2-live-discovered-ideas.png](U2-live-discovered-ideas.png) | Ideas found by a Discover run, each with its verdict (one PIVOT; two still awaiting a verdict because that run failed under KB overload, see below). The ranked result screen was not captured: the page lost it on reload. |
+| U3 | [U3-live-agents-running.png](U3-live-agents-running.png) | A Validate run in progress: current agent, tool calls, spend, pages, tokens and steps. |
+| U6, U10 | [U6-live-verdict-card.png](U6-live-verdict-card.png) | Verdict card: INSUFFICIENT EVIDENCE, the missing platform, gates, six scores with evidence links. |
+| U7 | [proposals](U7-live-what-would-make-go.png), [PIVOT card](U7-live-pivot-version.png), [applied, version 2](U7-live-applied-version-2.png) | PIVOT 67/100 ("learning +1 -> GO"), three proposals, one applied, version 2 is GO 82.5/100, stable. |
+| U8 | [U8-live-challenge.png](U8-live-challenge.png) | Challenging "competition": the critic removed the claim because the cited evidence did not support it; the verdict was recomputed (version 2). |
+| U9 | [U9-live-history-compare.png](U9-live-history-compare.png) | History with versions (v1 initial, v2 challenge) and the six-dimension comparison of two ideas. |
+
+Not captured live: U4 (a deep search above its cap never occurred; the deep search ran within budget, 12 of 20 pages) and U5 (the intake agent asked no question for these ideas). Both stay covered by the unit and behaviour tests named in the checklist.
+
+Observed while capturing: the browser's live event stream stalled twice through the port-forward and had to be reloaded, the login expired after about an hour, a Discover run failed with `KB_UNAVAILABLE` while the KB was at its 3-CPU limit (two ideas validated at once plus the 15-minute recompute Job), and `match_niches` timed out once on a cold start. A retry with one idea completed.
+
+| Req | Capture | What it shows |
+|-----|---------|---------------|
+| K8S-2 | [K8S-2-live-restart-persistence.png](K8S-2-live-restart-persistence.png) | Rendered terminal transcript: the Postgres and Redis pods were deleted and restarted from their PVCs; row counts (51 users, 55 ideas, 57 versions, 50 verdicts, 60 runs), the digest of user ids and the 138 Redis keys are identical before and after. Postgres and Redis are Deployments with a PVC each, not StatefulSets. |
+| K8S-9, U1 | [K8S-9-live-tls-two-accounts.png](K8S-9-live-tls-two-accounts.png) | Rendered terminal transcript of curl through the TLS ingress (TLS 1.3, certificate verified against the self-signed cert, HTTP redirected with 308): a second account registers and logs in, a wrong password and a missing token give 401, each account lists only its own ideas (A 5, B 0), and B asking for A's idea gets 404. Done with curl because the browser cannot resolve `idea-validator.local` without a hosts entry. |
+
