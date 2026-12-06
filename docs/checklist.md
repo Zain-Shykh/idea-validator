@@ -39,7 +39,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [ ] | GEN-1 | Both commit, review each other's PRs, can explain whole system | Both | all | |
 | [ ] | GEN-2 | AI-usage log maintained | Both | all | |
 | [ ] | GEN-3 | Data only via official APIs / allowed pages; robots.txt; no private data | Ahmad | A2, A3 | |
-| [ ] | GEN-4 | No keys/passwords committed; .env.example names only | Both | all | |
+| [x] | GEN-4 | No keys/passwords committed; .env.example names only | Both | all 2026-12-06: `git ls-files` has no `.env`; a scan of tracked files for Gemini, GitHub and OpenAI key patterns found none; `.env.example` lists names only |
 | [ ] | GEN-5 | Uses GitHub, Actions, Jenkins, Docker, K8s, RAG, fine-tuning, AgenticOps | Both | all | |
 | [~] | GEN-6 | Whole system on Kubernetes, one container per module | Both | Z1, A1, A10 | Seven A1 deployments and services render with Z1. Full live S2 is pending. |
 | [x] | GEN-7 | Schemas defined once (Pydantic), validated in/out, schema files in repo | Zain | Z0 | `libs/common/src/common/contracts/`, `libs/common/schemas/`, `test_contracts.py`, `test_export.py`; each service validates with these from Z1 |
@@ -329,14 +329,14 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [~] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | `docs/setup.md` §12 names the three checks. Admin verification and enforcement pending. |
-| [ ] | GIT-2 | One issue per task, linked to PR | Both | all | |
-| [ ] | GIT-3 | Conventional commits | Both | all | |
+| [~] | GIT-2 | One issue per task, linked to PR | Both | all 2026-12-06: 19 issues, one per phase A0–A6 and Z0–Z11, linked from PRs. Missing: A7–A11, Z12, Z13. Z9–Z11 are still open although their PRs are merged |
+| [~] | GIT-3 | Conventional commits | Both | all 2026-12-06: 347 commits on main; 26 use `merge:`, `data(...)` or `wip(...)` instead of a standard type. The rest follow Conventional Commits |
 | [ ] | GIT-4 | Deliberate merge conflict resolved in a PR | Both | A10, Z11 | |
-| [ ] | GIT-5 | Repo layout per Guide §4.1 | Both | baseline | |
+| [x] | GIT-5 | Repo layout per Guide §4.1 | Both | baseline 2026-12-06: top level has `services/`, `libs/`, `jobs/`, `k8s/`, `ci/`, `eval/`, `docs/`, `config/`, `Jenkinsfile`, `docker-compose.yml` |
 | [~] | LOC-1 | Local K8s enforcing NetworkPolicy (minikube + Calico) | Ahmad | A0 | Dedicated Minikube/Calico commands in `docs/setup.md` §6. Live proof pending on a suitable host. |
 | [x] | LOC-2 | docker-compose.yml for dev | Ahmad | A0 | Root Compose validates. Six isolated integration tests and Postgres/Redis persistence passed. |
-| [ ] | LOC-3 | .env.example | Both | baseline | |
-| [ ] | LOC-4 | README starts the system with a short command list | Both | A10, Z12 | |
+| [x] | LOC-3 | .env.example | Both | baseline 2026-12-06: `.env.example` names only, grouped by service |
+| [~] | LOC-4 | README starts the system with a short command list | Both | A10, Z12 2026-12-06: README "Quick start" has the clone, Compose and Kubernetes commands. Not yet tested on a fresh copy (Ahmad) |
 | [~] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Fourteen Dockerfiles discovered. See A1 PR for the hosted build matrix. |
 | [~] | DOCK-2 | Multi-stage, non-root, pinned, .dockerignore | Both | Z1, A1 | All seven A1 Dockerfiles checked for pinned multi-stage images and non-root users. See A1 PR for builds. |
 | [~] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | Dev pins for the seven A1 images are in `k8s/overlays/dev/a1/`. Publication is pending. |
