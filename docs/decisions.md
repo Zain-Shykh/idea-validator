@@ -269,3 +269,4 @@ ID: `<PHASE>-<n>` (e.g. `Z2-3`), or `P-<n>` for process decisions outside a phas
 
 - 2026-12-06: Resource values set from a measured run with real services (`docs/evidence/resources.md`); idle services keep their CPU figures so start-up is not throttled. In the local cluster only, the `agent-cheap` alias was pointed at `gemini-3.1-flash-lite` because the checked-in alias returned a quota error.
 - 2026-12-06: Cluster evaluation ran with every model alias on `gemini-3.1-flash-lite` (cluster only), because `gemini-flash-latest` allows 20 free requests a day. Its numbers are not like-for-like with the baseline.
+- 2026-12-06: Live release used a self-signed certificate for `idea-validator.local`, trusted inside the Jenkins container, and images were also copied into the cluster with `minikube image load` so no package had to be made public. `analyst-recompute` memory limit raised to 1536Mi because the KB grew to 8,659 cards.

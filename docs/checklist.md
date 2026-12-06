@@ -347,9 +347,9 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [ ] | CI-4 | Retrieval quality gate | Ahmad | A5 | |
 | [~] | CI-5 | Docker build + image scan | Ahmad | A0 | Image discovery and workflow lint pass locally. See A0 PR for hosted results. |
 | [x] | CI-6 | K8s manifest validation | Ahmad | A0 | Strict kubeconform: 39 valid. Invalid Service fixture rejected. |
-| [ ] | JEN-1 | Jenkinsfile: checkout, build+tag SHA, push, deploy, smoke, nightly eval vs baseline | Ahmad | A10 | |
+| [ ] | JEN-1 | Jenkinsfile: checkout, build+tag SHA, push, deploy, smoke, nightly eval vs baseline | Ahmad | A10; 2026-12-06: live release build #2 passed (build, scan, push 15 images, deploy, TLS smoke): `docs/evidence/jenkins-release-417d2cb.log`; nightly evaluation stage not run in Jenkins |
 | [ ] | JEN-2 | Failure stops pipeline, nothing deployed | Ahmad | A10 | |
-| [~] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | Tooling image builds. Jenkins Secret file and live connectivity check pending on delivery host. |
+| [~] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | Tooling image builds. Jenkins Secret file and live connectivity check pending on delivery host.; 2026-12-06: ran in a container with the kubeconfig as a credential |
 | [~] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | `Jenkinsfile` declares pollSCM. Live poll evidence pending. |
 | [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Fourteen service Deployments and Services render. A1 overlay passed strict schema checks. Full S2 is pending. |
 | [~] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | Dev store PVCs render and pass schema. Live binding and restart proof pending. |
@@ -359,7 +359,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [~] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | A8 Gateway HPA renders and passes strict validation. Live scaling pending. |
 | [~] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | A0 default deny and A2 Tools-only HTTPS exception validated structurally. Live check pending. |
 | [ ] | K8S-8 | RollingUpdate maxUnavailable 0; rollback demonstrated | Ahmad | A10 | |
-| [~] | K8S-9 | Ingress single entry | Ahmad | A0 | A1 provides both backends and matching tiers. Compose checked the packaged UI proxy. The cluster Ingress check is pending. |
+| [~] | K8S-9 | Ingress single entry | Ahmad | A0 | A1 provides both backends and matching tiers. Compose checked the packaged UI proxy. The cluster Ingress check is pending.; 2026-12-06: TLS Ingress served the UI and API during the Jenkins smoke test |
 | [~] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | Context-checked scripts/netpol_test.sh added. Pending a dedicated Calico host. |
 | [~] | K8S-11 | Non-root, pinned image on every workload | Both | all | Z1: Zain's 7 (`test_packaging.py::test_manifest_workload_standards`); other workloads pending |
 | [~] | K8S-12 | Traces to stdout + trace volume; metrics; dashboard | Zain | Z3 | Z0 stdout JSON lines; Z3 PVC `traces`, metrics, `/summary`; dashboard page A9 |
