@@ -28,7 +28,7 @@ ROUTES: dict[str, dict[str, set[str]]] = {
         "post": {"/intake", "/ideate", "/gap-analyze", "/skeptic", "/concretize"},
         "get": set(),
     },
-    "validators": {"post": {"/score/{}"}, "get": set()},
+    "validators": {"post": {"/score/{}", "/search-plan"}, "get": set()},
     "scorer": {"post": {"/score"}, "get": set()},
     "verdict": {"post": {"/verdict", "/whatif"}, "get": {"/config"}},
     "critic": {"post": {"/check", "/rail/input", "/scan", "/policy/approval"}, "get": set()},

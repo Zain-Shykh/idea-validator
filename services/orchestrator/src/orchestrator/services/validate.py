@@ -32,6 +32,8 @@ from common.contracts.agents import (
     ScanResponse,
     ScorerRequest,
     ScorerResponse,
+    SearchPlan,
+    SearchPlanRequest,
     SkepticRequest,
     SkepticResponse,
 )
@@ -383,6 +385,9 @@ async def deep_search(r: ValidateContext) -> Step | None:
     cp = r.cp
     if cp.deep_search == "approved":
         pages = cp.deep_search_pages
+        idea = _agent_idea(r)
+        # planned before the search is marked as bought: a crash here loses nothing
+        plan = await _search_plan(r, idea)
         # tokens or cost may be used up although the search itself was within budget
         await r.spend_steps(1)
         if cp.parent_run_id is not None and pages > r.remaining().max_pages:
@@ -393,13 +398,13 @@ async def deep_search(r: ValidateContext) -> Step | None:
         r.add_spend(pages=pages)
         # stored before the call: after a crash the search is not bought a second time
         await r.save()
-        idea = _agent_idea(r)
         sources = [s.strip() for s in r.deps.settings.scout_sources.split(",") if s.strip()]
         try:
             reply: ScoutResponse = await r.call(
                 "scouts", "/scout", tool="deep_search", agent="scouts", retry=False,
                 body=ScoutRequest(
-                    queries=_search_terms(idea), sources=sources,
+                    queries=plan.queries or _search_terms(idea), sources=sources,
+                    sites=plan.sites, complaints_only=True,
                     page_budget=pages, run_id=r.run_id,
                 ),
                 response_model=ScoutResponse,
@@ -417,6 +422,20 @@ async def deep_search(r: ValidateContext) -> Step | None:
     # the search may have added cards
     cp.kb_version = await _kb_version(r)
     return Step.EVIDENCE
+
+
+async def _search_plan(r: ValidateContext, idea: IdeaInput) -> SearchPlan:
+    """Search words the way people with the problem write them; empty when M9 cannot say."""
+    try:
+        plan: SearchPlan = await r.call(
+            "validators", "/search-plan", tool="search_plan", agent="validators", retry=False,
+            body=SearchPlanRequest(run_id=r.run_id, idea=idea),
+            response_model=SearchPlan,
+            summary=lambda x: {"queries": len(x.queries), "sites": x.sites},
+        )  # fmt: skip
+    except ServiceError:
+        return SearchPlan()
+    return plan
 
 
 # --- FEATURES and SCORING ----------------------------------------------------------------------

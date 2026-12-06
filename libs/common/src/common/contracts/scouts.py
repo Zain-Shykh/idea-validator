@@ -10,6 +10,8 @@ class ScoutRequest(ContractModel):
     sources: list[NonEmptyStr] = Field(min_length=1)
     page_budget: int = Field(ge=1)
     run_id: NonEmptyStr
+    complaints_only: bool = False  # skip repository and product-post searches
+    sites: list[NonEmptyStr] = Field(default_factory=list)  # Stack Exchange sites
 
 
 class ScoutResponse(ContractModel):

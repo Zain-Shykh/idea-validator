@@ -31,3 +31,11 @@ async def test_a_failed_check_is_a_failure_not_missing_evidence() -> None:
     (score,) = response.scores
     assert score.reason.startswith("scoring failed: relevance") and score.score is None
     assert response.gate_inputs.n_sources is None
+
+
+async def test_complaints_are_searched_site_by_site() -> None:
+    """One site's many posts must not push the other sites out of the results (VE-4a)."""
+    built = engine()
+    await built.retrieve(body(), "flashcards lecture slides", complaints_only=True)
+    asked = [q.filters.sources for q in built.kb.queries]  # type: ignore[attr-defined]
+    assert asked == [["hackernews"], ["github"], ["stackexchange"]]
