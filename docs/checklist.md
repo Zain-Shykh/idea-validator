@@ -214,7 +214,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [~] | M14-1 | Protected main + PRs | Ahmad | A0 | Branch reports protected. Admin confirmation of the required checks and review settings is pending. |
+| [~] | M14-1 | Protected main + PRs | Ahmad | A0 | Branch reports protected. Admin confirmation of the required checks and review settings is pending.; 2026-12-06: see GIT-1; required checks set by API on 2026-12-06 |
 | [~] | M14-2 | GitHub Actions on every PR | Ahmad | A0 | `.github/workflows/pr-checks.yml` passes actionlint. Hosted run evidence is tracked in the A0 PR. |
 | [~] | M14-3 | Jenkins for delivery | Ahmad | A0, A10 | `ci/jenkins/Dockerfile` builds. The polling skeleton is in `Jenkinsfile`. Live delivery awaits Jenkins setup and A10. |
 | [~] | M14-4 | One Docker image per module | Both | Z1, A1 | A1 adds seven separate source images. Discovery now lists 14. See A1 PR for hosted builds. |
@@ -328,7 +328,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
-| [~] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | `docs/setup.md` §12 names the three checks. Admin verification and enforcement pending. |
+| [~] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | `docs/setup.md` §12 names the three checks. Admin verification and enforcement pending.; 2026-12-06: main requires a pull request with 1 approving review, resolved conversations, no force pushes, and five status checks (Python checks, UI checks, Platform manifests, Image build and scan, Retrieval quality gate). Before this date no status checks were required. Admins are not enforced, so the owner can merge with --admin |
 | [~] | GIT-2 | One issue per task, linked to PR | Both | all 2026-12-06: 19 issues, one per phase A0–A6 and Z0–Z11, linked from PRs. Missing: A7–A11, Z12, Z13. Z9–Z11 are still open although their PRs are merged |
 | [~] | GIT-3 | Conventional commits | Both | all 2026-12-06: 347 commits on main; 26 use `merge:`, `data(...)` or `wip(...)` instead of a standard type. The rest follow Conventional Commits |
 | [ ] | GIT-4 | Deliberate merge conflict resolved in a PR | Both | A10, Z11 | |
