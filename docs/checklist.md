@@ -134,7 +134,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [x] | M6-3 | Filters by date, source, niche | Ahmad | A4 | Combined date/source/niche filter tested against pgvector. |
 | [x] | M6-4 | Card ids for citations | Ahmad | A4 | Stable card and chunk IDs verified on seed and replay. |
 | [x] | M6-5 | Freshness and coverage tracking | Ahmad | A4 | Source and niche counts, known-date freshness, actual last ingestion and index version. |
-| [ ] | M6-6 | Retrieval quality on ≥ 20 hand-written queries | Ahmad | A5 2026-12-06: gate job in `pr-checks.yml` with provisional baseline `eval/retrieval/baseline.json` (AI-judged, not human); status left for Ahmad |
+| [x] | M6-6 | Retrieval quality on ≥ 20 hand-written queries | Ahmad | A5 2026-12-06: gate job in `pr-checks.yml` with baseline `eval/retrieval/baseline.json` (judged by ChatGPT, reviewed by Zain; not judged independently by two people) |
 | [x] | M6-7 | POST /search | Ahmad | A4 | Typed real M3 search client and 0–1 similarity. |
 | [x] | M6i-1 | Dedupe, chunk, embed, index | Ahmad | A4 | 1,648 unique cards and 2,296 real embedded chunks. |
 | [x] | M6i-2 | Repeatable without duplicates | Ahmad | A4 | Transactional replay/conflict tests and zero growth on snapshot repeat seed. |
@@ -311,7 +311,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [~] | EVAL-2 | Confusion matrix vs human verdicts | Zain | Z10 | Z10: matrix, κ and false GO computed by `run_eval.py` (`test_eval_metrics.py`); 2026-12-04: three runs; baseline matrix, κ 0.06, 5 of 40 ideas affected by a relevance timeout |
 | [~] | EVAL-3 | Tuning; false GO on human NO-GO reported separately | Zain | Z10 | Z10: `tune.py` (`test_tune.py`); 2026-12-04: `tune-1126849.md`, recommendation keep |
 | [ ] | EVAL-4 | Final values in ConfigMap; before/after matrices; no overfitting | Zain | Z10 | |
-| [ ] | EVAL-5 | Retrieval metrics on ≥ 20 queries + baseline gate | Ahmad | A5 2026-12-06: gate job in `pr-checks.yml` with provisional baseline `eval/retrieval/baseline.json` (AI-judged, not human); status left for Ahmad |
+| [x] | EVAL-5 | Retrieval metrics on ≥ 20 queries + baseline gate | Ahmad | A5 2026-12-06: gate job in `pr-checks.yml` with baseline `eval/retrieval/baseline.json` (judged by ChatGPT, reviewed by Zain; not judged independently by two people) |
 
 ## Data collection and ethics
 
@@ -329,7 +329,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [~] | GIT-1 | Protected main: PR only, required checks, 1 review | Ahmad | A0 | `docs/setup.md` §12 names the three checks. Admin verification and enforcement pending.; 2026-12-06: main requires a pull request with 1 approving review, resolved conversations, no force pushes, and five status checks (Python checks, UI checks, Platform manifests, Image build and scan, Retrieval quality gate). Before this date no status checks were required. Admins are not enforced, so the owner can merge with --admin |
-| [~] | GIT-2 | One issue per task, linked to PR | Both | all 2026-12-06: 19 issues, one per phase A0–A6 and Z0–Z11, linked from PRs. Missing: A7–A11, Z12, Z13. Z9–Z11 are still open although their PRs are merged |
+| [~] | GIT-2 | One issue per task, linked to PR | Both | all 2026-12-06: 19 issues, one per phase A0–A6 and Z0–Z11, linked from PRs. Missing: A7–A11, Z12, Z13. Z9–Z11 are still open although their PRs are merged; 2026-12-06 (later): issues #64 to #69 added for A7 to A10 (closed, linked to PRs #41 to #45), A11 and Z12 (open). Z13 was not done, so it has no issue |
 | [~] | GIT-3 | Conventional commits | Both | all 2026-12-06: 347 commits on main; 26 use `merge:`, `data(...)` or `wip(...)` instead of a standard type. The rest follow Conventional Commits |
 | [x] | GIT-4 | Deliberate merge conflict resolved in a PR | Both | A10, Z11 | 2026-12-06: PRs #58 and #59 edited the same sentence in docs/decisions.md; #58 merged first, #59 showed CONFLICTING, and the conflict was resolved in the branch and merged (SS-2). Both branches were created by Zain; Ahmad did not take part |
 | [x] | GIT-5 | Repo layout per Guide §4.1 | Both | baseline 2026-12-06: top level has `services/`, `libs/`, `jobs/`, `k8s/`, `ci/`, `eval/`, `docs/`, `config/`, `Jenkinsfile`, `docker-compose.yml` |
@@ -344,7 +344,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [~] | CI-1 | Lint + type checks | Ahmad | A0 | Ruff and mypy pass locally. GitHub enforcement is pending. |
 | [x] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | Default pytest: 1,801 passed locally. Enforcement tracked under GIT-1. |
 | [x] | CI-3 | UI component tests | Ahmad | A9 | A9 UI component, runtime config and build checks. |
-| [ ] | CI-4 | Retrieval quality gate | Ahmad | A5 2026-12-06: gate job in `pr-checks.yml` with provisional baseline `eval/retrieval/baseline.json` (AI-judged, not human); status left for Ahmad |
+| [x] | CI-4 | Retrieval quality gate | Ahmad | A5 2026-12-06: gate job in `pr-checks.yml` with baseline `eval/retrieval/baseline.json` (judged by ChatGPT, reviewed by Zain; not judged independently by two people) |
 | [~] | CI-5 | Docker build + image scan | Ahmad | A0 | Image discovery and workflow lint pass locally. See A0 PR for hosted results. |
 | [x] | CI-6 | K8s manifest validation | Ahmad | A0 | Strict kubeconform: 39 valid. Invalid Service fixture rejected. |
 | [ ] | JEN-1 | Jenkinsfile: checkout, build+tag SHA, push, deploy, smoke, nightly eval vs baseline | Ahmad | A10; 2026-12-06: live release build #2 passed (build, scan, push 15 images, deploy, TLS smoke): `docs/evidence/jenkins-release-417d2cb.log`; nightly evaluation stage not run in Jenkins |
@@ -383,7 +383,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [x] | AVOID-3 | Model never decides/adjusts verdict | Zain | Z2, Z7 | Z2; Z7: `test_verdict_guard.py` |
 | [x] | AVOID-4 | No score/claim without evidence id; competitors from KB only | Zain | Z5 | Z8: ids M8 was not shown or M6 does not have are removed (`test_agents.py`, `test_discover.py`) |
 | [x] | AVOID-5 | No model/scout calls from browser; no localhost in images | Both | A9, all | 2026-12-06: The UI calls only the Gateway through relative paths (`services/ui/src/api.ts`); the only 127.0.0.1 in Dockerfiles is each container's own HEALTHCHECK; `test_package_has_no_localhost` guards the code. |
-| [ ] | AVOID-6 | Retrieval tested by metrics; chunks keep card id | Ahmad | A4, A5 2026-12-06: gate job in `pr-checks.yml` with provisional baseline `eval/retrieval/baseline.json` (AI-judged, not human); status left for Ahmad |
+| [x] | AVOID-6 | Retrieval tested by metrics; chunks keep card id | Ahmad | A4, A5 2026-12-06: gate job in `pr-checks.yml` with baseline `eval/retrieval/baseline.json` (judged by ChatGPT, reviewed by Zain; not judged independently by two people) |
 | [x] | AVOID-7 | No renamed copies; ideas respect hours | Zain | Z8 | `services/orchestrator/tests/unit/test_discover.py` (renamed copy, hours) |
 | [~] | AVOID-8 | Thin end-to-end on K8s early (walking skeleton) | Both | Z1, A0, A1 | A1 Compose smoke reached real M3/M11 and returned a schema-valid card. Full Calico S2 is pending. |
 
