@@ -41,3 +41,8 @@ Not captured live: U4 (a deep search above its cap never occurred; the deep sear
 
 Observed while capturing: the browser's live event stream stalled twice through the port-forward and had to be reloaded, the login expired after about an hour, a Discover run failed with `KB_UNAVAILABLE` while the KB was at its 3-CPU limit (two ideas validated at once plus the 15-minute recompute Job), and `match_niches` timed out once on a cold start. A retry with one idea completed.
 
+| Req | Capture | What it shows |
+|-----|---------|---------------|
+| K8S-2 | [K8S-2-live-restart-persistence.png](K8S-2-live-restart-persistence.png) | Rendered terminal transcript: the Postgres and Redis pods were deleted and restarted from their PVCs; row counts (51 users, 55 ideas, 57 versions, 50 verdicts, 60 runs), the digest of user ids and the 138 Redis keys are identical before and after. Postgres and Redis are Deployments with a PVC each, not StatefulSets. |
+| K8S-9, U1 | [K8S-9-live-tls-two-accounts.png](K8S-9-live-tls-two-accounts.png) | Rendered terminal transcript of curl through the TLS ingress (TLS 1.3, certificate verified against the self-signed cert, HTTP redirected with 308): a second account registers and logs in, a wrong password and a missing token give 401, each account lists only its own ideas (A 5, B 0), and B asking for A's idea gets 404. Done with curl because the browser cannot resolve `idea-validator.local` without a hosts entry. |
+
