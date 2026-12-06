@@ -71,3 +71,4 @@
 | 2026-12-06 | Zain | Claude Code (Sonnet 5.5) | Audited and updated 19 checklist rows from cluster facts; ran scripts/netpol_test.sh | docs/checklist.md, docs/evidence/netpol-test-20261206.txt | Reviewed by Zain |
 | 2026-12-06 | Zain | Claude Code (Sonnet 5.5) | Reworded the retrieval baseline (ChatGPT judgments reviewed by Zain), ticked the four gate rows, created issues #64 to #69, reviewed the merge-conflict PRs | docs/checklist.md, eval/retrieval/README.md, report | Reviewed by Zain |
 | 2026-12-06 | Zain | Claude Code (Sonnet 5.5) | Refreshed the contribution table counts from GitHub and git log; added Ahmad's merged-PR screenshot | docs/contribution.md, docs/checklist.md | Reviewed by Zain |
+| 2026-12-06 | Zain | Claude Code (Sonnet 5.5) | Report pass: branch protection, public images, retrieval baseline, nightly stage and conflict exercise statements corrected; PDF rebuilt (10 pages) | docs/report/report.html, report.pdf | Reviewed by Zain |

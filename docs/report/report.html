@@ -136,7 +136,7 @@
     <tr><td>Reciprocal rank fusion</td><td>0.5044</td><td>0.5837</td><td>0.6209</td><td>0.5547</td></tr>
     <tr><td>Fusion with MiniLM</td><td>0.7036</td><td>0.9345</td><td>0.6479</td><td>0.7114</td></tr>
   </tbody></table>
-  <p>Keyword search produced no hits for 23 of 24 queries under the production parser. MiniLM improved the pooled ranking metrics. Zero-positive pools still leave open whether relevant cards exist outside their candidates. Independent judgments and adjudication are required before treating these numbers as a baseline.</p>
+  <p>Keyword search produced no hits for 23 of 24 queries under the production parser. MiniLM improved the pooled ranking metrics. Zero-positive pools still leave open whether relevant cards exist outside their candidates. The judgments are ChatGPT's, reviewed by Zain, not independent; the numbers are a baseline for the CI gate, not a measure of ground truth.</p>
   <h3>Discover evidence</h3>
   <p>The seeded analyst measured 35 niches and 75 gap records across eight niches. The documented no-match workflow ended without generated ideas. This shows how Discover behaves when the requested niche has no usable gap evidence.</p>
   <p class="source">Sources: <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/specs/A4-knowledge-base.md">A4 corpus and seed</a>, <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/eval/retrieval/results/README.md">A5 retrieval data</a>, <a href="https://github.com/Zain-Shykh/idea-validator/blob/56f7247/docs/evidence/a6-seed-smoke.json">A6 seeded observations</a>.</p>
@@ -172,18 +172,18 @@
     <tr><td>Dashboard</td><td>The Operations page shows cost per verdict, latency per agent, cache hit rate, fallbacks, approvals and blocked injections (SS-15).</td></tr>
     <tr><td>Live app run</td><td>In the local app: a PIVOT card, a challenge that removed an unsupported claim, a what-if change giving a new version, and an INSUFFICIENT EVIDENCE card (SS-10–13).</td></tr>
   </tbody></table>
-  <p class="status">Not shown: the evaluation job in the cluster.</p>
+  <p class="status">The evaluation Job ran once on the cluster with the whole system (section h).</p>
 </article>
 
 <article>
   <p class="eyebrow">CS4032 · Working report</p>
   <h2>g. Delivery and Kubernetes</h2>
-  <p>The verified submission stack has separate A7 Profile, A8 Gateway, A9 UI and A10 delivery drafts. GitHub reports <code>main</code> as protected. The integration token could not read the detailed protection settings.</p>
+  <p>The verified submission stack has separate A7 Profile, A8 Gateway, A9 UI and A10 delivery drafts. <code>main</code> is protected: pull requests only, one review, and five required checks (Python, UI, manifests, image build and scan, retrieval gate). All 16 images on GHCR are public, and the dev overlay serves the tuned scorer scorer-lora@v1 by default.</p>
   <table><thead><tr><th>Stage</th><th>Behavior</th><th>Observed evidence</th></tr></thead><tbody>
     <tr><td>PR checks</td><td>Python and UI checks, contract drift, strict manifests, separate image builds and Trivy scans.</td><td>Final A10 CI passed 1,898 Python tests, 16 delivery tests and all 14 source image build/scan jobs.</td></tr>
     <tr><td>Jenkins release</td><td>Trusted main checkout, commit-SHA image tags and scan gate, publication, scoped apply, TLS smoke and accepted release marker. If smoke fails, restore the prior workload definitions while retaining persistent volumes.</td><td>Final A10 SHA: local builds #5 and #6 succeeded and failed intentionally. Live release on 2026-12-06 (SHA 417d2cb, local Jenkins, build #2): built, scanned and pushed 15 images to GHCR, deployed to the Calico cluster over TLS, smoke test passed, release marker recorded (<code>docs/evidence/jenkins-release-417d2cb.log</code>). Build #1 failed in the deploy stage because the job parameters did not exist yet.</td></tr>
     <tr><td>Test cluster</td><td>Label-checked namespace, default deny and DNS allowances, backend peer rules, Tool-only internet egress, TLS Ingress and Gateway CPU autoscaler.</td><td>304 overlay resources and 61 candidate release resources passed strict validation. On a local Calico cluster (2026-12-05): all deployments Ready, a bad rollout and undo, and the egress policy test (SS-5–7). The gateway autoscaler scaled to 4 replicas on start-up load. The Jenkins release deployed the same revision behind a TLS ingress.</td></tr>
-    <tr><td>Nightly evaluation</td><td>Only the accepted deployment revision is eligible. The Job compares a report with the approved baseline and distinguishes regression from missing prerequisites.</td><td>A10 preflight exited 2 before contacting a cluster. The Z10 Job, image source, resolved labels and real baseline are absent from the A10 checkout.</td></tr>
+    <tr><td>Nightly evaluation</td><td>Only the accepted deployment revision is eligible. The Job compares a report with the approved baseline and distinguishes regression from missing prerequisites.</td><td>The stage runs only from the Jenkins timer, which has not fired. The Z10 Job, image, resolved labels and real baseline are now in the repository, and the Job ran on the cluster (section h).</td></tr>
   </tbody></table>
   <h3>How requests and limits were measured</h3>
   <p><code>scripts/sample_resources.py</code> sampled <code>kubectl top</code> every 5 s around three sequential Validate runs with all real services on the local Calico cluster (2026-12-05; 270 samples per container; runs took 396–514 s, all INSUFFICIENT EVIDENCE). Rule: memory request at least p50 + 20 %, limit above the peak.</p>
@@ -198,7 +198,7 @@
     <tr><td>Cluster and resource evidence</td><td>Shown locally: pods, rollback and egress policy. Shown on the cluster (2026-12-06): a TLS login with two accounts, each seeing only its own ideas, and a restart-persistence check (Postgres and Redis pods deleted, every row count and the user-id digest unchanged). Open: the nightly Jenkins evaluation has its stage in the Jenkinsfile but has not run on the timer.</td></tr>
     <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. The evaluation Job ran on the cluster with the whole system (2026-12-06, untuned base scorer at that time, <code>gemini-3.1-flash-lite</code> for all aliases; the cluster has since been switched to the tuned scorer and has not been re-evaluated): agreement 0.15, κ 0.07, 35 of 40 INSUFFICIENT EVIDENCE, 0 GO on a human NO-GO, 2 failed runs. The gate failed it against the baseline (2 errors vs 0; evidence cited 0.895 vs 0.929). Open: nightly runs from Jenkins.</td></tr>
     <tr><td>Retrieval baseline</td><td>The quality gate is active in CI. Its baseline is ChatGPT's judgments reviewed by Zain; independent judging by two people was not done. The comparison measures a fixed snapshot.</td></tr>
-    <tr><td>Submission assembly</td><td>The two-member merge-conflict exercise is still to come.</td></tr>
+    <tr><td>Submission assembly</td><td>Done: the merge-conflict exercise with both members (PRs #61 and #63; screenshots in the captions). Still to do: the final PDF check and the repository link.</td></tr>
   </tbody></table>
   <h3>Zain's modules: limits and next steps</h3>
   <ul>
