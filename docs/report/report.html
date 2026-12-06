@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Idea Validator | CS4032 working report</title>
+<title>Idea Validator | CS4032 project report</title>
 <style>
   @page { size: A4; margin: 17mm 17mm 16mm; }
   * { box-sizing: border-box; }
@@ -32,10 +32,10 @@
 </style>
 <body>
 <article>
-  <p class="eyebrow">CS4032 · Working report · A11 contribution</p>
+  <p class="eyebrow">CS4032 · Project report</p>
   <h1>Idea Validator</h1>
-  <p class="status">Screenshots with captions are in docs/evidence/screenshots. Items not shown are listed in section h.</p>
-    <p class="eyebrow">CS4032 · Working report</p>
+  <p class="status">Screenshots with one-line captions follow the report, on pages 11 to 18. Items not shown are listed in section h.</p>
+    <p class="eyebrow">CS4032 · Project report</p>
   <h2>a. Summary and changes from the architecture</h2>
   <p>The product helps a student choose a project. <strong>Discover</strong> turns a profile into ranked ideas built on gaps in public data. <strong>Validate</strong> returns GO, PIVOT, NO-GO or INSUFFICIENT EVIDENCE with cited evidence, what would make it GO, and a stability flag. Language models score dimensions and criticise claims; only a plain-code engine decides the verdict.</p>
   <p>Baseline choices that differ from the course's reference design:</p>
@@ -95,7 +95,7 @@
 </article>
 
 <article>
-  <p class="eyebrow">CS4032 · Working report</p>
+  <p class="eyebrow">CS4032 · Project report</p>
   <h2>c. Verdict design</h2>
   <p>Gates run first: <strong>evidence</strong> (at least 3 independent sources on 2 platforms), feasibility (effort within available hours, margin 0.8), blocking risk, and duplicate product. Then a weighted score out of 100, with T_go = 70, T_no = 50 and a floor of 1.5 on every dimension except learning. Accepted objections lower a score by 0.5 (at most 1.0). A result that flips under ±20% weight or ±1 score changes is marked BORDERLINE.</p>
   <table class="numbers"><thead><tr><th>Goal</th><th>Demand</th><th>Competition</th><th>Different.</th><th>Feasibility</th><th>Risk</th><th>Learning</th></tr></thead><tbody>
@@ -118,7 +118,7 @@
 </article>
 
 <article>
-  <p class="eyebrow">CS4032 · Working report</p>
+  <p class="eyebrow">CS4032 · Project report</p>
   <h2>d. Knowledge base</h2>
   <p>Scouts collect public records through Tools. Ingestion normalizes canonical URLs and source IDs, groups duplicates, and stores provenance. The pinned pgvector snapshot uses a distinct card identifier for each product and stable citation IDs for its chunks.</p>
   <table class="numbers"><thead><tr><th>Public source</th><th>Stored raw items</th><th>Searchable cards</th><th>Chunks</th></tr></thead><tbody>
@@ -143,7 +143,7 @@
 </article>
 
 <article>
-  <p class="eyebrow">CS4032 · Working report</p>
+  <p class="eyebrow">CS4032 · Project report</p>
   <h2>e. Fine-tuning</h2>
   <p>402 examples from 91 knowledge-base cards, split by idea (293 train, 38 validation, test rows below). Labels were drafted by a hosted Gemini model; training labels were not checked by a person. Qwen2.5-1.5B-Instruct, QLoRA (r 16, α 32, dropout 0.05, learning rate 2e-4, 2 epochs, effective batch 8) on a free Colab T4; three epochs overfit. Validation loss fell from 1.13 to 0.85. Merged and quantised to GGUF Q4_K_M, served by llama.cpp.</p>
   <p>62 test rows with AI-proposed labels that both members approved (29 corrected by the checker). This is not independent labelling.</p>
@@ -161,7 +161,7 @@
 </article>
 
 <article>
-  <p class="eyebrow">CS4032 · Working report</p>
+  <p class="eyebrow">CS4032 · Project report</p>
   <h2>f. AgenticOps results</h2>
   <table><thead><tr><th>Capability</th><th>What was observed</th></tr></thead><tbody>
     <tr><td>Tracing and budgets</td><td>Every step is recorded. In the baseline run, budgets were kept in 40/40 runs, expected tools were used in 40/40, and 93% of cited ids had been retrieved in the same run.</td></tr>
@@ -176,7 +176,7 @@
 </article>
 
 <article>
-  <p class="eyebrow">CS4032 · Working report</p>
+  <p class="eyebrow">CS4032 · Project report</p>
   <h2>g. Delivery and Kubernetes</h2>
   <p>The verified submission stack has separate A7 Profile, A8 Gateway, A9 UI and A10 delivery drafts. <code>main</code> is protected: pull requests only, one review, and five required checks (Python, UI, manifests, image build and scan, retrieval gate). All 16 images on GHCR are public, and the dev overlay serves the tuned scorer scorer-lora@v1 by default.</p>
   <table><thead><tr><th>Stage</th><th>Behavior</th><th>Observed evidence</th></tr></thead><tbody>
@@ -192,7 +192,7 @@
 </article>
 
 <article>
-  <p class="eyebrow">CS4032 · Working report</p>
+  <p class="eyebrow">CS4032 · Project report</p>
   <h2>h. Limits and next steps</h2>
   <table><thead><tr><th>Open item</th><th>Acceptance dependency</th></tr></thead><tbody>
     <tr><td>Cluster and resource evidence</td><td>Shown locally: pods, rollback and egress policy. Shown on the cluster (2026-12-06): a TLS login with two accounts, each seeing only its own ideas, and a restart-persistence check (Postgres and Redis pods deleted, every row count and the user-id digest unchanged). Open: the nightly Jenkins evaluation has its stage in the Jenkinsfile but has not run on the timer.</td></tr>
