@@ -87,8 +87,8 @@ or MRR fell by more than 0.02; invalid or empty reports exit 2. `--lenient` igno
 cards that are no longer pooled and counts newly pooled, unlabelled cards as not relevant, so a
 retrieval change can be scored without a new judging round.
 
-**The baseline is provisional.** It comes from ChatGPT's blinded judgments, not from people.
-When Ahmad and Zain have judged and adjudicated the sheet, score that file with
+**The baseline is ChatGPT's blinded judgments, reviewed by Zain.** It was not judged independently
+by two people. If Ahmad and Zain judge and adjudicate the sheet, score that file with
 `score --lenient`, replace `baseline.json` and `chatgpt-labels.csv` in the same PR, and update
 this paragraph. Run the job's commands locally with `KB_DATABASE_URL`, `KB_MODEL_DIR` and
 `PYTHONPATH=services/kb/src` set as in the workflow.

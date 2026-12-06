@@ -129,7 +129,7 @@
   </tbody></table>
   <p>Snapshot <code>cards-20261129.jsonl.gz</code> restored index <code>kb-61</code> on a fresh disposable PostgreSQL database. A repeated seed added zero cards. The exported data audit removed contact-bearing records.</p>
   <h3>Retrieval comparison</h3>
-  <p>All four variants use the same frozen corpus and candidate pools. Pool-relative recall, MRR and nDCG were calculated after resolving chunks to cards. ChatGPT judged 365 blinded query–card pairs across 24 queries. Only 12 pools contained judged positives. The results are provisional and the required quality gate remains inactive.</p>
+  <p>All four variants use the same frozen corpus and candidate pools. Pool-relative recall, MRR and nDCG were calculated after resolving chunks to cards. ChatGPT judged 365 blinded query–card pairs across 24 queries. Only 12 pools contained judged positives. Zain reviewed the judgments. The baseline is therefore not from two independent judges, but the quality gate is active in CI with it.</p>
   <table class="numbers"><thead><tr><th>Method</th><th>Recall@5</th><th>Recall@10</th><th>MRR</th><th>nDCG@10</th></tr></thead><tbody>
     <tr><td>Keyword</td><td>0.0500</td><td>0.0833</td><td>0.0833</td><td>0.0717</td></tr>
     <tr><td>Vector</td><td>0.4544</td><td>0.5671</td><td>0.5931</td><td>0.5300</td></tr>
@@ -197,7 +197,7 @@
   <table><thead><tr><th>Open item</th><th>Acceptance dependency</th></tr></thead><tbody>
     <tr><td>Cluster and resource evidence</td><td>Shown locally: pods, rollback and egress policy. Shown on the cluster (2026-12-06): a TLS login with two accounts, each seeing only its own ideas, and a restart-persistence check (Postgres and Redis pods deleted, every row count and the user-id digest unchanged). Open: the nightly Jenkins evaluation has its stage in the Jenkinsfile but has not run on the timer.</td></tr>
     <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. The evaluation Job ran on the cluster with the whole system (2026-12-06, untuned base scorer at that time, <code>gemini-3.1-flash-lite</code> for all aliases; the cluster has since been switched to the tuned scorer and has not been re-evaluated): agreement 0.15, κ 0.07, 35 of 40 INSUFFICIENT EVIDENCE, 0 GO on a human NO-GO, 2 failed runs. The gate failed it against the baseline (2 errors vs 0; evidence cited 0.895 vs 0.929). Open: nightly runs from Jenkins.</td></tr>
-    <tr><td>Retrieval baseline</td><td>Obtain independent judgments, adjudicate the pooled relevance, and approve expected cards before activating the quality gate. The provisional comparison measures a fixed snapshot.</td></tr>
+    <tr><td>Retrieval baseline</td><td>The quality gate is active in CI. Its baseline is ChatGPT's judgments reviewed by Zain; independent judging by two people was not done. The comparison measures a fixed snapshot.</td></tr>
     <tr><td>Submission assembly</td><td>The two-member merge-conflict exercise is still to come.</td></tr>
   </tbody></table>
   <h3>Zain's modules: limits and next steps</h3>
