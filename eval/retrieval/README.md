@@ -77,8 +77,18 @@ The [scored report](results/README.md) preserves ChatGPT's blinded
 judgments separately from future human judgments. Reproduce it with
 the score command above and `--judgments eval/retrieval/results/chatgpt-labels.csv`.
 
-The fixture-tested gate can compare two scored reports using
-`.venv/bin/python eval/retrieval/gate.py accepted-baseline.json current.json`.
-An exit status of 1 means hybrid+MiniLM Recall@5 or MRR fell by more
-than 0.02. Invalid or empty reports exit 2. Activate the check only after
-the team accepts human-adjudicated judgments and the matching baseline.
+## CI gate (CI-4, EVAL-5)
+
+The `Retrieval quality gate` job in `pr-checks.yml` seeds the frozen snapshot into a
+disposable pgvector database, runs the 24 queries, scores them against
+[chatgpt-labels.csv](results/chatgpt-labels.csv) with `score --lenient`, and compares the result
+with [baseline.json](baseline.json) using `gate.py`. Exit status 1 means hybrid+MiniLM Recall@5
+or MRR fell by more than 0.02; invalid or empty reports exit 2. `--lenient` ignores labels for
+cards that are no longer pooled and counts newly pooled, unlabelled cards as not relevant, so a
+retrieval change can be scored without a new judging round.
+
+**The baseline is provisional.** It comes from ChatGPT's blinded judgments, not from people.
+When Ahmad and Zain have judged and adjudicated the sheet, score that file with
+`score --lenient`, replace `baseline.json` and `chatgpt-labels.csv` in the same PR, and update
+this paragraph. Run the job's commands locally with `KB_DATABASE_URL`, `KB_MODEL_DIR` and
+`PYTHONPATH=services/kb/src` set as in the workflow.

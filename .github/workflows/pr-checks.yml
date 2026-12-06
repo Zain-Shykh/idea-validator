@@ -39,6 +39,49 @@ jobs:
           .venv/bin/python scripts/check_registry.py
           .venv/bin/python -m common.contracts.export --check
 
+  retrieval:
+    name: Retrieval quality gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+        env:
+          POSTGRES_USER: ideaval
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ideaval" --health-interval 5s --health-timeout 5s
+          --health-retries 12
+    env:
+      KB_DATABASE_URL: postgresql://ideaval:ci@127.0.0.1:5432/kb
+      KB_MODEL_DIR: ${{ github.workspace }}/.kb-models
+      KB_OFFLINE_MODELS: 'false'
+      PYTHONPATH: services/kb/src
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the knowledge-base requirements
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --no-cache-dir -r services/kb/requirements.txt
+          .venv/bin/python -m pip install --no-cache-dir --no-deps -e libs/common
+      - name: Seed the frozen A4 snapshot and download the pinned models
+        run: .venv/bin/python -m kb.snapshot seed data/snapshots/cards-20261129.jsonl.gz
+      - name: Run the 24 queries and score them (CI-4, EVAL-5)
+        run: |
+          .venv/bin/python eval/retrieval/evaluate.py pool --output "$RUNNER_TEMP/pool"
+          .venv/bin/python eval/retrieval/evaluate.py score --lenient \
+            --rankings "$RUNNER_TEMP/pool/rankings.json" \
+            --judgments eval/retrieval/results/chatgpt-labels.csv > "$RUNNER_TEMP/current.json"
+          .venv/bin/python eval/retrieval/gate.py eval/retrieval/baseline.json "$RUNNER_TEMP/current.json"
+
   ui:
     name: UI checks
     runs-on: ubuntu-24.04

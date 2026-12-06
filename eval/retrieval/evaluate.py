@@ -122,7 +122,12 @@ def build_pool(store: Store, queries: list[dict], output: Path) -> None:
     (output / "rankings.json").write_text(json.dumps(mapping, indent=2) + "\n", encoding="utf-8")
 
 
-def score(mapping: dict, labels_file: Path) -> dict:
+def score(mapping: dict, labels_file: Path, lenient: bool = False) -> dict:
+    """``lenient`` is for the CI gate: a changed retrieval may pool cards nobody judged.
+
+    Labels for cards outside the new pool are ignored and unlabelled pool cards count as not
+    relevant (the usual pooled-evaluation rule). A person's baseline run keeps it strict.
+    """
     queries = mapping["queries"]
     expected = {(qid, card) for qid, query in queries.items() for card in query["pool"]}
     labels: dict[tuple[str, str], str] = {}
@@ -130,8 +135,12 @@ def score(mapping: dict, labels_file: Path) -> dict:
         for row in csv.DictReader(stream):
             key = (row["query_id"], row["card_id"])
             label = row["relevant"].strip()
-            if key not in expected or key in labels or label not in {"", "0", "1"}:
-                raise ValueError(f"Unexpected, duplicate or invalid judgment for {key}")
+            if key in labels or label not in {"", "0", "1"}:
+                raise ValueError(f"Duplicate or invalid judgment for {key}")
+            if key not in expected:
+                if lenient:
+                    continue
+                raise ValueError(f"Unexpected judgment for {key}")
             labels[key] = label
     per_query = {}
     aggregates: dict[str, dict[str, list[float]]] = {}
@@ -139,6 +148,8 @@ def score(mapping: dict, labels_file: Path) -> dict:
         if not query["pool"]:
             per_query[qid] = {"status": "empty_pool"}
             continue
+        if lenient:
+            labels.update({(qid, card): labels.get((qid, card)) or "0" for card in query["pool"]})
         if any(not labels.get((qid, card)) for card in query["pool"]):
             per_query[qid] = {"status": "unjudged"}
             continue
@@ -175,9 +186,14 @@ def main() -> None:
     grade = sub.add_parser("score")
     grade.add_argument("--rankings", type=Path, required=True)
     grade.add_argument("--judgments", type=Path, required=True)
+    grade.add_argument("--lenient", action="store_true", help="CI gate: see score()")
     args = parser.parse_args()
     if args.command == "score":
-        print(json.dumps(score(json.loads(args.rankings.read_text()), args.judgments), indent=2))
+        print(
+            json.dumps(
+                score(json.loads(args.rankings.read_text()), args.judgments, args.lenient), indent=2
+            )
+        )
         return
     if checksum(SNAPSHOT) != SHA:
         raise ValueError("Snapshot checksum differs from A4")
