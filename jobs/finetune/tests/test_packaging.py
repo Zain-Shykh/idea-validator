@@ -4,6 +4,8 @@ Building the model image with a stand-in file is a manual check (spec Z9 C3)."""
 import json
 import shutil
 import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import httpx
@@ -42,12 +44,23 @@ def test_weight_files_are_ignored(name: str) -> None:
     assert found.returncode == 0
 
 
-def render(folder: str) -> dict[tuple[str, str], dict[str, Any]]:
+def render(folder: str, component: bool = False) -> dict[tuple[str, str], dict[str, Any]]:
+    """Render a folder; with ``component`` first put the tuned-model component on top of it."""
     if shutil.which("kubectl") is None:
         pytest.skip("kubectl is not installed")
-    out = subprocess.run(
-        ["kubectl", "kustomize", str(ROOT / folder)], capture_output=True, text=True, check=True
-    ).stdout
+    with TemporaryDirectory(prefix=".render-", dir=ROOT / "k8s/overlays") as tmp:
+        up = Path("../../..")
+        kustomization = {
+            "apiVersion": "kustomize.config.k8s.io/v1beta1",
+            "kind": "Kustomization",
+            "resources": [str(up / folder)],
+        }
+        if component:
+            kustomization["components"] = [str(up / "jobs/finetune/k8s-lora/component")]
+        (Path(tmp) / "kustomization.yaml").write_text(json.dumps(kustomization))
+        out = subprocess.run(
+            ["kubectl", "kustomize", tmp], capture_output=True, text=True, check=True
+        ).stdout
     return {(d["kind"], d["metadata"]["name"]): d for d in yaml.safe_load_all(out) if d}
 
 
@@ -60,7 +73,7 @@ def env(container: dict[str, Any]) -> dict[str, str]:
 
 
 def test_lora_component() -> None:
-    base, lora = render("k8s/overlays/dev"), render("jobs/finetune/k8s-lora/dev")
+    base, lora = render("k8s/base"), render("k8s/base", component=True)
     jobs = [name for kind, name in lora if kind == "Job"]
     assert jobs == ["model-import-lora-v1"]
     job = containers(lora["Job", jobs[0]])["model-import"]
@@ -93,12 +106,19 @@ def test_lora_component() -> None:
     assert same == {k: v for k, v in lora.items() if k[0] != "Job" and k not in changed}
 
 
-def test_base_still_serves_the_base_model() -> None:
-    """The base switches only through the component: there is no tuned model yet."""
-    text = (ROOT / "k8s/base/scorer.yaml").read_text() + json.dumps(
-        yaml.safe_load((ROOT / "k8s/overlays/dev/kustomization.yaml").read_text())
+def test_base_serves_the_base_model_and_the_overlays_the_tuned_one() -> None:
+    """The base manifests keep the base model; the dev overlay (and so a7 to a10 and the release)
+    adds the component and serves scorer-lora@v1 (FT-7)."""
+    assert "lora" not in (ROOT / "k8s/base/scorer.yaml").read_text() and COMPONENT.is_dir()
+    dev = yaml.safe_load((ROOT / "k8s/overlays/dev/kustomization.yaml").read_text())
+    assert "../../../jobs/finetune/k8s-lora/component" in dev["components"]
+    served = render("k8s/overlays/a10")
+    assert [n for k, n in served if k == "Job" and n.startswith("model-import")] == [
+        "model-import-lora-v1"
+    ]
+    assert env(containers(served["Deployment", "scorer"])["scorer"])["SCORER_MODEL_ID"] == (
+        "scorer-lora@v1"
     )
-    assert "lora" not in text and COMPONENT.is_dir()
 
 
 @pytest.mark.parametrize(
