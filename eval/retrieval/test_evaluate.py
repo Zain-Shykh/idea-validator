@@ -70,6 +70,21 @@ def test_missing_labels_and_zero_relevant_are_excluded(tmp_path) -> None:
     assert result["per_query"]["empty"]["status"] == "empty_pool"
 
 
+def test_lenient_scoring_ignores_unknown_labels_and_counts_unjudged_as_irrelevant(tmp_path) -> None:
+    sheet = tmp_path / "labels.csv"
+    with sheet.open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["query_id", "card_id", "relevant"])
+        writer.writerows([("q", "a", "1"), ("q", "gone", "1")])
+    runs = {name: [{"card_id": "b"}, {"card_id": "a"}] for name in METHODS}
+    mapping = {"queries": {"q": {"pool": ["a", "b"], "runs": runs}}}
+    with pytest.raises(ValueError, match="Unexpected"):
+        score(mapping, sheet)
+    result = score(mapping, sheet, lenient=True)
+    assert result["eligible_queries"] == 1
+    assert result["macro"]["rrf_minilm"]["mrr"] == 0.5
+
+
 @pytest.mark.integration
 def test_real_filter_parity_and_production_ranking() -> None:
     db = os.environ.get("A5_TEST_DATABASE_URL")
