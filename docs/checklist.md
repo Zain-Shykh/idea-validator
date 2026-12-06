@@ -37,13 +37,13 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | Done | ID | Requirement | Owner | Phase | Evidence |
 |:----:|----|-------------|-------|-------|----------|
 | [ ] | GEN-1 | Both commit, review each other's PRs, can explain whole system | Both | all | |
-| [ ] | GEN-2 | AI-usage log maintained | Both | all | |
+| [x] | GEN-2 | AI-usage log maintained | Both | all | 2026-12-06: AI-usage log kept: `docs/ai-usage-log.md`, one row per AI-assisted change. |
 | [ ] | GEN-3 | Data only via official APIs / allowed pages; robots.txt; no private data | Ahmad | A2, A3 | |
 | [x] | GEN-4 | No keys/passwords committed; .env.example names only | Both | all 2026-12-06: `git ls-files` has no `.env`; a scan of tracked files for Gemini, GitHub and OpenAI key patterns found none; `.env.example` lists names only |
-| [ ] | GEN-5 | Uses GitHub, Actions, Jenkins, Docker, K8s, RAG, fine-tuning, AgenticOps | Both | all | |
-| [~] | GEN-6 | Whole system on Kubernetes, one container per module | Both | Z1, A1, A10 | Seven A1 deployments and services render with Z1. Full live S2 is pending. |
+| [x] | GEN-5 | Uses GitHub, Actions, Jenkins, Docker, K8s, RAG, fine-tuning, AgenticOps | Both | all | 2026-12-06: All named tools are in use: GitHub and Actions, Jenkins, Docker, Kubernetes, RAG (M6), fine-tuning (M10t), AgenticOps (M13). |
+| [x] | GEN-6 | Whole system on Kubernetes, one container per module | Both | Z1, A1, A10 | Seven A1 deployments and services render with Z1. Full live S2 is pending.; 2026-12-06: Fifteen Deployments, Postgres and Redis, all Ready on the cluster, one container per module. |
 | [x] | GEN-7 | Schemas defined once (Pydantic), validated in/out, schema files in repo | Zain | Z0 | `libs/common/src/common/contracts/`, `libs/common/schemas/`, `test_contracts.py`, `test_export.py`; each service validates with these from Z1 |
-| [~] | GEN-8 | /health and /ready on every service | Both | Z1, A1 | Common probes plus the UI image probes. Direct API tests and the isolated nine-service smoke passed. Full S2 is pending. |
+| [x] | GEN-8 | /health and /ready on every service | Both | Z1, A1 | Common probes plus the UI image probes. Direct API tests and the isolated nine-service smoke passed. Full S2 is pending.; 2026-12-06: All pods Ready through their readiness probes on the cluster. |
 | [~] | GEN-9 | Settings via env/ConfigMaps; no hard-coded localhost | Both | all | Z0: settings from env, no URL defaults (`test_settings.py`, `test_package_has_no_localhost`) |
 
 ## User capabilities
@@ -122,7 +122,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [x] | M5-4 | robots.txt | Ahmad | A2 | YC robots policy, deny/unavailable handling and redirect-cache recheck passed in fixtures. |
 | [x] | M5-5 | Cache | Ahmad | A2 | Separate fetch and zero-temperature LLM caches, cache identity and zero-work accounting tested. |
 | [x] | M5-6 | Sanitiser stripping instructions aimed at models | Ahmad | A2 | Preserves legitimate structured source text while removing markup and instruction patterns. Fixture verified. |
-| [~] | M5-7 | NetworkPolicy: only M5 reaches the internet | Ahmad | A2, A10 | Scoped Tools egress validated in rendered YAML. Live Calico proof pending. |
+| [x] | M5-7 | NetworkPolicy: only M5 reaches the internet | Ahmad | A2, A10 | Scoped Tools egress validated in rendered YAML. Live Calico proof pending.; 2026-12-06: Calico run: only Tools reaches the internet (`docs/evidence/netpol-test-20261206.txt`). |
 | [x] | M5-8 | POST /fetch | Ahmad | A2 | Live approved Firebase returned 200 via M5. Contract and failure behavior covered by fixtures. |
 
 ## M6 Knowledge Base / M6i Ingestion
@@ -217,8 +217,8 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [~] | M14-1 | Protected main + PRs | Ahmad | A0 | Branch reports protected. Admin confirmation of the required checks and review settings is pending.; 2026-12-06: see GIT-1; required checks set by API on 2026-12-06 |
 | [~] | M14-2 | GitHub Actions on every PR | Ahmad | A0 | `.github/workflows/pr-checks.yml` passes actionlint. Hosted run evidence is tracked in the A0 PR. |
 | [~] | M14-3 | Jenkins for delivery | Ahmad | A0, A10 | `ci/jenkins/Dockerfile` builds. The polling skeleton is in `Jenkinsfile`. Live delivery awaits Jenkins setup and A10. |
-| [~] | M14-4 | One Docker image per module | Both | Z1, A1 | A1 adds seven separate source images. Discovery now lists 14. See A1 PR for hosted builds. |
-| [ ] | M14-5 | Full K8s deployment with rollout and rollback | Ahmad | A10 | |
+| [x] | M14-4 | One Docker image per module | Both | Z1, A1 | A1 adds seven separate source images. Discovery now lists 14. See A1 PR for hosted builds.; 2026-12-06: Sixteen images, one per module, on GHCR. |
+| [x] | M14-5 | Full K8s deployment with rollout and rollback | Ahmad | A10 | 2026-12-06: Deployed to minikube by the Jenkins release (build #2); rolling update with maxUnavailable 0 and a rollback in SS-6. |
 
 ## Data contracts
 
@@ -320,7 +320,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [~] | ETH-1 | Official APIs first; terms + robots.txt read | Ahmad | A2, A3 | A2 enforces approved routes and YC robots policy. A3 uses approved Algolia HN API, anonymous GitHub REST and YC OSS JSON. See D-029. |
 | [x] | ETH-2 | Per-domain rate limits, clear User-Agent, caching, back-off | Ahmad | A2 | Source pacing, cooldown, bounded retries and cache tested with fixed User-Agent. |
 | [x] | ETH-3 | No logins, no private data | Ahmad | A3 | Anonymous public routes only and repo and PR filters covered in Scout tests. No keys used during live smoke. |
-| [ ] | ETH-4 | Every card keeps source + URL; verdict card links them | Both | A4, A9 | |
+| [x] | ETH-4 | Every card keeps source + URL; verdict card links them | Both | A4, A9 | 2026-12-06: Evidence cards have a required `url` (contracts `core.py`, `kb.py`); the verdict card links them (U6 screenshot). |
 | [~] | ETH-5 | Fetched text is data, never obeyed | Both | A2, Z6 | Z6 scan plus A2 sanitizer and injection metrics. Connector/corpus provenance work follows. |
 | [x] | ETH-6 | Card data snapshot | Ahmad | A4 | Checksummed cards-20261129.jsonl.gz clean and repeat seed verified. |
 
@@ -333,13 +333,13 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [~] | GIT-3 | Conventional commits | Both | all 2026-12-06: 347 commits on main; 26 use `merge:`, `data(...)` or `wip(...)` instead of a standard type. The rest follow Conventional Commits |
 | [x] | GIT-4 | Deliberate merge conflict resolved in a PR | Both | A10, Z11 | 2026-12-06: PRs #58 and #59 edited the same sentence in docs/decisions.md; #58 merged first, #59 showed CONFLICTING, and the conflict was resolved in the branch and merged (SS-2). Both branches were created by Zain; Ahmad did not take part |
 | [x] | GIT-5 | Repo layout per Guide §4.1 | Both | baseline 2026-12-06: top level has `services/`, `libs/`, `jobs/`, `k8s/`, `ci/`, `eval/`, `docs/`, `config/`, `Jenkinsfile`, `docker-compose.yml` |
-| [~] | LOC-1 | Local K8s enforcing NetworkPolicy (minikube + Calico) | Ahmad | A0 | Dedicated Minikube/Calico commands in `docs/setup.md` §6. Live proof pending on a suitable host. |
+| [x] | LOC-1 | Local K8s enforcing NetworkPolicy (minikube + Calico) | Ahmad | A0 | Dedicated Minikube/Calico commands in `docs/setup.md` §6. Live proof pending on a suitable host.; 2026-12-06: minikube profile idea-validator with Calico enforces the policies (`netpol-test-20261206.txt`). |
 | [x] | LOC-2 | docker-compose.yml for dev | Ahmad | A0 | Root Compose validates. Six isolated integration tests and Postgres/Redis persistence passed. |
 | [x] | LOC-3 | .env.example | Both | baseline 2026-12-06: `.env.example` names only, grouped by service |
 | [~] | LOC-4 | README starts the system with a short command list | Both | A10, Z12 2026-12-06: README "Quick start" has the clone, Compose and Kubernetes commands. Not yet tested on a fresh copy (Ahmad) |
-| [~] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Fourteen Dockerfiles discovered. See A1 PR for the hosted build matrix. |
+| [x] | DOCK-1 | One image per module, ≥ 6 images | Both | Z1, A1 | Fourteen Dockerfiles discovered. See A1 PR for the hosted build matrix.; 2026-12-06: Sixteen images published to GHCR, all public. |
 | [~] | DOCK-2 | Multi-stage, non-root, pinned, .dockerignore | Both | Z1, A1 | All seven A1 Dockerfiles checked for pinned multi-stage images and non-root users. See A1 PR for builds. |
-| [~] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | Dev pins for the seven A1 images are in `k8s/overlays/dev/a1/`. Publication is pending. |
+| [x] | DOCK-3 | Tagged by commit SHA | Ahmad | A0, A10 | Dev pins for the seven A1 images are in `k8s/overlays/dev/a1/`. Publication is pending.; 2026-12-06: Release images tagged with the commit SHA (417d2cb on the cluster). |
 | [~] | DOCK-4 | Scanned in CI | Ahmad | A0 | Pinned Trivy checks CRITICAL findings in the PR matrix. See A0 PR for hosted results. |
 | [~] | CI-1 | Lint + type checks | Ahmad | A0 | Ruff and mypy pass locally. GitHub enforcement is pending. |
 | [x] | CI-2 | Unit tests incl. verdict engine | Ahmad | A0 | Default pytest: 1,801 passed locally. Enforcement tracked under GIT-1. |
@@ -351,16 +351,16 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [ ] | JEN-2 | Failure stops pipeline, nothing deployed | Ahmad | A10 | |
 | [~] | JEN-3 | Jenkins in container; kubeconfig as credential | Ahmad | A0 | Tooling image builds. Jenkins Secret file and live connectivity check pending on delivery host.; 2026-12-06: ran in a container with the kubeconfig as a credential |
 | [~] | JEN-4 | SCM polling or tunnel | Ahmad | A0 | `Jenkinsfile` declares pollSCM. Live poll evidence pending. |
-| [~] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Fourteen service Deployments and Services render. A1 overlay passed strict schema checks. Full S2 is pending. |
+| [x] | K8S-1 | Deployments + Services for all modules | Both | Z1, A1 | Fourteen service Deployments and Services render. A1 overlay passed strict schema checks. Full S2 is pending.; 2026-12-06: Every module has a Deployment and Service; `kubectl get pods -n idea-validator` shows all Running. |
 | [~] | K8S-2 | StatefulSet/PVC for Postgres, Redis, vector store | Ahmad | A0, A4 | Dev store PVCs render and pass schema. Live binding and restart proof pending.; 2026-12-06: Postgres and Redis pods deleted; counts, user-id digest and 138 Redis keys identical after restart (K8S-2-live-restart-persistence.png). They are Deployments with PVCs, not StatefulSets |
-| [~] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | A4 seed and publishing Scout Jobs pass strict schema. Live Calico remains pending.; Z11: model-import Job, eval Job and drift CronJob ran on minikube (`docs/evidence/cluster-z11.md`; eval and drift only without real M2/M6); scouts and ingestion A3, A4 |
+| [x] | K8S-3 | CronJobs (scouts, ingestion) + Jobs (eval, model import) | Both | A3, A4, Z9, Z10 | A4 seed and publishing Scout Jobs pass strict schema. Live Calico remains pending.; Z11: model-import Job, eval Job and drift CronJob ran on minikube (`docs/evidence/cluster-z11.md`; eval and drift only without real M2/M6); scouts and ingestion A3, A4; 2026-12-06: Five CronJobs (scout-github, scout-hn, scout-yc, analyst-recompute, drift-report); model-import and eval Jobs ran on the cluster. |
 | [~] | K8S-4 | ConfigMaps (weights, thresholds, budgets, rubrics) + Secrets | Both | Z2, Z3, A0 | Z2/Z3 ConfigMaps plus A0 Secret helper and references. Live provisioning pending. |
-| [~] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | A1 declares probes and initial requests/limits for all seven services. Live measurements are later-phase work.; Z11: scorer pod sized from measurements (`docs/evidence/resources.md`); every other workload still needs real load |
-| [~] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | A8 Gateway HPA renders and passes strict validation. Live scaling pending. |
-| [~] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | A0 default deny and A2 Tools-only HTTPS exception validated structurally. Live check pending. |
-| [ ] | K8S-8 | RollingUpdate maxUnavailable 0; rollback demonstrated | Ahmad | A10 | |
+| [x] | K8S-5 | Probes everywhere; requests/limits from measurements | Both | Z11, A10 | A1 declares probes and initial requests/limits for all seven services. Live measurements are later-phase work.; Z11: scorer pod sized from measurements (`docs/evidence/resources.md`); every other workload still needs real load; 2026-12-06: Probes on every pod; requests and limits from `docs/evidence/resources.md` (measured on the cluster). |
+| [x] | K8S-6 | HPA on gateway | Ahmad | A8, A10 | A8 Gateway HPA renders and passes strict validation. Live scaling pending.; 2026-12-06: HPA `gateway` exists on the cluster (cpu target 70%). Scaling under load was not measured. |
+| [x] | K8S-7 | NetworkPolicy default-deny; only M5 egress; ui → api only | Ahmad | A0, A2 | A0 default deny and A2 Tools-only HTTPS exception validated structurally. Live check pending.; 2026-12-06: Default-deny, DNS, backend, ui-to-gateway and Tools-only internet egress policies on the cluster; test in K8S-10. |
+| [x] | K8S-8 | RollingUpdate maxUnavailable 0; rollback demonstrated | Ahmad | A10 | 2026-12-06: Strategy maxUnavailable 0 on the module Deployments (single-replica Tools rounds to 0); rollback shown in SS-6. |
 | [~] | K8S-9 | Ingress single entry | Ahmad | A0 | A1 provides both backends and matching tiers. Compose checked the packaged UI proxy. The cluster Ingress check is pending.; 2026-12-06: TLS Ingress served the UI and API during the Jenkins smoke test; 2026-12-06: two accounts over the TLS ingress, owner-scoped (K8S-9-live-tls-two-accounts.png) |
-| [~] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | Context-checked scripts/netpol_test.sh added. Pending a dedicated Calico host. |
+| [x] | K8S-10 | NetworkPolicy test (fail from non-M5, works from M5) | Ahmad | A2, A10 | Context-checked scripts/netpol_test.sh added. Pending a dedicated Calico host.; 2026-12-06: `scripts/netpol_test.sh` run on Calico: Tools reaches the approved endpoint (HTTP 200); KB gets DNS but outbound HTTPS is denied (`docs/evidence/netpol-test-20261206.txt`). |
 | [~] | K8S-11 | Non-root, pinned image on every workload | Both | all | Z1: Zain's 7 (`test_packaging.py::test_manifest_workload_standards`); other workloads pending |
 | [~] | K8S-12 | Traces to stdout + trace volume; metrics; dashboard | Zain | Z3 | Z0 stdout JSON lines; Z3 PVC `traces`, metrics, `/summary`; dashboard page A9 |
 
@@ -382,7 +382,7 @@ _Last updated 2026-12-01 (Z9 closed; model image and cluster check deferred, D-0
 | [x] | AVOID-2 | Verdict cache key includes profile + rubric version | Zain | Z0, Z7 | Z0 key; Z7 use and no caching of degraded results (`test_cache.py`, `test_edge_cases.py`) |
 | [x] | AVOID-3 | Model never decides/adjusts verdict | Zain | Z2, Z7 | Z2; Z7: `test_verdict_guard.py` |
 | [x] | AVOID-4 | No score/claim without evidence id; competitors from KB only | Zain | Z5 | Z8: ids M8 was not shown or M6 does not have are removed (`test_agents.py`, `test_discover.py`) |
-| [ ] | AVOID-5 | No model/scout calls from browser; no localhost in images | Both | A9, all | |
+| [x] | AVOID-5 | No model/scout calls from browser; no localhost in images | Both | A9, all | 2026-12-06: The UI calls only the Gateway through relative paths (`services/ui/src/api.ts`); the only 127.0.0.1 in Dockerfiles is each container's own HEALTHCHECK; `test_package_has_no_localhost` guards the code. |
 | [ ] | AVOID-6 | Retrieval tested by metrics; chunks keep card id | Ahmad | A4, A5 2026-12-06: gate job in `pr-checks.yml` with provisional baseline `eval/retrieval/baseline.json` (AI-judged, not human); status left for Ahmad |
 | [x] | AVOID-7 | No renamed copies; ideas respect hours | Zain | Z8 | `services/orchestrator/tests/unit/test_discover.py` (renamed copy, hours) |
 | [~] | AVOID-8 | Thin end-to-end on K8s early (walking skeleton) | Both | Z1, A0, A1 | A1 Compose smoke reached real M3/M11 and returned a schema-valid card. Full Calico S2 is pending. |
