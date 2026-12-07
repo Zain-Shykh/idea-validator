@@ -105,14 +105,14 @@ class Store:
                        source,item->'payload'->>'kind',item->'payload'->>'published_at')
                        ORDER BY source,external_id) AS events FROM kb.raw_items GROUP BY card_id) p
                        ON p.card_id=c.id
-                ORDER BY c.id LIMIT 10001
+                ORDER BY c.id LIMIT 30001
             """)
                 )
                 .mappings()
                 .all()
             )
-            if len(records) > 10000:
-                raise ValueError("A6 snapshot exceeds the 10,000-card recompute bound")
+            if len(records) > 30000:
+                raise ValueError("A6 snapshot exceeds the 30,000-card recompute bound")
             cards = []
             all_sources: dict[str, int] = {}
             for row in records:
