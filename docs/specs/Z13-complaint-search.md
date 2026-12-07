@@ -64,3 +64,20 @@ Prototype on 8 labelled ideas (live APIs, model-written searches, existing `rele
 | 4 | Rerun 40 ideas, report, docs, PR |
 
 ## Part C — Implementation and test report
+
+### 40-idea rerun (2026-12-07/08, build 7c02548, `gemini-flash-lite-latest`)
+
+Results: `eval/results/eval-z13-7c02548.json`, log `docs/evidence/eval/z13-rerun-9009.log`.
+
+| | Before (417d2cb) | After |
+|---|---|---|
+| INSUFFICIENT_EVIDENCE | 34 | 27 |
+| NO-GO / PIVOT / GO | 3 / 1 / 0 | 5 / 1 / 0 |
+| FAILED runs | 2 | 7 |
+| Agreement / kappa | 0.15 / 0.068 | 0.125 / 0.055 |
+| False GO on human NO-GO | 0 | 0 |
+
+Not a controlled comparison: the model changed (`gemini-3.1-flash-lite` before), and 54 of 310 model
+calls failed (provider 503). All 7 failed runs ended with `KB_UNAVAILABLE` after `search_kb`
+timeouts. The regression gate failed (errors 7, evidence_cited_ratio 0.85). Criterion 5 is reported;
+no improvement in agreement is shown.
