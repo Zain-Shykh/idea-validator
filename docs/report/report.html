@@ -146,7 +146,7 @@
   <p class="eyebrow">CS4032 · Project report</p>
   <h2>e. Fine-tuning</h2>
   <p>402 examples from 91 knowledge-base cards, split by idea (293 train, 38 validation, test rows below). Labels were drafted by a hosted Gemini model; training labels were not checked by a person. Qwen2.5-1.5B-Instruct, QLoRA (r 16, α 32, dropout 0.05, learning rate 2e-4, 2 epochs, effective batch 8) on a free Colab T4; three epochs overfit. Validation loss fell from 1.13 to 0.85. Merged and quantised to GGUF Q4_K_M, served by llama.cpp.</p>
-  <p>62 test rows with AI-proposed labels that both members approved (29 corrected by the checker). This is not independent labelling.</p>
+  <p>62 test rows with AI-proposed labels that both members approved unchanged (29 teacher labels were corrected by the AI checker, none by a person). This is not independent labelling or a hand check.</p>
   <table class="numbers"><thead><tr><th>Metric</th><th>Base</th><th>Tuned</th><th>Hosted</th></tr></thead><tbody>
     <tr><td>Mean absolute error</td><td>1.30</td><td>0.85</td><td>0.74</td></tr>
     <tr><td>Within 1 point</td><td>67%</td><td>81%</td><td>79%</td></tr>
@@ -198,7 +198,7 @@
     <tr><td>Cluster and resource evidence</td><td>Shown locally: pods, rollback and egress policy. Shown on the cluster (2026-12-06): a TLS login with two accounts, each seeing only its own ideas, and a restart-persistence check (Postgres and Redis pods deleted, every row count and the user-id digest unchanged). Open: the nightly Jenkins evaluation has its stage in the Jenkinsfile but has not run on the timer.</td></tr>
     <tr><td>Nightly evaluation and tuning</td><td>The harness, resolved labels, a baseline and tuning exist. The evaluation Job ran twice on the cluster with the whole system and <code>gemini-3.1-flash-lite</code> for all aliases (2026-12-06). With the untuned base scorer: agreement 0.15, κ 0.07, 35 of 40 INSUFFICIENT EVIDENCE, 2 failed runs. With the tuned scorer <code>scorer-lora@v1</code> (4 h 37 min, same command as the Jenkinsfile's nightly stage, started by hand): agreement 0.15, κ 0.07, 34 INSUFFICIENT EVIDENCE, 3 NO-GO and 1 PIVOT, 3 of 10 human NO-GOs found, 0 GO on a human NO-GO, 2 failed runs. Both runs failed the gate against the baseline (2 errors vs 0; evidence cited 0.85 vs 0.93 for the tuned run), which is the gate working. The tuned scorer did not change the headline numbers; it ran for 4 h 37 min because CPU scoring takes about 35 s per call. Open: the stage has not run from the Jenkins timer.</td></tr>
     <tr><td>Retrieval baseline</td><td>The quality gate is active in CI. Its baseline is ChatGPT's judgments reviewed by Zain; independent judging by two people was not done. The comparison measures a fixed snapshot.</td></tr>
-    <tr><td>Submission assembly</td><td>Done: the merge-conflict exercise with both members (PRs #61 and #63; screenshots in the captions). Still to do: the final PDF check and the repository link.</td></tr>
+    <tr><td>Submission assembly</td><td>Done: the merge-conflict exercise with both members (PRs #61 and #63; screenshots in the captions). The repository link is <a href="https://github.com/Zain-Shykh/idea-validator">github.com/Zain-Shykh/idea-validator</a>.</td></tr>
   </tbody></table>
   <h3>Zain's modules: limits and next steps</h3>
   <ul>
