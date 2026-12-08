@@ -9,7 +9,7 @@ An interactive **multi-agent system that helps a student choose a project**. It 
 
 Semester project for **CS4032 Software Construction and Development** (FAST-NUCES) by **Zain** and **Ahmad**.
 
-**Status:** Z0–Z8 supply shared contracts and the seven AI-core services. A1 adds seven dev skeletons and a Validate demo through the real Orchestrator and Verdict Engine. The demo uses an empty evidence index and ephemeral Profile state. Later phases supply provider access, real data, auth and the full UI. [Project checklist](docs/checklist.md)
+**Status:** all modules are built and run on a local Kubernetes cluster. Verdict quality is weak so far. Known gaps are listed in the [audit](docs/audit/audit-2026-12-08.md) and the [checklist](docs/checklist.md).
 
 ---
 
@@ -43,32 +43,36 @@ flowchart LR
 
 ## Quick start
 
-> Commands become available as phases land; see [`docs/setup.md`](docs/setup.md) for the full, step-by-step setup.
+Runs the full application from the published images (release `417d2cb`). Needs Docker, minikube, kubectl, Python 3.12, about 8 GB free RAM and 20 GB free disk, a Gemini API key and a GitHub token. Details: [`docs/setup.md`](docs/setup.md).
 
 ```bash
 # 1. Clone and prepare
-gh repo clone Zain-Shykh/idea-validator && cd idea-validator
+git clone https://github.com/Zain-Shykh/idea-validator && cd idea-validator
 python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-pip install -e libs/common      # shared contracts package
-cp .env.example .env            # add GEMINI_API_KEY, GITHUB_TOKEN, passwords
+pip install -r requirements-dev.txt && pip install -e libs/common
+cp .env.example .env     # set GEMINI_API_KEY, GITHUB_TOKEN, POSTGRES_PASSWORD, REDIS_PASSWORD, JWT_SECRET
 
-# 2. Local development (Docker Compose)
-scripts/smoke_a1.sh             # builds and checks the isolated Validate demo
-
-# 3. Kubernetes
-minikube start -p idea-validator --cni=calico --cpus=6 --memory=7g
+# 2. Cluster and secrets
+minikube start -p idea-validator --cni=calico --cpus=6 --memory=7g --disk-size=30g
 minikube -p idea-validator addons enable ingress && minikube -p idea-validator addons enable metrics-server
 kubectl config use-context idea-validator
-test "$(kubectl config current-context)" = idea-validator &&
-  kubectl --context idea-validator apply -f k8s/base/namespace.yaml &&
-  scripts/create_secrets.sh idea-validator .env
-# until images are on GHCR, build and load them first: docs/setup.md §6
-test "$(kubectl config current-context)" = idea-validator &&
-  kubectl --context idea-validator apply -k k8s/overlays/dev
-kubectl --context idea-validator get pods -n idea-validator
-# map idea-validator.local to the Minikube IP, then run the S2 steps in docs/setup.md §6
+kubectl apply -f k8s/base/namespace.yaml && scripts/create_secrets.sh idea-validator .env
+
+# 3. Deploy
+python -m ci.delivery.release render --revision 417d2cb3c193b548a698f3946e27cc9c73de3fec --manifest release.yaml
+kubectl apply -f release.yaml
+kubectl -n idea-validator wait --for=condition=Available deployment --all --timeout=900s
+
+# 4. Load the card snapshot and compute the niches
+kubectl kustomize k8s/overlays/dev/seed | sed 's/:a1eb49b/:417d2cb/' | kubectl apply -f -
+kubectl -n idea-validator wait --for=condition=complete job/kb-seed --timeout=1800s
+kubectl -n idea-validator create job --from=cronjob/analyst-recompute analyst-first
+
+# 5. Open http://localhost:8088 and create an account
+kubectl -n idea-validator port-forward svc/ui 8088:8080
 ```
+
+The `k8s/overlays/dev` overlay on its own is a **demo mode** (no accounts, Discover or history); do not use it to try the product.
 
 Checks: `ruff check . && ruff format --check . && mypy libs services jobs/finetune jobs/evaluation` · `python scripts/check_registry.py` (a changed rubric, prompt, budget or verdict rule needs a new version, then `--update`) · after a contract change `python -m common.contracts.export`, verified by `--check`.
 
