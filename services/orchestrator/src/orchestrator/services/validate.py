@@ -51,6 +51,7 @@ from common.contracts.core import (
     PendingInput,
     RunEventType,
     RunState,
+    StudentProfile,
     TraceKind,
     Verdict,
     VerdictLabel,
@@ -190,8 +191,20 @@ async def rail[C: BaseCheckpoint](
     return reply
 
 
+def safe_profile(profile: StudentProfile) -> StudentProfile:
+    """Skills and interests are student text that reaches prompts, so injected entries are
+    dropped before any agent sees them (M12-3)."""
+    return profile.model_copy(
+        update={
+            "skills": [x for x in profile.skills if not scan_text(x)],
+            "interests": [x for x in profile.interests if not scan_text(x)],
+        }
+    )
+
+
 async def intake(r: ValidateContext) -> Step | None:
     cp = r.cp
+    cp.profile = safe_profile(cp.profile)
     await _engine_versions(r)
     cp.kb_version = await _kb_version(r)
     hit = await _cached(r)

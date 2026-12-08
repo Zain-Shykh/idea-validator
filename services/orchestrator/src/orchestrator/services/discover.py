@@ -152,6 +152,7 @@ async def _drop(
 
 async def request(r: DiscoverContext) -> DiscoverStep | None:
     cp = r.cp
+    cp.profile = validate.safe_profile(cp.profile)
     try:
         reply: VerdictConfigResponse = await r.call(
             "verdict", "/config", method="GET", tool="verdict_config", agent="verdict",
