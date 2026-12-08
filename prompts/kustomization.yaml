@@ -15,4 +15,4 @@ configMapGenerator:
       - relevance.md=relevance@v1.md
       - scorer.md=scorer@v1.md
       - search_plan.md=search_plan@v1.md
-      - skeptic.md=skeptic@v1.md
+      - skeptic.md=skeptic@v2.md
