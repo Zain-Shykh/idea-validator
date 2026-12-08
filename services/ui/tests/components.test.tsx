@@ -6,6 +6,7 @@ import { gateway } from "../src/api";
 import { History } from "../src/History";
 import { Ops } from "../src/Ops";
 import { VerdictCard } from "../src/VerdictCard";
+import { Workflows } from "../src/Workflows";
 import type { StudentProfile } from "../src/contracts/StudentProfile";
 import type { RunStatus } from "../src/contracts/RunStatus";
 import type { Verdict } from "../src/contracts/Verdict";
@@ -227,4 +228,19 @@ test("loads selected versions, compares six dimensions and renders Ops totals", 
   render(<Ops api={api} />);
   expect(await screen.findByText("50%")).toBeTruthy();
   expect(screen.getByRole("table", { name: "Agent latency" })).toBeTruthy();
+});
+
+test("chat starts a Validate run from one message", async () => {
+  const sent: unknown[] = [];
+  const api = {
+    validate: vi.fn(async (idea: unknown) => { sent.push(idea); return { run_id: "run_chat" }; }),
+  } as unknown as ReturnType<typeof gateway>;
+  const onRun = vi.fn();
+  render(<Workflows api={api} onRun={onRun} activity={{ events: [], issue: "", connecting: false }} />);
+  fireEvent.click(actions("Chat"));
+  change("Message", "Lab booking\nStudents book benches.");
+  fireEvent.click(actions("Send"));
+  await waitFor(() => expect(onRun).toHaveBeenCalledWith({ id: "run_chat", title: "Lab booking" }));
+  expect(sent).toEqual([{ title: "Lab booking", text: "Lab booking\nStudents book benches." }]);
+  expect(within(screen.getByLabelText("Conversation")).getByText(/Students book benches/)).toBeTruthy();
 });

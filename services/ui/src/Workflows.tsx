@@ -4,12 +4,15 @@ import { readable, VerdictCard } from "./VerdictCard";
 import type { RunEvent } from "./contracts/RunEvent";
 
 export type ActiveRun = { id: string; title?: string };
+type Message = { from: "You" | "Assistant"; text: string };
 type Activity = { run?: Run; events: RunEvent[]; issue: string; connecting: boolean };
 
 export function Workflows({ api, active, onRun, activity }: {
   api: Gateway; active?: ActiveRun; onRun: (run: ActiveRun) => void; activity: Activity;
 }) {
-  const [workflow, setWorkflow] = useState<"validate" | "discover">("validate");
+  const [workflow, setWorkflow] = useState<"validate" | "discover" | "chat">("validate");
+  const [chat, setChat] = useState<Message[]>([]);
+  const [replies, setReplies] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const { run, events, issue, connecting } = activity;
@@ -79,13 +82,55 @@ export function Workflows({ api, active, onRun, activity }: {
     });
   }
 
+  const question = questions?.[replies.length];
+  const outcome = run?.status === "COMPLETED" && run.result?.verdicts.length
+    ? run.result.verdicts.map((card) => run.result?.reasons?.[card.idea_id] ?? card.verdict).join(" · ")
+    : run && isTerminal(run.status) ? `The run ended: ${readable(run.status).toLowerCase()}.` : "";
+
+  // One message box: an idea starts a Validate run, later messages answer its questions.
+  function say(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const text = String(new FormData(form).get("message")).trim();
+    if (!text) return;
+    void act(async () => {
+      if (active && question && questions) {
+        const given = [...replies, text];
+        if (given.length === questions.length) {
+          const [first, ...rest] = questions.map((q, i) => ({ question_id: q.question_id, answer: given[i] ?? "" }));
+          if (first) await api.answer(active.id, { answers: [first, ...rest] });
+          setReplies([]);
+        } else setReplies(given);
+        setChat((before) => [...before, { from: "Assistant", text: question.text }, { from: "You", text }]);
+      } else {
+        const title = (text.split("\n")[0] ?? text).slice(0, 200);
+        const reply = await api.validate({ title, text });
+        setReplies([]);
+        setChat([{ from: "You", text }]);
+        onRun({ id: reply.run_id, title });
+      }
+      form.reset();
+    });
+  }
+
   return <section aria-label="Workflows">
     <h2>Explore an idea</h2>
     <div className="segmented" aria-label="Workflow">
       <button type="button" aria-pressed={workflow === "validate"} onClick={() => setWorkflow("validate")}>Validate</button>
       <button type="button" aria-pressed={workflow === "discover"} onClick={() => setWorkflow("discover")}>Discover</button>
+      <button type="button" aria-pressed={workflow === "chat"} onClick={() => setWorkflow("chat")}>Chat</button>
     </div>
-    <form onSubmit={start} className="panel workflow-form" key={workflow}>
+    {workflow === "chat" ? <form onSubmit={say} className="panel workflow-form" aria-label="Chat">
+      <ol className="feed" aria-label="Conversation">
+        <li><strong>Assistant</strong> Describe a project idea and I will check it.</li>
+        {chat.map((m, i) => <li key={i}><strong>{m.from}</strong> {m.text}</li>)}
+        {question && <li><strong>Assistant</strong> {question.text}</li>}
+        {chat.length > 0 && outcome && <li><strong>Assistant</strong> {outcome}</li>}
+      </ol>
+      <label>Message <textarea name="message" rows={2} required maxLength={question ? 2000 : 5000} /></label>
+      <div className="actions"><button disabled={busy || (runPending && !question)}>Send</button>
+        {runPending && !question && <span className="muted">Working on it…</span>}</div>
+    </form> : <form onSubmit={start} className="panel workflow-form" key={workflow}>
       {workflow === "validate" ? <>
         <label>Idea title <input name="title" maxLength={200} required placeholder="Campus room finder" /></label>
         <label>Idea description <textarea name="idea" rows={4} maxLength={5000} required
@@ -98,7 +143,7 @@ export function Workflows({ api, active, onRun, activity }: {
         {workflow === "validate" ? "Validate idea" : "Discover ideas"}</button>
         {runPending && <button type="button" className="secondary" onClick={() => onRun({ id: "" })}>Stop watching</button>}
       </div>
-    </form>
+    </form>}
     {error && <p role="alert" className="error">{error}</p>}
     {active && <section aria-label="Run activity">
       <div className="card-heading activity-header">
@@ -130,7 +175,7 @@ export function Workflows({ api, active, onRun, activity }: {
             {decision === "approve" ? "Approve search" : "Decline search"}
           </button>)}</div>
       </div>}
-      {Boolean(questions?.length) && <form className="panel notice" onSubmit={answer}>
+      {workflow !== "chat" && Boolean(questions?.length) && <form className="panel notice" onSubmit={answer}>
         <h4>Clarify your idea</h4>
         {questions?.map((question) => <label key={question.question_id}>{question.text}
           <textarea required maxLength={2000} name={question.question_id} rows={2} /></label>)}
