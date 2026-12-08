@@ -141,6 +141,7 @@ export function Workflows({ api, active, onRun, activity }: {
         card={card} api={api}
         onRun={(id) => onRun({ id, title: run.workflow === "discover" ? titles[card.idea_id] : active.title })}
         reason={run.result?.reasons?.[card.idea_id]}
+        gaps={run.result?.gaps?.[card.idea_id]}
         title={run.workflow === "discover" ? `Rank ${index + 1} · ${titles[card.idea_id] ?? card.idea_id}` : active.title ?? "Idea verdict"} />)}
     </section>}
   </section>;

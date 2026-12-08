@@ -242,6 +242,17 @@
       "additionalProperties": false,
       "description": "Verdict cards, ranked for Discover (one entry for Validate).",
       "properties": {
+        "gaps": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "idea_id -> complaints and missing features (Discover)",
+          "title": "Gaps",
+          "type": "object"
+        },
         "reasons": {
           "additionalProperties": {
             "type": "string"

@@ -72,6 +72,7 @@ DiscoverContext = RunContext[DiscoverCheckpoint]
 
 MAX_NICHES = 3
 MAX_GAPS = 12
+MAX_CLAIMS = 4
 MAX_GAPS_PER_NICHE = 4
 MAX_GAP_EVIDENCE = 6
 MAX_SKEPTIC_EVIDENCE = 20
@@ -286,17 +287,18 @@ async def gap_analyze(r: DiscoverContext) -> DiscoverStep | None:
     except ServiceError:
         cp.degrade("gap analyst unavailable")
         return DiscoverStep.SKEPTIC
-    cited = {
-        digest(_text_of(e.idea)): [
-            i for claim in (*e.complaints, *e.missing_features) for i in claim.evidence_ids
-        ]
-        for e in reply.ideas
-    }
+    claims = {digest(_text_of(e.idea)): [*e.complaints, *e.missing_features] for e in reply.ideas}
+    cited = {key: [i for c in found for i in c.evidence_ids] for key, found in claims.items()}
     known = await _known_evidence(r, [i for ids in cited.values() for i in ids])
     usable = {i.evidence_id: i for i in await _usable(r, list(known.values()))}
     for candidate in cp.candidates:
         ids = dict.fromkeys(cited.get(digest(_text_of(candidate.idea)), []))
         candidate.found_evidence = [usable[i] for i in ids if i in usable]
+        candidate.claims = [
+            claim.text
+            for claim in claims.get(digest(_text_of(candidate.idea)), [])
+            if any(i in usable for i in claim.evidence_ids) and not scan_text(claim.text)
+        ][:MAX_CLAIMS]
     return DiscoverStep.SKEPTIC
 
 
@@ -599,7 +601,7 @@ async def validate_each(r: DiscoverContext) -> DiscoverStep | None:
         if not best:
             cp.note = cp.note or "No ideas: none survived the debate"
             return DiscoverStep.RESULT
-        cp.children = [Child(run_id=new_id("run"), idea=s.idea) for s in best]
+        cp.children = [Child(run_id=new_id("run"), idea=s.idea, claims=s.claims) for s in best]
         # stored before any child exists, so a resumed run cannot make a second one
         await r.save()
     await r.sync_spend()
@@ -654,6 +656,9 @@ async def result(r: DiscoverContext) -> DiscoverStep | None:
             raise BudgetStoppedError(["no idea could be validated within the budget"])
         raise RunFailedError("VALIDATION_FAILED", "no idea could be validated")
     cp.result = run_result(*cards)
+    cp.result.gaps = {
+        c.verdict.idea_id: c.claims for c in cp.children if c.verdict is not None and c.claims
+    }
     r.set_status(RunState.COMPLETED)
     message = cp.note if not cards and cp.note else "Run completed"
     r.decision("result", {"ranked": [[c.idea_id, c.verdict] for c in cards]})

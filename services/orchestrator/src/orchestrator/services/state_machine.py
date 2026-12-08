@@ -214,6 +214,8 @@ class Candidate(ContractModel):
     gap_evidence: list[EvidenceItem] = Field(default_factory=list)
     # what the Gap Analyst's claims cite and what M6 found for the idea
     found_evidence: list[EvidenceItem] = Field(default_factory=list)
+    # the Gap Analyst's complaints and missing features whose evidence M6 has
+    claims: list[str] = Field(default_factory=list)
     # the Skeptic's objections until the Critic has checked them, then only the supported ones
     objections: list[Objection] = Field(default_factory=list)
 
@@ -227,6 +229,7 @@ class Child(ContractModel):
     run_id: NonEmptyStr
     idea: GeneratedIdea
     outcome: ChildOutcome = "pending"
+    claims: list[str] = Field(default_factory=list)
     spend: Spend = Field(default_factory=Spend)
     verdict: Verdict | None = None
 

@@ -116,8 +116,15 @@ export interface ClarifyQuestion {
  * Verdict cards, ranked for Discover (one entry for Validate).
  */
 export interface RunResult {
+  gaps?: Gaps;
   reasons?: Reasons;
   verdicts: Verdicts;
+}
+/**
+ * idea_id -> complaints and missing features (Discover)
+ */
+export interface Gaps {
+  [k: string]: string[];
 }
 /**
  * idea_id -> one-line reason

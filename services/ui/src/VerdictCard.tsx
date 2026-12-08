@@ -15,8 +15,8 @@ const loweredFrom = (score: number | null | undefined, reason: string) => {
   return score != null && quoted > score ? quoted : undefined;
 };
 
-export function VerdictCard({ card: initial, title, onRun, api, reason }: {
-  card: Verdict; title: string; onRun: (id: string) => void; api: Gateway; reason?: string;
+export function VerdictCard({ card: initial, title, onRun, api, reason, gaps }: {
+  card: Verdict; title: string; onRun: (id: string) => void; api: Gateway; reason?: string; gaps?: string[];
 }) {
   const [revision, setRevision] = useState<Verdict>();
   const [proposals, setProposals] = useState<WhatIfProposal[]>();
@@ -62,6 +62,10 @@ export function VerdictCard({ card: initial, title, onRun, api, reason }: {
       <span className={`verdict-label verdict-${card.verdict.toLowerCase()}`}>{readable(card.verdict)}</span>
     </div>
     {reason && <p>{reason}</p>}
+    {Boolean(gaps?.length) && <>
+      <h4>Complaints and missing features found</h4>
+      <ul>{gaps?.map((gap) => <li key={gap}>{gap}</li>)}</ul>
+    </>}
     <div className="facts">
       <div><span>Overall</span><strong>{scoreLabel(card.score)}{card.score != null && " / 100"}</strong></div>
       <div><span>Confidence</span><strong>{percent(card.confidence)}</strong></div>
