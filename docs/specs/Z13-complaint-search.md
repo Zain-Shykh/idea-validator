@@ -81,3 +81,8 @@ Not a controlled comparison: the model changed (`gemini-3.1-flash-lite` before),
 calls failed (provider 503). All 7 failed runs ended with `KB_UNAVAILABLE` after `search_kb`
 timeouts. The regression gate failed (errors 7, evidence_cited_ratio 0.85). Criterion 5 is reported;
 no improvement in agreement is shown.
+
+Follow-up (2026-12-08): cause of the `search_kb` timeouts. The KB reranker is CPU-bound: with
+rerank, one search takes 1.3 s and 8 concurrent searches take about 9.5 s each (0.4 s without
+rerank), against a 10 s validator timeout. `VALIDATORS_KB_TIMEOUT_S` default raised to 30 s.
+Not yet verified by a rerun.
