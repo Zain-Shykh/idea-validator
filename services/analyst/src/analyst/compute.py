@@ -1,6 +1,7 @@
 """Deterministic analytics over a materialized KB read snapshot."""
 
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from hashlib import sha256
@@ -35,7 +36,13 @@ def months(as_of: date) -> list[str]:
     return [f"{i // 12:04d}-{i % 12 + 1:02d}" for i in range(end - 12, end)]
 
 
-def trend(values: list[int], size: int, upper_quartile: float) -> tuple[float, str]:
+def shares(values: list[int], totals: list[int]) -> list[float]:
+    """A niche's part of each month's items. Scouts read newest first, so raw counts rise for
+    every niche; the share shows which niches grow faster than the collection."""
+    return [v / t if t else 0.0 for v, t in zip(values, totals, strict=True)]
+
+
+def trend(values: Sequence[float], size: int, upper_quartile: float) -> tuple[float, str]:
     average = float(np.mean(values))
     if sum(value > 0 for value in values) < 3 or average == 0:
         return 0.0, "flat"
@@ -158,14 +165,15 @@ def build(cards: list[Card], as_of: date) -> dict:
         vocabulary = terms_for(members)
         upper = float(np.percentile([len(group) for group in groups], 75))
         output = {}
+        everything = series_for("all", cards, as_of).series
+        totals = [m.launches + m.mentions for m in everything]
         for group, assigned, terms in zip(groups, members, vocabulary, strict=True):
             identity = (
                 "niche_" + sha256("|".join(card.id for card in assigned).encode()).hexdigest()[:16]
             )
             series = series_for(identity, assigned, as_of)
-            slope, label = trend(
-                [m.launches + m.mentions for m in series.series], len(group), upper
-            )
+            counts = [m.launches + m.mentions for m in series.series]
+            slope, label = trend(shares(counts, totals), len(group), upper)
             niche = Niche(
                 niche_id=identity,
                 name=" / ".join(terms[:3]) or "Unclassified products",

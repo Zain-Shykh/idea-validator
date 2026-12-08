@@ -280,3 +280,4 @@ ID: `<PHASE>-<n>` (e.g. `Z2-3`), or `P-<n>` for process decisions outside a phas
 - 2026-12-09: Audit fix (WF-D4): the Gap Analyst's complaints and missing features, where M6 has their evidence, are kept on the run result (RunResult.gaps) and shown on each Discover card. UI files are Ahmad's; needs review.
 - 2026-12-09: Audit fix (M5-4): robots.txt is now checked for every source. GitHub and Algolia answer 404 and Stack Exchange 400, treated as no rules (RFC 9309); Firebase allows only .json paths. Ahmad's files; needs review.
 - 2026-12-09: Audit fix (AO-5): the drift CronJob runs after each scout schedule (00:30, 04:30, 06:30, 12:30, 18:30 UTC) instead of once a day.
+- 2026-12-09: Audit fix (M7-3): all 20 niches were 'rising' because scouts read newest first. The trend is now the slope of a niche's share of each month's items. This also changes the trend_growth feature given to the demand scorer. Ahmad's files; needs review.

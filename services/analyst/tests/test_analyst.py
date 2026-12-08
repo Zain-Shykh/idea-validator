@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from analyst.compute import Card, build, gap_groups, months, series_for, trend
+from analyst.compute import Card, build, gap_groups, months, series_for, shares, trend
 from analyst.main import build_app
 from analyst.store import Settings
 from common.service import ApiError
@@ -109,3 +109,12 @@ def test_failed_recompute_retains_published_snapshot(monkeypatch) -> None:
         assert store.read() == previous
     finally:
         store.engine.dispose()
+
+
+def test_a_niche_that_only_grows_with_the_collection_is_not_rising() -> None:
+    totals = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120]
+    steady = [t // 10 for t in totals]
+    assert trend(steady, 5, 10)[1] == "rising"  # raw counts mislead
+    assert trend(shares(steady, totals), 5, 10)[1] == "flat"
+    faster = [i * i for i in range(12)]
+    assert trend(shares(faster, totals), 5, 10)[1] == "rising"
