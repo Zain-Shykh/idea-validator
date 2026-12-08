@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { isTerminal, type Gateway, type Run } from "./api";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { isTerminal, type Gateway, type Run, errorText } from "./api";
 import { readable, VerdictCard } from "./VerdictCard";
 import type { RunEvent } from "./contracts/RunEvent";
 
@@ -24,6 +24,10 @@ export function Workflows({ api, active, onRun, activity }: {
     return () => controller.abort();
   }, [api, finishedDiscover]);
   const last = events.at(-1);
+  const feed = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (feed.current) feed.current.scrollTop = feed.current.scrollHeight;
+  }, [last?.seq]);
   const spend = last?.spend ?? run?.spend;
   const activeAgent = [...events].reverse().find((event) => event.agent)?.agent;
   const approval = run?.status === "AWAITING_APPROVAL" ? run.pending?.approval : null;
@@ -36,7 +40,7 @@ export function Workflows({ api, active, onRun, activity }: {
     try {
       await task();
     } catch (err) {
-      setError(String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -110,10 +114,10 @@ export function Workflows({ api, active, onRun, activity }: {
         <div><span>Tokens</span><strong>{spend.tokens ?? 0}{run && ` / ${run.budget.max_tokens}`}</strong></div>
         <div><span>Steps</span><strong>{spend.steps ?? 0}{run && ` / ${run.budget.max_steps}`}</strong></div>
       </div>}
-      {events.length > 0 && <ol className="panel feed" role="log" aria-label="Agent events">
+      {events.length > 0 && <ol ref={feed} className="panel feed" role="log" aria-label="Agent events">
         {events.map((item) => <li key={item.seq}>
           <span>{item.agent ? readable(item.agent) : "Workflow"}</span>
-          <strong>{item.message}{typeof item.data?.tool === "string" && <small>{readable(item.data.tool)}</small>}</strong>
+          <strong>{item.message}{typeof item.data?.tool === "string" && item.data.tool !== item.message && <small>{readable(item.data.tool)}</small>}</strong>
           <small>{readable(item.type)}</small>
         </li>)}
       </ol>}

@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import type { Gateway } from "./api";
+import { errorText } from "./api";
 import type { EvidenceResponse } from "./contracts/EvidenceResponse";
 import type { Verdict } from "./contracts/Verdict";
 import type { WhatIfProposal } from "./contracts/WhatIfProposalsResponse";
@@ -30,7 +31,7 @@ export function VerdictCard({ card: initial, title, onRun, api, reason }: {
     api.evidence(ideaId, version, controller.signal).then((reply) => {
       if (!controller.signal.aborted) setSources(reply);
     }).catch((err: unknown) => {
-      if (!controller.signal.aborted) setSourceError(String(err));
+      if (!controller.signal.aborted) setSourceError(errorText(err));
     });
     return () => controller.abort();
   }, [api, ideaId, version, resolveSources]);
@@ -43,7 +44,7 @@ export function VerdictCard({ card: initial, title, onRun, api, reason }: {
     try {
       await task();
     } catch (err) {
-      setError(String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }

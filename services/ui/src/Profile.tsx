@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { GatewayError, type Gateway } from "./api";
+import { GatewayError, type Gateway, errorText } from "./api";
 import type { ProfileUpdate } from "./contracts/ProfileUpdate";
 import type { StudentProfile } from "./contracts/StudentProfile";
 
@@ -17,7 +17,7 @@ export function Profile({ api, onSaved }: { api: Gateway; onSaved: () => void })
     const controller = new AbortController();
     api.profile(controller.signal).then(setProfile).catch((err: unknown) => {
       if (controller.signal.aborted || (err instanceof GatewayError && err.status === 404)) return;
-      setError(String(err));
+      setError(errorText(err));
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false);
     });
@@ -41,7 +41,7 @@ export function Profile({ api, onSaved }: { api: Gateway; onSaved: () => void })
       setSaved(true);
       onSaved();
     } catch (err) {
-      setError(String(err));
+      setError(errorText(err));
     } finally {
       setSaving(false);
     }

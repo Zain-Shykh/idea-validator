@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { consumeEvents, GatewayError, isTerminal, type Gateway, type Run } from "./api";
+import { consumeEvents, GatewayError, isTerminal, type Gateway, type Run, errorText } from "./api";
 import type { RunEvent } from "./contracts/RunEvent";
 
 type Activity = { run?: Run; events: RunEvent[]; issue: string; connecting: boolean };
@@ -37,7 +37,7 @@ export function useRun(api: Gateway, id?: string) {
 
     function failure(error: unknown) {
       if (error instanceof GatewayError && [401, 403, 404].includes(error.status)) fatal = true;
-      update((current) => ({ ...current, issue: String(error), connecting: !fatal }));
+      update((current) => ({ ...current, issue: errorText(error), connecting: !fatal }));
     }
 
     async function poll() {

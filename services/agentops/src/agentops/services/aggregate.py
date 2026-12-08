@@ -1,6 +1,7 @@
 """Pure arithmetic: a run's records -> its index row; index rows -> the dashboard (AO-6)."""
 
 import math
+import re
 from collections import Counter
 from collections.abc import Sequence
 from datetime import datetime, timedelta
@@ -84,6 +85,9 @@ def index_row(run_id: str, records: Sequence[TraceRecord]) -> TraceIndex:
     )
 
 
+BACKGROUND_ID = re.compile(r"scout_|whatif_|run_[0-9a-f]{26}$")
+
+
 def percentile(ordered: Sequence[int], percent: int) -> int:
     """Nearest rank: the smallest value with at least ``percent`` % of values at or below it."""
     return ordered[max(0, math.ceil(percent * len(ordered) / 100) - 1)]
@@ -95,8 +99,12 @@ def summarise(rows: Sequence[TraceIndex], now: datetime) -> OpsSummary:
     statuses: Counter[str] = Counter()
     latency: dict[str, list[int]] = {}
     cacheable = cache_hits = fallbacks = injections = 0
+    runs = 0
     for row in rows:
-        statuses[row.status] += 1
+        # Scouts, what-if lookups and claim challenges trace too, but are not workflow runs.
+        if row.workflow or not BACKGROUND_ID.match(row.run_id):
+            runs += 1
+            statuses[row.status] += 1
         verdicts.update(row.metrics["verdicts"])
         approvals.update(row.metrics["approvals"])
         for agent, values in row.metrics["latency"].items():
@@ -121,7 +129,7 @@ def summarise(rows: Sequence[TraceIndex], now: datetime) -> OpsSummary:
         )
     return OpsSummary(
         generated_at=now,
-        runs_total=len(rows),
+        runs_total=runs,
         verdicts_total=total_verdicts,
         verdict_counts={label: verdicts[label.value] for label in VerdictLabel},
         cost_per_verdict_usd=total_cost / total_verdicts if total_verdicts else 0,

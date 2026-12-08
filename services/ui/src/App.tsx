@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type FormEvent } from "react";
-import { gateway, type Gateway } from "./api";
+import { gateway, type Gateway, errorText } from "./api";
 import { History } from "./History";
 import { Ops } from "./Ops";
 import { Profile } from "./Profile";
@@ -28,7 +28,7 @@ function Login({ api, onToken }: { api: Gateway; onToken: (token: string) => voi
       }
       onToken((await api.login(credentials)).access_token);
     } catch (err) {
-      setError(String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Gateway } from "./api";
+import { errorText } from "./api";
 import type { OpsSummary } from "./contracts/OpsSummary";
 import { percent, readable } from "./VerdictCard";
 
@@ -11,7 +12,7 @@ export function Ops({ api }: { api: Gateway }) {
     const controller = new AbortController();
     setError("");
     api.ops(controller.signal).then(setSummary).catch((err: unknown) => {
-      if (!controller.signal.aborted) setError(String(err));
+      if (!controller.signal.aborted) setError(errorText(err));
     });
     return () => controller.abort();
   }, [api, refresh]);
@@ -46,7 +47,7 @@ export function Ops({ api }: { api: Gateway }) {
           <th scope="col">Agent</th><th scope="col">Calls</th><th scope="col">Average</th>
           <th scope="col">P50</th><th scope="col">P95</th>
         </tr></thead><tbody>{summary.agent_latency.map((agent) => <tr key={agent.agent}>
-          <th scope="row">{agent.agent}</th><td>{agent.calls}</td><td>{agent.avg_ms} ms</td>
+          <th scope="row">{agent.agent}</th><td>{agent.calls}</td><td>{Math.round(agent.avg_ms)} ms</td>
           <td>{agent.p50_ms ?? 0} ms</td><td>{agent.p95_ms} ms</td>
         </tr>)}</tbody></table>
       </div>
