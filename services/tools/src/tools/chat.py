@@ -21,6 +21,7 @@ from tools.state import TOKENS, Cache, Charge, Ledger, WindowRate, cache_metric
 
 HOST = "generativelanguage.googleapis.com"
 SLOT_WAIT_SECONDS = 4
+RETRY_DELAYS_S = (1.0, 4.0)
 COST = Counter("ideaval_tools_cost_usd_total", "Known provider cost in USD", ["model"])
 
 
@@ -131,18 +132,27 @@ class Gemini:
                     with_options = (
                         {"response_format": {"type": "json_object"}} if body.response_format else {}
                     )
-                    reply = await library.acompletion(
-                        model=model,
-                        api_base=f"https://{HOST}/v1beta",
-                        api_key=self.key,
-                        messages=messages(body),
-                        max_tokens=body.max_tokens,
-                        temperature=body.temperature,
-                        timeout=40,
-                        num_retries=0,
-                        client=handler,
-                        **with_options,
-                    )
+                    # The free tier answers 503 "high demand" in bursts: at most two retries,
+                    # inside the same 45 s budget.
+                    for delay in (*RETRY_DELAYS_S, None):
+                        try:
+                            reply = await library.acompletion(
+                                model=model,
+                                api_base=f"https://{HOST}/v1beta",
+                                api_key=self.key,
+                                messages=messages(body),
+                                max_tokens=body.max_tokens,
+                                temperature=body.temperature,
+                                timeout=40,
+                                num_retries=0,
+                                client=handler,
+                                **with_options,
+                            )
+                            break
+                        except library.ServiceUnavailableError:
+                            if delay is None:
+                                raise
+                            await asyncio.sleep(delay)
         except (TimeoutError, library.Timeout):
             raise ApiError(504, "PROVIDER_TIMEOUT", "Gemini request timed out") from None
         except library.RateLimitError:
