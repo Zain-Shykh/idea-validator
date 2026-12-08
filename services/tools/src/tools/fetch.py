@@ -132,7 +132,9 @@ class Fetcher:
                 # no robots file: GitHub and Algolia answer 404, Stack Exchange 400 (RFC 9309)
                 if status in (400, 404):
                     raw = b""
-                elif status != 200 or not headers.get("content-type", "").startswith("text/plain"):
+                elif status != 200 or "text/plain" not in headers.get(
+                    "content-type", ""
+                ):  # Firebase sends two
                     raise ValueError
                 rules = raw.decode("utf-8-sig")
                 if any(line.split("#", 1)[0].strip() for line in rules.splitlines()) and (
