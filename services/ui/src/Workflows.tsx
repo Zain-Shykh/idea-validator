@@ -138,7 +138,8 @@ export function Workflows({ api, active, onRun, activity }: {
       </form>}
       {run?.result?.verdicts.length === 0 && <p role="status">No ideas received a verdict for this run.</p>}
       {run?.result?.verdicts.map((card, index) => <VerdictCard key={`${card.idea_id}-${card.version}`}
-        card={card} api={api} onRun={(id) => onRun({ id })}
+        card={card} api={api}
+        onRun={(id) => onRun({ id, title: run.workflow === "discover" ? titles[card.idea_id] : active.title })}
         reason={run.result?.reasons?.[card.idea_id]}
         title={run.workflow === "discover" ? `Rank ${index + 1} · ${titles[card.idea_id] ?? card.idea_id}` : active.title ?? "Idea verdict"} />)}
     </section>}
