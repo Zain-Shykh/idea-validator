@@ -72,9 +72,15 @@ def api(
     async def resolve(host: str) -> list[str]:
         return list(ips)
 
+    def with_robots(request: httpx.Request) -> httpx.Response:
+        # only the YC fixtures script their own robots.txt; the other sources have none
+        if request.url.path == "/robots.txt" and request.headers["host"] != "yc-oss.github.io":
+            return httpx.Response(404)
+        return upstream(request)
+
     app = build_app(
         Settings(gemini_key=SecretStr(""), agentops_url=None),
-        http=PublicHttps(resolve, httpx.MockTransport(upstream)),
+        http=PublicHttps(resolve, httpx.MockTransport(with_robots)),
         provider=provider,
     )
     for sources in app.state.fetcher.sources.sources.values():
@@ -173,6 +179,7 @@ def test_redirect_policy_rechecks_and_keeps_final_provenance() -> None:
         (200, "User-agent: *\nDisallow: /api/*", 451),
         (200, "User-agent: IdeaValidatorBot\nAllow: /api/meta.json", 200),
         (404, "", 200),
+        (400, "", 200),
     ],
 )
 def test_robots_fail_closed_and_cache_policy(status: int, rules: str, expected: int) -> None:
