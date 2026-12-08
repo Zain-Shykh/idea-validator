@@ -9,6 +9,12 @@ export const readable = (value: string) => value.replaceAll("_", " ");
 export const percent = (value: number) => `${Math.round(value * 100)}%`;
 export const scoreLabel = (score: number | null | undefined) => score == null ? "Not scored" : String(score);
 
+// The reason quotes the scorer; M11 then subtracts a penalty for each upheld skeptic objection.
+const loweredFrom = (score: number | null | undefined, reason: string) => {
+  const quoted = Number(/ ([\d.]+)\/5 from /.exec(reason)?.[1]);
+  return score != null && quoted > score ? quoted : undefined;
+};
+
 export function VerdictCard({ card: initial, title, onRun, api, reason }: {
   card: Verdict; title: string; onRun: (id: string) => void; api: Gateway; reason?: string;
 }) {
@@ -82,7 +88,10 @@ export function VerdictCard({ card: initial, title, onRun, api, reason }: {
         <thead><tr><th scope="col">Dimension</th><th scope="col">Score / 5</th><th scope="col">Weight</th><th scope="col">Evidence and rationale</th></tr></thead>
         <tbody>{card.scores.map((item) => <tr key={item.dimension}>
           <th scope="row">{readable(item.dimension)}</th>
-          <td>{scoreLabel(item.score)}<small>{percent(item.confidence)} confidence</small></td>
+          <td>{scoreLabel(item.score)}<small>{percent(item.confidence)} confidence</small>
+            {loweredFrom(item.score, item.reason) !== undefined &&
+              <small>Lowered from {loweredFrom(item.score, item.reason)} after skeptic objections</small>}
+          </td>
           <td>{card.weights[item.dimension]}%</td>
           <td><p>{item.reason}</p>
             <div className="citation-list">{item.evidence_ids.map((id) =>

@@ -8,6 +8,7 @@ import { Workflows, type ActiveRun } from "./Workflows";
 
 const TOKEN = "ideaval.session";
 const ACTIVE = "ideaval.active-run";
+const TITLE = "ideaval.active-title";
 type Page = "Workflows" | "Profile" | "History" | "Operations";
 
 function Login({ api, onToken }: { api: Gateway; onToken: (token: string) => void }) {
@@ -58,7 +59,7 @@ function Workspace({ api, logout }: { api: Gateway; logout: () => void }) {
     sessionStorage.getItem(ACTIVE) ? "Workflows" : "Profile");
   const [active, setActive] = useState<ActiveRun | undefined>(() => {
     const id = sessionStorage.getItem(ACTIVE);
-    return id ? { id } : undefined;
+    return id ? { id, title: sessionStorage.getItem(TITLE) ?? undefined } : undefined;
   });
   const [profileSaved, setProfileSaved] = useState(false);
   const activity = useRun(api, active?.id);
@@ -70,6 +71,8 @@ function Workspace({ api, logout }: { api: Gateway; logout: () => void }) {
       return;
     }
     sessionStorage.setItem(ACTIVE, run.id);
+    if (run.title) sessionStorage.setItem(TITLE, run.title);
+    else sessionStorage.removeItem(TITLE);
     setActive(run);
     setPage("Workflows");
   }
@@ -101,6 +104,7 @@ export function App({ apiBase }: { apiBase: string }) {
   const logout = useCallback(() => {
     sessionStorage.removeItem(TOKEN);
     sessionStorage.removeItem(ACTIVE);
+    sessionStorage.removeItem(TITLE);
     setToken(null);
   }, []);
   const authenticated = useMemo(

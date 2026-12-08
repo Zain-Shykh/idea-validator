@@ -85,7 +85,7 @@ def index_row(run_id: str, records: Sequence[TraceRecord]) -> TraceIndex:
     )
 
 
-BACKGROUND_ID = re.compile(r"scout_|whatif_|run_[0-9a-f]{26}$")
+BACKGROUND_ID = re.compile(r"scout_|whatif_|run_adhoc_|run_[0-9a-f]{26}$")
 
 
 def percentile(ordered: Sequence[int], percent: int) -> int:
