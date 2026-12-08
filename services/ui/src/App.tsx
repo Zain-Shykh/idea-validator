@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type FormEvent } from "react";
-import { gateway, type Gateway, errorText } from "./api";
+import { errorText, gateway, GatewayError, type Gateway } from "./api";
 import { History } from "./History";
 import { Ops } from "./Ops";
 import { Profile } from "./Profile";
@@ -29,7 +29,8 @@ function Login({ api, onToken }: { api: Gateway; onToken: (token: string) => voi
       }
       onToken((await api.login(credentials)).access_token);
     } catch (err) {
-      setError(errorText(err));
+      setError(registering && err instanceof GatewayError && err.status === 409
+        ? "An account with this email already exists." : errorText(err));
     } finally {
       setBusy(false);
     }

@@ -75,7 +75,7 @@ export function History({ api, onRun }: { api: Gateway; onRun: (id: string) => v
     {ideas?.length === 0 && <p>No ideas in this view yet.</p>}
     {Boolean(ideas?.length) && <ul className="panel idea-list">{ideas?.map((idea) =>
       <li key={idea.id}><div><strong>{idea.title}</strong>
-        <p className="muted">{idea.source === "own" ? "My idea" : "Discovered"} · {idea.versions?.length ?? 0} versions</p>
+        <p className="muted">{idea.source === "own" ? "My idea" : "Discovered"} · {idea.versions?.length ?? 0} {idea.versions?.length === 1 ? "version" : "versions"}</p>
       </div><span>{idea.latest_verdict ? readable(idea.latest_verdict.verdict) : "Awaiting verdict"}</span>
         <button className="secondary" aria-label={`View versions for ${idea.title}`}
           onClick={() => setSelection(idea)}>View versions</button>
