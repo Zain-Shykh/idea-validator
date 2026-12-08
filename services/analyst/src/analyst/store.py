@@ -58,21 +58,12 @@ class Store:
         with self.engine.connect() as conn:
             exists = conn.scalar(text("SELECT to_regclass('analyst.snapshot')"))
             if exists:
-                row = (
-                    conn.execute(
-                        text("""
-                    SELECT s.payload, s.version, k.version AS kb_version
-                    FROM analyst.snapshot s CROSS JOIN kb.index_state k
-                """)
-                    )
-                    .mappings()
-                    .first()
-                )
-                if row and row["version"] == row["kb_version"]:
-                    return dict(row["payload"])
-        raise ApiError(
-            503, "ANALYST_NOT_READY", "Recompute the Analyst snapshot for the current KB"
-        )
+                # The last published snapshot is served while the next recompute runs: Scouts
+                # move the KB version all the time. The payload names the version it was built from.
+                payload = conn.scalar(text("SELECT payload FROM analyst.snapshot"))
+                if payload:
+                    return dict(payload)
+        raise ApiError(503, "ANALYST_NOT_READY", "No Analyst snapshot is published yet")
 
     def recompute(self, as_of: date) -> dict:
         with (
@@ -81,6 +72,8 @@ class Store:
         ):
             if not conn.scalar(text("SELECT pg_try_advisory_xact_lock(197331007)")):
                 raise ApiError(409, "RECOMPUTE_BUSY", "Another Analyst recompute is running")
+            # reading every card and chunk outlasts the 20 s limit meant for API reads
+            conn.execute(text("SET LOCAL statement_timeout = 180000"))
             conn.execute(text("CREATE SCHEMA IF NOT EXISTS analyst"))
             conn.execute(
                 text("""

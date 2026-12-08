@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from analyst.compute import Card, build, gap_groups, months, series_for, trend
 from analyst.main import build_app
 from analyst.store import Settings
+from common.service import ApiError
 
 
 def test_months_and_provenance_keep_zeroes_and_skip_partial_month() -> None:
@@ -65,6 +66,21 @@ def test_unconfigured_service_is_unready_and_fixture_is_empty() -> None:
     with TestClient(build_app(Settings(fixture=True))) as client:
         assert client.get("/ready").status_code == 200
         assert client.get("/gaps").json() == {"gaps": []}
+
+
+def test_last_snapshot_is_served_when_the_kb_has_moved_on() -> None:
+    from unittest.mock import MagicMock
+
+    from analyst.store import Store
+
+    store = Store.__new__(Store)
+    store.engine = MagicMock()
+    conn = store.engine.connect.return_value.__enter__.return_value
+    conn.scalar.side_effect = ["analyst.snapshot", {"niches": {}, "kb_version": "kb-1"}]
+    assert store.read()["kb_version"] == "kb-1"
+    conn.scalar.side_effect = ["analyst.snapshot", None]
+    with pytest.raises(ApiError, match="No Analyst snapshot"):
+        store.read()
 
 
 @pytest.mark.integration
