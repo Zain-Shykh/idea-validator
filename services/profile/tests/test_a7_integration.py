@@ -90,7 +90,7 @@ def settings() -> ProfileSettings:
     with engine.connect() as conn:
         assert conn.scalar(text("SELECT id FROM a7_test_sentinel.probe")) == 7
         assert conn.scalar(text("SELECT version_num FROM kb.alembic_version")) == "kb_0002"
-        assert conn.scalar(text("SELECT version_num FROM public.alembic_version")) == "0001"
+        assert conn.scalar(text("SELECT version_num FROM public.alembic_version")) == "0002"
     engine.dispose()
     return ProfileSettings(database_url=SecretStr(db), redis_url=SecretStr(redis))
 

@@ -35,13 +35,30 @@ from common.service import ApiError
 from profile_service.repositories import (
     Repository,
     append_turn,
+    approval_row,
+    has_profile,
     idea_at,
+    idea_id_of_version,
+    idea_ids,
+    insert_approval,
+    insert_idea,
+    insert_run,
+    insert_user,
+    insert_verdict,
     insert_version,
     load,
     lock,
     missing,
     owned,
-    query,
+    profile_body,
+    run_row,
+    run_verdict,
+    save_approval,
+    save_run,
+    turns_of,
+    upsert_profile,
+    user_by_email,
+    user_exists,
     verdict_at,
 )
 
@@ -88,32 +105,14 @@ class ProfileService:
             raise ApiError(422, "INVALID_EMAIL", "Invalid email address")
         new = User(user_id=str(uuid4()), email=email)
         password_hash = HASHER.hash(body.password)
-        with self.repository.engine.begin() as conn:
-            created = query(
-                conn,
-                """
-                INSERT INTO profile.users(id,email,password_hash) VALUES(:id,:email,:digest)
-                ON CONFLICT(email) DO NOTHING RETURNING id
-            """,
-                id=new.user_id,
-                email=email,
-                digest=password_hash,
-            ).scalar()
-            if created is None:
+        with self.repository.begin() as conn:
+            if not insert_user(conn, new.user_id, email, password_hash):
                 raise conflict("Account already exists")
         return new
 
     def verify(self, body: UserCredentials) -> User:
-        with self.repository.engine.connect() as conn:
-            row = (
-                query(
-                    conn,
-                    "SELECT id,email,password_hash FROM profile.users WHERE email=:email",
-                    email=body.email.strip().casefold(),
-                )
-                .mappings()
-                .first()
-            )
+        with self.repository.read() as conn:
+            row = user_by_email(conn, body.email.strip().casefold())
         valid: bool
         try:
             valid = HASHER.verify(row["password_hash"] if row else dummy_hash(), body.password)
@@ -138,17 +137,8 @@ class ProfileService:
 
     def profile(self, user_id: str) -> StudentProfile:
         uid = owner(user_id)
-        with self.repository.engine.connect() as conn:
-            return load(
-                StudentProfile,
-                query(
-                    conn,
-                    """
-                SELECT body FROM profile.profiles WHERE owner=:uid
-            """,
-                    uid=uid,
-                ).scalar(),
-            )
+        with self.repository.read() as conn:
+            return load(StudentProfile, profile_body(conn, uid))
 
     def save_profile(self, user_id: str, body: StudentProfile, key: str | None) -> StudentProfile:
         uid = owner(user_id)
@@ -156,29 +146,15 @@ class ProfileService:
             raise missing()
 
         def save(conn: Connection) -> StudentProfile:
-            if not query(conn, "SELECT id FROM profile.users WHERE id=:uid", uid=uid).scalar():
+            if not user_exists(conn, uid):
                 raise missing()
-            current = query(
-                conn,
-                """
-                SELECT body FROM profile.profiles WHERE owner=:uid
-            """,
-                uid=uid,
-            ).scalar()
+            current = profile_body(conn, uid)
             if current and StudentProfile.model_validate(current).model_dump(
                 exclude={"version"}
             ) == body.model_dump(exclude={"version"}):
                 return load(StudentProfile, current)
             updated = body.model_copy(update={"version": current["version"] + 1 if current else 1})
-            query(
-                conn,
-                """
-                INSERT INTO profile.profiles VALUES(:uid,CAST(:body AS jsonb))
-                ON CONFLICT(owner) DO UPDATE SET body=EXCLUDED.body
-            """,
-                uid=uid,
-                body=updated.model_dump_json(),
-            )
+            upsert_profile(conn, uid, updated)
             return updated
 
         return self.write(uid, "profile", key, body, StudentProfile, save)
@@ -187,7 +163,7 @@ class ProfileService:
         uid = owner(body.user_id)
 
         def create(conn: Connection) -> Idea:
-            if not query(conn, "SELECT id FROM profile.users WHERE id=:uid", uid=uid).scalar():
+            if not user_exists(conn, uid):
                 raise missing()
             now = datetime.now(UTC)
             idea = Idea(
@@ -198,13 +174,7 @@ class ProfileService:
                 niche_id=body.niche_id,
                 created_at=now,
             )
-            query(
-                conn,
-                "INSERT INTO profile.ideas VALUES(:id,:uid,CAST(:body AS jsonb))",
-                id=idea.id,
-                uid=uid,
-                body=idea.model_dump_json(),
-            )
+            insert_idea(conn, idea, uid)
             version = IdeaVersion(
                 id=f"version_{uuid4().hex}",
                 idea_id=idea.id,
@@ -220,21 +190,13 @@ class ProfileService:
 
     def idea(self, idea_id: str) -> Idea:
         uid = owner()
-        with self.repository.engine.connect() as conn:
+        with self.repository.read() as conn:
             return idea_at(conn, idea_id, uid)
 
     def idea_of_version(self, version_id: str) -> Idea:
         uid = owner()
-        with self.repository.engine.connect() as conn:
-            idea_id = query(
-                conn,
-                """
-                SELECT v.idea_id FROM profile.idea_versions v JOIN profile.ideas i ON i.id=v.idea_id
-                WHERE v.id=:id AND i.owner=:uid
-            """,
-                id=version_id,
-                uid=uid,
-            ).scalar()
+        with self.repository.read() as conn:
+            idea_id = idea_id_of_version(conn, version_id, uid)
             if idea_id is None:
                 raise missing()
             return idea_at(conn, idea_id, uid)
@@ -264,20 +226,8 @@ class ProfileService:
 
     def history(self) -> list[Idea]:
         uid = owner()
-        with self.repository.engine.connect().execution_options(
-            isolation_level="REPEATABLE READ"
-        ) as conn:
-            ids = (
-                query(
-                    conn,
-                    """
-                SELECT id FROM profile.ideas WHERE owner=:uid ORDER BY body->>'created_at' DESC,id
-            """,
-                    uid=uid,
-                )
-                .scalars()
-                .all()
-            )
+        with self.repository.read(repeatable=True) as conn:
+            ids = idea_ids(conn, uid)
             return [idea_at(conn, idea_id, uid) for idea_id in ids]
 
     def create_run(self, body: RunCreate) -> RunRecord:
@@ -285,11 +235,7 @@ class ProfileService:
 
         def create(conn: Connection) -> RunRecord:
             lock(conn, f"profile-run:{body.run_id}")
-            current = (
-                query(conn, "SELECT owner,body FROM profile.runs WHERE id=:id", id=body.run_id)
-                .mappings()
-                .first()
-            )
+            current = run_row(conn, body.run_id)
             if current:
                 if str(current["owner"]) != uid:
                     raise missing()
@@ -302,30 +248,21 @@ class ProfileService:
                 ):
                     raise conflict("Run already exists with different inputs")
                 return previous
-            if not query(
-                conn, "SELECT owner FROM profile.profiles WHERE owner=:uid", uid=uid
-            ).scalar():
+            if not has_profile(conn, uid):
                 raise missing()
             if body.parent_run_id:
                 owned(conn, "runs", body.parent_run_id, uid)
             run = RunRecord(
                 **body.model_dump(), status=RunState.QUEUED, created_at=datetime.now(UTC)
             )
-            query(
-                conn,
-                "INSERT INTO profile.runs VALUES(:id,:uid,:parent,CAST(:body AS jsonb))",
-                id=run.run_id,
-                uid=uid,
-                parent=run.parent_run_id,
-                body=run.model_dump_json(),
-            )
+            insert_run(conn, run, uid)
             return run
 
         return self.write(uid, "runs", None, body, RunRecord, create)
 
     def run(self, run_id: str) -> RunRecord:
         uid = owner()
-        with self.repository.engine.connect() as conn:
+        with self.repository.read() as conn:
             return load(RunRecord, owned(conn, "runs", run_id, uid))
 
     def update_run(self, run_id: str, patch: RunUpdate) -> RunRecord:
@@ -347,12 +284,7 @@ class ProfileService:
                 raise conflict("A new checkpoint is required")
             if patch.state is not None:
                 self.validate_checkpoint(conn, uid, old, new)
-            query(
-                conn,
-                "UPDATE profile.runs SET body=CAST(:body AS jsonb) WHERE id=:id",
-                body=new.model_dump_json(),
-                id=run_id,
-            )
+            save_run(conn, run_id, new)
             return new
 
         return self.write(uid, f"run:{run_id}", None, patch, RunRecord, update)
@@ -427,19 +359,10 @@ class ProfileService:
 
     def conversation(self, idea_id: str, run_id: str) -> list[dict]:
         uid = owner()
-        with self.repository.engine.connect() as conn:
+        with self.repository.read() as conn:
             owned(conn, "ideas", idea_id, uid)
             owned(conn, "runs", run_id, uid)
-            turns = query(
-                conn,
-                """
-                SELECT body FROM profile.conversations
-                WHERE idea_id=:idea AND run_id=:run AND owner=:uid
-            """,
-                idea=idea_id,
-                run=run_id,
-                uid=uid,
-            ).scalar()
+            turns = turns_of(conn, uid, run_id, idea_id)
             if turns is None:
                 raise missing()
             return list(turns)
@@ -451,11 +374,7 @@ class ProfileService:
             owned(conn, "runs", body.run_id, uid)
             approval_id = body.request.approval_id
             lock(conn, f"profile-approval:{approval_id}")
-            row = (
-                query(conn, "SELECT owner,body FROM profile.approvals WHERE id=:id", id=approval_id)
-                .mappings()
-                .first()
-            )
+            row = approval_row(conn, approval_id)
             if row:
                 if str(row["owner"]) != uid:
                     raise missing()
@@ -464,16 +383,7 @@ class ProfileService:
                     raise conflict("Approval already exists with different inputs")
                 return previous
             approval = Approval(**body.model_dump(), decision="pending")
-            query(
-                conn,
-                """
-                INSERT INTO profile.approvals VALUES(:id,:run,:uid,CAST(:body AS jsonb))
-            """,
-                id=approval_id,
-                run=body.run_id,
-                uid=uid,
-                body=approval.model_dump_json(),
-            )
+            insert_approval(conn, approval, uid)
             return approval
 
         return self.write(uid, "approvals", None, body, Approval, create)
@@ -493,12 +403,7 @@ class ProfileService:
             approval = previous.model_copy(
                 update={"decision": body.decision, "decided_at": datetime.now(UTC)}
             )
-            query(
-                conn,
-                "UPDATE profile.approvals SET body=CAST(:body AS jsonb) WHERE id=:id",
-                body=approval.model_dump_json(),
-                id=approval_id,
-            )
+            save_approval(conn, approval_id, approval)
             return approval
 
         return self.write(uid, "approval-decision", None, body, Approval, decide)
@@ -516,53 +421,28 @@ class ProfileService:
                 raise ApiError(422, "INVALID_VERSION", "Verdict does not match the idea version")
             if run.state.get("idea_version_id", body.idea_version_id) != body.idea_version_id:
                 raise conflict("Verdict does not match the run checkpoint")
-            existing = query(
-                conn, "SELECT body FROM profile.verdicts WHERE run_id=:run", run=card.run_id
-            ).scalar()
+            existing = run_verdict(conn, card.run_id)
             if existing is not None and load(VerdictStore, existing) != body:
                 raise conflict("Run already has a different verdict")
             if existing is None:
-                query(
-                    conn,
-                    """
-                    INSERT INTO profile.verdicts(run_id,idea_id,version_id,owner,body)
-                    VALUES(:run,:idea,:version,:uid,CAST(:body AS jsonb))
-                """,
-                    run=card.run_id,
-                    idea=card.idea_id,
-                    version=body.idea_version_id,
-                    uid=uid,
-                    body=body.model_dump_json(),
-                )
+                insert_verdict(conn, body, uid)
             return VerdictStored(verdict_id=f"verdict_{card.run_id}")
 
         return self.write(uid, "verdict", key, body, VerdictStored, save)
 
     def verdict(self, idea_id: str, version: int) -> VerdictStore:
         uid = owner()
-        with self.repository.engine.connect() as conn:
+        with self.repository.read() as conn:
             return verdict_at(conn, uid, idea_id, version)
 
     def verdict_from_run(self, run_id: str) -> VerdictStore:
         uid = owner()
-        with self.repository.engine.connect() as conn:
-            return load(
-                VerdictStore,
-                query(
-                    conn,
-                    """
-                SELECT body FROM profile.verdicts WHERE run_id=:id AND owner=:uid
-            """,
-                    id=run_id,
-                    uid=uid,
-                ).scalar(),
-            )
+        with self.repository.read() as conn:
+            return load(VerdictStore, run_verdict(conn, run_id, uid))
 
     def compare(self, a: str, b: str) -> CompareResponse:
         uid = owner()
-        with self.repository.engine.connect().execution_options(
-            isolation_level="REPEATABLE READ"
-        ) as conn:
+        with self.repository.read(repeatable=True) as conn:
 
             def comparison(identity: str) -> ComparedIdea:
                 idea = idea_at(conn, identity, uid)
