@@ -1,6 +1,0 @@
-# scripts/netpol_test.sh on minikube profile idea-validator (Calico), 2026-12-06 21:53
-deployment "tools" successfully rolled out
-tools: approved endpoint returned HTTP 200
-deployment "kb" successfully rolled out
-Defaulted container "kb" out of: kb, db-migrate (init)
-kb: DNS succeeded and outbound HTTPS was denied

@@ -1,6 +1,6 @@
 # Deviations Log
 
-> Every difference between what is **built** and what [`architecture.md`](architecture.md) (or a merged spec) **designed** is logged here — append-only, newest at the bottom. Process: [`../workflow.md`](../workflow.md) §8.
+> Every difference between what is **built** and what [`architecture.md`](architecture.md) (or a merged spec) **designed** is logged here — append-only, newest at the bottom. Process: `../workflow.md` §8.
 > This log feeds report section (a) "summary and changes from the architecture" (SUB-2a). Differences between **our architecture and the course's given architecture** (Description Fig. 1 / Guide) are listed separately in §2, because the report must explain those too.
 
 ## 1. Deviations from our baseline architecture

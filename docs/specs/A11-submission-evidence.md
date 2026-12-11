@@ -7,23 +7,23 @@ work-distribution plan. Zain retains sections a, c, e and f and his screenshots.
 
 ## Delivered
 
-- A four-page [working PDF](../report/report.pdf) and editable
-  [HTML source](../report/report.html). The four Zain sections remain explicitly
+- A four-page working PDF and editable
+  HTML source. The four Zain sections remain explicitly
   reserved and the assembled report limit is ten pages.
-- [Corpus and retrieval evidence](../evidence/screenshots/SS-17-a11-retrieval.png)
+- Corpus and retrieval evidence
   backed by the actual A4 snapshot and the frozen A5 rankings. The provisional
   judgment provenance is retained.
-- [Screenshot register](../evidence/screenshots/captions.md) with the protected
+- Screenshot register with the protected
   main check, actual merge conflict, Actions runs, Jenkins rehearsals,
   existing A9 UI, and retrieval evidence. The required-check half of SS-1
   and the live SS-5–7 remain open.
-- [Contribution snapshot](../contribution.md) with authored PRs, GitHub
+- Contribution snapshot with authored PRs, GitHub
   reviews and commit counts from frozen refs. Both signatures, hours and
   roll numbers remain for the members.
-- An [evidence status register](../report/evidence-status.md) that includes the
+- An evidence status register that includes the
   A11 conflict rehearsal between two of Ahmad's branches. The resolved merge has
   two parents. It did not change a shared branch. The two-member conflict in
-  [work distribution](../work-distribution.md) is still open. The SS-1, SS-2,
+  work distribution is still open. The SS-1, SS-2,
   SS-3 and SS-17 images are rendered text, so real screen captures are pending.
 
 ## Verification
@@ -40,7 +40,7 @@ work-distribution plan. Zain retains sections a, c, e and f and his screenshots.
 
 ## Closeout audit
 
-The [evidence register](../report/evidence-status.md#closeout-snapshot) records
+The evidence register records
 the exact verified heads, review states, available Zain evidence, integration
 conflicts and missing inputs by owner. The regenerated PDF links the available
 Z9 and Z11 material with its scope limits.
