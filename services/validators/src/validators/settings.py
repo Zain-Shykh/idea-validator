@@ -21,7 +21,7 @@ class ValidatorSettings(ServiceSettings):
     scorer_timeout_s: float = Field(default=90.0, gt=0)
     # one request, including the wait for a slot; six calls of 90 s fit
     deadline_s: float = Field(default=570.0, gt=0)
-    kb_timeout_s: float = Field(default=10.0, gt=0, le=30)
+    kb_timeout_s: float = Field(default=30.0, gt=0, le=30)
     effort_timeout_s: float = Field(default=20.0, gt=0, le=60)
     # up to SEARCH_K complaints in one prompt, with one repair
     relevance_timeout_s: float = Field(default=60.0, gt=0, le=120)

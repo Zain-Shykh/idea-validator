@@ -1,6 +1,6 @@
 # Deviations Log
 
-> Every difference between what is **built** and what [`architecture.md`](architecture.md) (or a merged spec) **designed** is logged here — append-only, newest at the bottom. Process: [`../workflow.md`](../workflow.md) §8.
+> Every difference between what is **built** and what [`architecture.md`](architecture.md) (or a merged spec) **designed** is logged here — append-only, newest at the bottom. Process: `../workflow.md` §8.
 > This log feeds report section (a) "summary and changes from the architecture" (SUB-2a). Differences between **our architecture and the course's given architecture** (Description Fig. 1 / Guide) are listed separately in §2, because the report must explain those too.
 
 ## 1. Deviations from our baseline architecture
@@ -65,3 +65,6 @@ These are not implementation deviations; they are baseline decisions that the re
 | B-008 | Clarifying questions at intake | Candidate questions at intake, asked only after a preliminary verdict shows the answer would flip it | U5 "only questions that change the result" needs a verdict to test against |
 | B-009 | Dashboard via Prometheus + Grafana or a page | Page in our UI reading M13 `/summary` | [ADR-006](../decisions/ADR-006-dashboard-in-ui.md) |
 | B-010 | Model import Job pulls weights | Weights shipped as an OCI image; Job copies them into a PVC | No pod besides M5 needs internet ([ADR-005](../decisions/ADR-005-scorer-serving-llamacpp-gguf.md)) |
+| D-038 | 2026-12-09 | Audit | Zain | VE-4b: the feasibility gate passes only if estimated effort ≤ 0.8 × available hours (`gates.feasibility.effort_margin`), not merely ≤ available hours | A margin for estimate error | VE-4b | Recorded after the 2026-12-08 audit |
+| D-039 | 2026-12-09 | Audit | Ahmad | DATA-9: the KB has no `card_sources`, `niches` or `niche_stats` tables; sources are rows in `raw_items`, niche statistics are the Analyst snapshot (D-031), and `ingestion_runs` has no per-source column | Fewer tables for the same data | DATA-9, M6i-4 | Recorded after the 2026-12-08 audit |
+| D-040 | 2026-12-09 | Audit | Ahmad | K8S-8: `tools` updates with `Recreate`, not `RollingUpdate` with `maxUnavailable: 0` | Its rate limits and budget ledger live in one process (D-028); two pods would double them | K8S-8 | Recorded after the 2026-12-08 audit |

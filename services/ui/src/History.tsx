@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Gateway } from "./api";
+import { errorText } from "./api";
 import type { CompareResponse } from "./contracts/CompareResponse";
 import type { IdeaWithVerdict } from "./contracts/IdeaWithVerdict";
 import type { IdeaVersionWithVerdict } from "./contracts/IdeaVersionWithVerdict";
@@ -21,7 +22,7 @@ export function History({ api, onRun }: { api: Gateway; onRun: (id: string) => v
     setIdeas(undefined);
     setHistoryError("");
     api.history(source || undefined, controller.signal).then(setIdeas).catch((err: unknown) => {
-      if (!controller.signal.aborted) setHistoryError(String(err));
+      if (!controller.signal.aborted) setHistoryError(errorText(err));
     });
     return () => controller.abort();
   }, [api, source]);
@@ -32,7 +33,7 @@ export function History({ api, onRun }: { api: Gateway; onRun: (id: string) => v
     setVersions(undefined);
     setVersionError("");
     api.versions(selection.id, controller.signal).then(setVersions).catch((err: unknown) => {
-      if (!controller.signal.aborted) setVersionError(String(err));
+      if (!controller.signal.aborted) setVersionError(errorText(err));
     });
     return () => controller.abort();
   }, [api, selection]);
@@ -52,7 +53,7 @@ export function History({ api, onRun }: { api: Gateway; onRun: (id: string) => v
     try {
       setComparison(await api.compare(a, b));
     } catch (err) {
-      setCompareError(String(err));
+      setCompareError(errorText(err));
     } finally {
       setComparing(false);
     }
@@ -74,7 +75,7 @@ export function History({ api, onRun }: { api: Gateway; onRun: (id: string) => v
     {ideas?.length === 0 && <p>No ideas in this view yet.</p>}
     {Boolean(ideas?.length) && <ul className="panel idea-list">{ideas?.map((idea) =>
       <li key={idea.id}><div><strong>{idea.title}</strong>
-        <p className="muted">{idea.source === "own" ? "My idea" : "Discovered"} · {idea.versions?.length ?? 0} versions</p>
+        <p className="muted">{idea.source === "own" ? "My idea" : "Discovered"} · {idea.versions?.length ?? 0} {idea.versions?.length === 1 ? "version" : "versions"}</p>
       </div><span>{idea.latest_verdict ? readable(idea.latest_verdict.verdict) : "Awaiting verdict"}</span>
         <button className="secondary" aria-label={`View versions for ${idea.title}`}
           onClick={() => setSelection(idea)}>View versions</button>

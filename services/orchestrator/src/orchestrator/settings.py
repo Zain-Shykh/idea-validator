@@ -37,7 +37,7 @@ class OrchestratorSettings(ServiceSettings):
     search_k: int = Field(default=20, ge=1, le=20)
     deep_search_pages: int = Field(default=15, ge=1, le=100)
     deep_search_page_cost_usd: float = Field(default=0.0005, ge=0)
-    scout_sources: str = "hackernews,github"
+    scout_sources: str = "hackernews,github,stackexchange"
     wait_timeout_s: int = Field(default=86_400, ge=60)
 
     # Discover (§6.4): how many survivors the debate aims for, how many are validated at once,

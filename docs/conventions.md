@@ -1,6 +1,6 @@
 # Conventions
 
-> Coding, testing and repository conventions for both members and all AI sessions. Process (branches, specs, PRs) is in [`workflow.md`](workflow.md); architecture in [`architecture/architecture.md`](architecture/architecture.md).
+> Coding, testing and repository conventions for both members and all AI sessions. Process (branches, specs, PRs) is in `workflow.md`; architecture in [`architecture/architecture.md`](architecture/architecture.md).
 
 ## 1. Python services
 

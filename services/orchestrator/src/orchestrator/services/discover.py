@@ -7,6 +7,7 @@ M11's (VE-1).
 """
 
 import asyncio
+import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 from urllib.parse import quote
@@ -42,7 +43,7 @@ from common.contracts.kb import EvidenceRequest, EvidenceResponse, SearchRequest
 from common.contracts.profile import IdeaCreate, RunCreate, RunRecord
 from common.contracts.verdict import VerdictConfigResponse
 from common.http import ServiceError
-from common.idea_rules import available_hours, effort_band, is_complaint, same_customer
+from common.idea_rules import available_hours, effort_band, is_complaint, same_customer, words
 from common.idea_text import shorten
 from common.injection import scan_text
 from orchestrator.services import validate
@@ -71,6 +72,7 @@ DiscoverContext = RunContext[DiscoverCheckpoint]
 
 MAX_NICHES = 3
 MAX_GAPS = 12
+MAX_CLAIMS = 4
 MAX_GAPS_PER_NICHE = 4
 MAX_GAP_EVIDENCE = 6
 MAX_SKEPTIC_EVIDENCE = 20
@@ -152,6 +154,7 @@ async def _drop(
 
 async def request(r: DiscoverContext) -> DiscoverStep | None:
     cp = r.cp
+    cp.profile = validate.safe_profile(cp.profile)
     try:
         reply: VerdictConfigResponse = await r.call(
             "verdict", "/config", method="GET", tool="verdict_config", agent="verdict",
@@ -284,22 +287,25 @@ async def gap_analyze(r: DiscoverContext) -> DiscoverStep | None:
     except ServiceError:
         cp.degrade("gap analyst unavailable")
         return DiscoverStep.SKEPTIC
-    cited = {
-        digest(_text_of(e.idea)): [
-            i for claim in (*e.complaints, *e.missing_features) for i in claim.evidence_ids
-        ]
-        for e in reply.ideas
-    }
+    claims = {digest(_text_of(e.idea)): [*e.complaints, *e.missing_features] for e in reply.ideas}
+    cited = {key: [i for c in found for i in c.evidence_ids] for key, found in claims.items()}
     known = await _known_evidence(r, [i for ids in cited.values() for i in ids])
     usable = {i.evidence_id: i for i in await _usable(r, list(known.values()))}
     for candidate in cp.candidates:
         ids = dict.fromkeys(cited.get(digest(_text_of(candidate.idea)), []))
         candidate.found_evidence = [usable[i] for i in ids if i in usable]
+        candidate.claims = [
+            claim.text
+            for claim in claims.get(digest(_text_of(candidate.idea)), [])
+            if any(i in usable for i in claim.evidence_ids) and not scan_text(claim.text)
+        ][:MAX_CLAIMS]
     return DiscoverStep.SKEPTIC
 
 
-async def _search_idea(r: DiscoverContext, idea: GeneratedIdea) -> SearchResponse:
-    query = SearchRequest(query=shorten(_text_of(idea), 2000), k=r.deps.settings.search_k)
+async def _search_idea(
+    r: DiscoverContext, idea: GeneratedIdea, text: str | None = None
+) -> SearchResponse:
+    query = SearchRequest(query=shorten(text or _text_of(idea), 2000), k=r.deps.settings.search_k)
     try:
         found: SearchResponse = await r.call(
             "kb", "/search", body=query, tool="search_kb", agent=AGENT,
@@ -354,13 +360,29 @@ async def _too_big(r: DiscoverContext, candidate: Candidate) -> bool:
     return True
 
 
+def _title_words(title: str) -> set[str]:
+    return words(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", title))
+
+
+def _repeats(title: str, others: list[str]) -> str | None:
+    """The earlier idea whose title says the same: all words of the shorter one are in the
+    longer one ("PersonalProjectPlanner" / "Personal Project Iteration Planner")."""
+    mine = _title_words(title)
+    for other in others:
+        theirs = _title_words(other)
+        shorter = min(mine, theirs, key=len)
+        if len(shorter) >= 2 and shorter <= mine & theirs:
+            return other
+    return None
+
+
 async def _code_filters(r: DiscoverContext) -> list[tuple[Candidate, list[EvidenceItem]]]:
     """Cheapest first: gap evidence, renamed copy, hours. Returns the ideas still standing
     with what the Skeptic may see about each."""
     cp = r.cp
     known = await _known_evidence(r, [i for c in cp.candidates for i in c.idea.gap_evidence_ids])
     usable = {i.evidence_id: i for i in await _usable(r, list(known.values()))}
-    standing = []
+    standing: list[tuple[Candidate, list[EvidenceItem]]] = []
     for candidate in cp.candidates:
         ids = [i for i in candidate.idea.gap_evidence_ids if i in known]
         if not ids:
@@ -371,11 +393,20 @@ async def _code_filters(r: DiscoverContext) -> list[tuple[Candidate, list[Eviden
             continue
         candidate.idea = candidate.idea.model_copy(update={"gap_evidence_ids": ids})
         candidate.gap_evidence = [usable[i] for i in ids if i in usable]
+        twin = _repeats(candidate.idea.title, [c.idea.title for c, _ in standing])
+        if twin:
+            await _drop(r, candidate.idea, "duplicate", f"it repeats the idea '{twin}'")
+            continue
         found = await _search_idea(r, candidate.idea)
         if await _is_copy(r, candidate.idea, found) or await _too_big(r, candidate):
             continue
+        # a long description can miss the product that its short title finds
+        by_title = await _search_idea(r, candidate.idea, candidate.idea.title)
+        if await _is_copy(r, candidate.idea, by_title):
+            continue
         results = [
-            EvidenceItem(**x.model_dump(exclude={"score", "card_name"})) for x in found.results
+            EvidenceItem(**x.model_dump(exclude={"score", "card_name"}))
+            for x in [*by_title.results[:3], *found.results]
         ]
         evidence = _unique(
             [*candidate.gap_evidence, *candidate.found_evidence, *await _usable(r, results)]
@@ -570,7 +601,7 @@ async def validate_each(r: DiscoverContext) -> DiscoverStep | None:
         if not best:
             cp.note = cp.note or "No ideas: none survived the debate"
             return DiscoverStep.RESULT
-        cp.children = [Child(run_id=new_id("run"), idea=s.idea) for s in best]
+        cp.children = [Child(run_id=new_id("run"), idea=s.idea, claims=s.claims) for s in best]
         # stored before any child exists, so a resumed run cannot make a second one
         await r.save()
     await r.sync_spend()
@@ -625,6 +656,9 @@ async def result(r: DiscoverContext) -> DiscoverStep | None:
             raise BudgetStoppedError(["no idea could be validated within the budget"])
         raise RunFailedError("VALIDATION_FAILED", "no idea could be validated")
     cp.result = run_result(*cards)
+    cp.result.gaps = {
+        c.verdict.idea_id: c.claims for c in cp.children if c.verdict is not None and c.claims
+    }
     r.set_status(RunState.COMPLETED)
     message = cp.note if not cards and cp.note else "Run completed"
     r.decision("result", {"ranked": [[c.idea_id, c.verdict] for c in cards]})

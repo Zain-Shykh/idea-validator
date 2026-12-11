@@ -55,7 +55,7 @@ from common.contracts.profile import (
     User,
     VerdictStore,
 )
-from common.http import IDEMPOTENCY_HEADER, ServiceError
+from common.http import IDEMPOTENCY_HEADER, LLM_TIMEOUT, ServiceError
 from common.service import ApiError, create_app, error_response
 from gateway.events import run_events
 from gateway.session import RateLimited, Session, Sessions, limit
@@ -343,7 +343,7 @@ def build_public_app(
         idea_id: ResourceID, body: ChallengeRequest, _session: SignedIn
     ) -> ChallengeResponse:
         return await required(m3).request(
-            "POST", f"/ideas/{idea_id}/challenge", body=body,
+            "POST", f"/ideas/{idea_id}/challenge", body=body, timeout=LLM_TIMEOUT,
             response_model=ChallengeResponse, retry=False,
         )  # fmt: skip
 
@@ -357,7 +357,12 @@ def build_public_app(
             response.status_code = 202
             model = WhatIfApplyResponse
         return await required(m3).request(
-            "POST", f"/ideas/{idea_id}/whatif", body=body, response_model=model, retry=False
+            "POST",
+            f"/ideas/{idea_id}/whatif",
+            body=body,
+            response_model=model,
+            retry=False,
+            timeout=LLM_TIMEOUT,
         )
 
     @api.get("/api/ideas")

@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import type { Gateway } from "./api";
+import { errorText } from "./api";
 import type { EvidenceResponse } from "./contracts/EvidenceResponse";
 import type { Verdict } from "./contracts/Verdict";
 import type { WhatIfProposal } from "./contracts/WhatIfProposalsResponse";
@@ -8,8 +9,14 @@ export const readable = (value: string) => value.replaceAll("_", " ");
 export const percent = (value: number) => `${Math.round(value * 100)}%`;
 export const scoreLabel = (score: number | null | undefined) => score == null ? "Not scored" : String(score);
 
-export function VerdictCard({ card: initial, title, onRun, api, reason }: {
-  card: Verdict; title: string; onRun: (id: string) => void; api: Gateway; reason?: string;
+// The reason quotes the scorer; M11 then subtracts a penalty for each upheld skeptic objection.
+const loweredFrom = (score: number | null | undefined, reason: string) => {
+  const quoted = Number(/ ([\d.]+)\/5 from /.exec(reason)?.[1]);
+  return score != null && quoted > score ? quoted : undefined;
+};
+
+export function VerdictCard({ card: initial, title, onRun, api, reason, gaps }: {
+  card: Verdict; title: string; onRun: (id: string) => void; api: Gateway; reason?: string; gaps?: string[];
 }) {
   const [revision, setRevision] = useState<Verdict>();
   const [proposals, setProposals] = useState<WhatIfProposal[]>();
@@ -30,7 +37,7 @@ export function VerdictCard({ card: initial, title, onRun, api, reason }: {
     api.evidence(ideaId, version, controller.signal).then((reply) => {
       if (!controller.signal.aborted) setSources(reply);
     }).catch((err: unknown) => {
-      if (!controller.signal.aborted) setSourceError(String(err));
+      if (!controller.signal.aborted) setSourceError(errorText(err));
     });
     return () => controller.abort();
   }, [api, ideaId, version, resolveSources]);
@@ -43,7 +50,7 @@ export function VerdictCard({ card: initial, title, onRun, api, reason }: {
     try {
       await task();
     } catch (err) {
-      setError(String(err));
+      setError(errorText(err));
     } finally {
       setBusy(false);
     }
@@ -55,6 +62,10 @@ export function VerdictCard({ card: initial, title, onRun, api, reason }: {
       <span className={`verdict-label verdict-${card.verdict.toLowerCase()}`}>{readable(card.verdict)}</span>
     </div>
     {reason && <p>{reason}</p>}
+    {Boolean(gaps?.length) && <>
+      <h4>Complaints and missing features found</h4>
+      <ul>{gaps?.map((gap) => <li key={gap}>{gap}</li>)}</ul>
+    </>}
     <div className="facts">
       <div><span>Overall</span><strong>{scoreLabel(card.score)}{card.score != null && " / 100"}</strong></div>
       <div><span>Confidence</span><strong>{percent(card.confidence)}</strong></div>
@@ -81,7 +92,10 @@ export function VerdictCard({ card: initial, title, onRun, api, reason }: {
         <thead><tr><th scope="col">Dimension</th><th scope="col">Score / 5</th><th scope="col">Weight</th><th scope="col">Evidence and rationale</th></tr></thead>
         <tbody>{card.scores.map((item) => <tr key={item.dimension}>
           <th scope="row">{readable(item.dimension)}</th>
-          <td>{scoreLabel(item.score)}<small>{percent(item.confidence)} confidence</small></td>
+          <td>{scoreLabel(item.score)}<small>{percent(item.confidence)} confidence</small>
+            {loweredFrom(item.score, item.reason) !== undefined &&
+              <small>Lowered from {loweredFrom(item.score, item.reason)} after skeptic objections</small>}
+          </td>
           <td>{card.weights[item.dimension]}%</td>
           <td><p>{item.reason}</p>
             <div className="citation-list">{item.evidence_ids.map((id) =>

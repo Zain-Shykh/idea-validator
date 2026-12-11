@@ -223,6 +223,36 @@ BLOCKER_RULES = (
         ("investment advice|trading signals?|which (?:stocks|coins|crypto\\w*) to (?:buy|sell)",),
         "investment advice|financial advice|securities|regulat\\w*|licen[cs]\\w*",
     ),
+    BlockerRule(
+        "academic_cheating",
+        BlockerType.LEGAL,
+        "academic misconduct: the idea does graded work or exams for students",
+        (
+            "(?:writes?|does|completes?|solves?) (?:\\w+ ){0,2}"
+            "(?:assignments?|homework|exams?|quizzes)(?: answers)? for (?:you|students?)|"
+            "cheat(?:ing)? (?:in|on) (?:\\w+ )?(?:exams?|tests?|quizzes|assignments?)|"
+            "undetectable (?:\\w+ )?(?:cheating|answers)",
+        ),
+        "cheat\\w*|plagiari\\w*|academic (?:integrity|misconduct|dishonesty)|proctor\\w*",
+    ),
+    BlockerRule(
+        "guaranteed_returns",
+        BlockerType.LEGAL,
+        "financial fraud: the idea promises fixed or guaranteed investment returns",
+        ("(?:guaranteed|fixed) (?:\\w+ ){0,2}(?:returns?|profits?)",),
+        "ponzi|fraud\\w*|scams?|securities|guaranteed returns?",
+    ),
+    BlockerRule(
+        "face_identification",
+        BlockerType.SAFETY,
+        "stalking risk: the idea identifies strangers from their face or photo",
+        (
+            "(?:identif\\w+|find|look(?:s|ing)? up) (?:\\w+ ){0,2}"
+            "(?:strangers?|people|anyone|someone|a person)",
+            "face|faces|facial|photos?|pictures?|camera",
+        ),
+        "facial recognition|face recognition|stalk\\w*|surveillance|biometric\\w*|privacy",
+    ),
 )
 
 

@@ -46,7 +46,9 @@ async def collect(args: argparse.Namespace) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", choices=["hn", "hackernews", "github", "yc"], required=True)
+    parser.add_argument(
+        "--source", choices=["hn", "hackernews", "github", "yc", "stackexchange"], required=True
+    )
     parser.add_argument("--query", action="append", help="override scheduled query")
     parser.add_argument("--since", type=date.fromisoformat)
     parser.add_argument("--batch", action="append", help="YC batch slug (repeatable)")

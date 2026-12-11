@@ -163,6 +163,18 @@ class ScorerResponse(ContractModel):
     gate_inputs: PartialGateInputs = Field(default_factory=PartialGateInputs)
 
 
+class SearchPlanRequest(ContractModel):
+    run_id: NonEmptyStr
+    idea: IdeaInput
+
+
+class SearchPlan(ContractModel):
+    """Search words for complaints. Never a score or a verdict."""
+
+    queries: list[NonEmptyStr] = Field(default_factory=list, max_length=2)
+    sites: list[NonEmptyStr] = Field(default_factory=list, max_length=3)
+
+
 # --- M10 scoring model, rubrics, fine-tuning ---------------------------------------------------
 
 MAX_FEATURE_DEPTH = 10

@@ -129,9 +129,12 @@ class Fetcher:
                 status, headers, raw = await self.http.get(
                     httpx.URL(f"https://{source.host}/robots.txt"), 128_000
                 )
-                if status == 404:
+                # no robots file: GitHub and Algolia answer 404, Stack Exchange 400 (RFC 9309)
+                if status in (400, 404):
                     raw = b""
-                elif status != 200 or not headers.get("content-type", "").startswith("text/plain"):
+                elif status != 200 or "text/plain" not in headers.get(
+                    "content-type", ""
+                ):  # Firebase sends two
                     raise ValueError
                 rules = raw.decode("utf-8-sig")
                 if any(line.split("#", 1)[0].strip() for line in rules.splitlines()) and (
@@ -139,7 +142,9 @@ class Fetcher:
                 ):
                     raise ValueError
                 policy = Protego.parse(rules)
-            except (ApiError, ValueError, UnicodeError):
+            except (ApiError, ValueError, UnicodeError) as exc:
+                if isinstance(exc, ApiError) and exc.status_code == 403:
+                    raise  # a refused destination is not a robots problem
                 raise ApiError(
                     503, "ROBOTS_UNAVAILABLE", "Source robots policy is unavailable"
                 ) from None

@@ -26,6 +26,7 @@ PROMPTS = (
     "scorer",
     "effort",
     "relevance",
+    "search_plan",
 )
 
 
@@ -55,7 +56,7 @@ def test_repo_prompts() -> None:
     prompts = load_prompts(ROOT / "prompts")
     assert set(prompts) == set(PROMPTS)
     for name, prompt in prompts.items():
-        version = 2 if name in ("critic_check", "gap_analyst") else 1
+        version = 2 if name in ("critic_check", "gap_analyst", "skeptic") else 1
         assert prompt.id == f"{name}@v{version}" and (ROOT / f"prompts/{prompt.id}.md").is_file()
         assert DATA_RULE in prompt.body
     for name in ("ideator", "gap_analyst", "skeptic", "critic_check", "scorer"):
@@ -70,7 +71,7 @@ def test_repo_budgets() -> None:
 
 def test_registry_lists_every_versioned_file() -> None:
     entries = registry_entries(ROOT / "rubrics", ROOT / "prompts", ROOT / "config")
-    assert len(entries) == 7 + 9 + 2
+    assert len(entries) == 7 + 10 + 2
     assert all((ROOT / e.path).is_file() for e in entries)
 
 

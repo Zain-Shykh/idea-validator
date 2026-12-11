@@ -72,9 +72,15 @@ def api(
     async def resolve(host: str) -> list[str]:
         return list(ips)
 
+    def with_robots(request: httpx.Request) -> httpx.Response:
+        # only the YC fixtures script their own robots.txt; the other sources have none
+        if request.url.path == "/robots.txt" and request.headers["host"] != "yc-oss.github.io":
+            return httpx.Response(404)
+        return upstream(request)
+
     app = build_app(
         Settings(gemini_key=SecretStr(""), agentops_url=None),
-        http=PublicHttps(resolve, httpx.MockTransport(upstream)),
+        http=PublicHttps(resolve, httpx.MockTransport(with_robots)),
         provider=provider,
     )
     for sources in app.state.fetcher.sources.sources.values():
@@ -173,6 +179,7 @@ def test_redirect_policy_rechecks_and_keeps_final_provenance() -> None:
         (200, "User-agent: *\nDisallow: /api/*", 451),
         (200, "User-agent: IdeaValidatorBot\nAllow: /api/meta.json", 200),
         (404, "", 200),
+        (400, "", 200),
     ],
 )
 def test_robots_fail_closed_and_cache_policy(status: int, rules: str, expected: int) -> None:
@@ -465,3 +472,29 @@ def test_rate_limited_delivery_can_retry_same_key() -> None:
         rate.calls.clear()
         assert client.post("/llm/chat", json=CHAT, headers=headers).status_code == 200
     assert provider.calls == 1
+
+
+@pytest.mark.parametrize(("failures", "status"), [(2, 200), (3, 502)])
+def test_gemini_503_is_retried_at_most_twice(
+    monkeypatch: pytest.MonkeyPatch, failures: int, status: int
+) -> None:
+    monkeypatch.setattr("tools.chat.RETRY_DELAYS_S", (0.0, 0.0))
+    calls: list[httpx.Request] = []
+
+    def gemini(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        if len(calls) <= failures:
+            return httpx.Response(503, json={"error": {"code": 503, "status": "UNAVAILABLE"}})
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [{"content": {"parts": [{"text": "ok"}]}, "finishReason": "STOP"}],
+                "usageMetadata": {"promptTokenCount": 3, "candidatesTokenCount": 1},
+            },
+        )
+
+    app = api(unexpected, provider=Gemini("fixture-key", httpx.MockTransport(gemini)))
+    with TestClient(app) as client:
+        reply = client.post("/llm/chat", json=CHAT)
+    assert reply.status_code == status, reply.json()
+    assert len(calls) == 3

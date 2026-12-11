@@ -62,7 +62,7 @@ async def test_discover_with_the_real_agents_services_and_engine(tmp_path: Path)
 
     records = await all_records(stack, m3, run_id)
     llm = [r for r in records if r.kind is TraceKind.LLM_CALL]
-    assert {r.prompt_version for r in llm} >= {"ideator@v1", "gap_analyst@v2", "skeptic@v1"}
+    assert {r.prompt_version for r in llm} >= {"ideator@v1", "gap_analyst@v2", "skeptic@v2"}
     assert any(r.tool == "search_kb" and r.agent == "gap_analyst" for r in records)
     assert m3.stack.runs[run_id].spend.steps >= 4
 

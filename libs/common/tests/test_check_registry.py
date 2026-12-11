@@ -147,7 +147,7 @@ def test_a_new_unrecorded_prompt_and_a_removed_one_fail(tree: Path) -> None:
 
 
 def test_a_removed_file_cannot_be_recorded_and_re_added_under_its_old_version(tree: Path) -> None:
-    (tree / "prompts/skeptic@v1.md").unlink()
+    (tree / "prompts/skeptic@v2.md").unlink()
     lock = (tree / check.LOCK).read_text()
     assert run(tree, "--update") == 1
     assert (tree / check.LOCK).read_text() == lock

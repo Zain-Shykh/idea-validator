@@ -10,7 +10,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from common.contracts.core import IdeaCard
 from common.contracts.kb import RawItem
 
-SOURCES = {"hackernews", "github", "yc"}
+SOURCES = {"hackernews", "github", "yc", "stackexchange"}
 CONTACT = re.compile(r"\b[\w.+-]+@[a-z0-9.-]+\.[a-z]{2,}\b", re.I)
 TRACKING = {"fbclid", "gclid", "mc_cid", "mc_eid"}
 
@@ -89,8 +89,10 @@ def prepare(item: RawItem) -> tuple[str, str, IdeaCard] | None:
         if isinstance(supplied_tags, list)
         else []
     )
-    if (item.source == "github" and item.payload.get("kind") == "issue") or (
-        item.source == "hackernews" and name.casefold().startswith("ask hn:")
+    if (
+        item.source == "stackexchange"
+        or (item.source == "github" and item.payload.get("kind") == "issue")
+        or (item.source == "hackernews" and name.casefold().startswith("ask hn:"))
     ):
         tags = sorted(set(tags) | {"complaint"})
     card = IdeaCard(

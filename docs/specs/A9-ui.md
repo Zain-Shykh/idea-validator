@@ -52,5 +52,5 @@ remain pending behind those checks.
 
 The built UI was opened in headless Chromium with deterministic Gateway
 responses. Sign-in/profile and ranked Discover had no page errors. See
-[SS-8](../evidence/screenshots/SS-8-a9-profile.png) and
-[SS-9](../evidence/screenshots/SS-9-a9-discover.png).
+SS-8 and
+SS-9.

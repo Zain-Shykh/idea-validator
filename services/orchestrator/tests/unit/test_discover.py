@@ -20,7 +20,7 @@ from orchestrator_factories import (
 from test_budget import OVER
 from test_resume import hang, until
 
-from common.contracts.agents import IdeateRequest, SkepticRequest
+from common.contracts.agents import GapAnalyzeRequest, IdeateRequest, SkepticRequest
 from common.contracts.core import RunEventType, Verdict, VerdictLabel, Workflow
 from common.fakes import FakeAnalyst
 from orchestrator.services.results import ranked
@@ -445,3 +445,21 @@ async def test_flagged_niche_and_gap_text_never_reaches_the_ideator() -> None:
     await m3.discover(max_ideas=1)
     (sent,) = stack.sent("ideation/ideate", IdeateRequest)
     assert sent.niches == [] and [g.statement for g in sent.gaps] == [GAP.statement]
+
+
+async def test_gap_claims_with_real_evidence_reach_the_result() -> None:
+    stack = stack_with([idea()])
+
+    def analyzed(request: Any) -> Any:
+        ideas = GapAnalyzeRequest.model_validate_json(request.content).ideas
+        claims = [
+            {"claim_id": "a", "text": "Exports break often", "evidence_ids": [GAP_EVIDENCE]},
+            {"claim_id": "b", "text": "Made up", "evidence_ids": ["card_00000000#c0"]},
+        ]
+        body = {"ideas": [{"idea": i.model_dump(mode="json"), "complaints": claims} for i in ideas]}
+        return httpx.Response(200, json=body)
+
+    stack.overrides[("ideation", "/gap-analyze")] = analyzed
+    m3 = Orchestrator(stack)
+    run_id = await m3.discover(max_ideas=1)
+    assert list(m3.state(run_id)["result"]["gaps"].values()) == [["Exports break often"]]

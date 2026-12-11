@@ -12,8 +12,8 @@ metadata:
     tier: backend
     app.kubernetes.io/part-of: idea-validator
 spec:
-  # UTC. Ahmad's ingestion has no schedule yet: move this after it (A4)
-  schedule: "30 4 * * *"
+  # UTC, after each scout ingestion (AO-5): HN every 6 h, GitHub 02:20, YC Mondays 03:40
+  schedule: "30 0,4,6,12,18 * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3

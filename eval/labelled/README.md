@@ -13,8 +13,8 @@
 > **`resolved.csv` (2026-12-02, Z10-31):** Zain states both agreed the 12 disagreements without AI.
 > Rule used: judge `portfolio` and `course_project` ideas even without market proof; keep
 > `INSUFFICIENT_EVIDENCE` for `startup` ideas whose demand or supply is unknown. M11's evidence gate
-> applies to every goal, so disagreements from this are expected. There is no confusion matrix,
-> baseline or tuned value yet.
+> applies to every goal, so disagreements from this are expected. The confusion matrix,
+> baseline and tuning results added later are in `eval/results/`.
 
 The set is used only to measure and tune, **never to train** the scoring model: `jobs/finetune/split.py`
 refuses any idea that is in it or close to one.

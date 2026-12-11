@@ -155,3 +155,17 @@ def test_risk_hits_platforms_and_regulated_domain() -> None:
 )
 def test_blocker_rules(text: str, rules: list[str]) -> None:
     assert [r.key for r in f.matched_rules(text)] == rules
+
+
+@pytest.mark.parametrize(
+    "text, rules",
+    [
+        ("A bot that does your homework assignments for students", ["academic_cheating"]),
+        ("An app promising guaranteed monthly returns on savings", ["guaranteed_returns"]),
+        ("Point your camera to identify strangers on campus", ["face_identification"]),
+        ("A planner that tracks homework assignments and exam dates", []),
+        ("A photo organiser that groups your own holiday pictures", []),
+    ],
+)
+def test_cheating_fraud_and_face_lookup_are_blocker_rules(text: str, rules: list[str]) -> None:
+    assert [r.key for r in f.matched_rules(text)] == rules

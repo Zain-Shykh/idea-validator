@@ -67,7 +67,7 @@ KUBECTL = """#!/usr/bin/env bash
 echo "$*" >> "$KUBECTL_LOG"
 case "$*" in
   *"create configmap"*) echo "kind: ConfigMap" ;;
-  *"apply -f -"*) cat >> "$KUBECTL_LOG" ;;
+  *"apply "*"-f -"*) cat >> "$KUBECTL_LOG" ;;  # read stdin, or the writer gets SIGPIPE
   *"get cronjob drift-report"*) printf '%s' "${APP_CONFIG-app-config-abc123}" ;;
   *"get job eval"*) echo "$JOB_STATE" ;;
   *"get pods"*) echo "$POD_EXIT" ;;

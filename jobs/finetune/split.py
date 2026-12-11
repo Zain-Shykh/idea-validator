@@ -47,7 +47,7 @@ PARTS = ("train", "val", "test")
 HOLDOUT_SHARE = 0.2  # FT-4: about 80/20 by idea
 MIN_VAL_SHARE = 0.1  # of the ideas that are not in test
 MIN_CHECKED = 60  # FT-3
-QUOTAS = {"Zain": 40, "Ahmad": 20}  # work-distribution §6
+QUOTAS = {"Zain": 40, "Ahmad": 20}
 
 APPROVAL_KEYS = {"proposed_by", "approved_by", "approved_on", "how_recorded", "checks_sha256"}
 

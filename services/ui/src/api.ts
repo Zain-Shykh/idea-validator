@@ -20,6 +20,8 @@ import type { ValidateRequest } from "./contracts/ValidateRequest";
 import type { WhatIfApplyResponse } from "./contracts/WhatIfApplyResponse";
 import type { WhatIfProposalsResponse } from "./contracts/WhatIfProposalsResponse";
 
+export const errorText = (error: unknown) => error instanceof Error ? error.message : String(error);
+
 export type Idea = ValidateRequest["idea"];
 export type Run = RunStatus;
 export type Gateway = ReturnType<typeof gateway>;

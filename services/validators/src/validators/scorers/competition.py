@@ -50,7 +50,12 @@ def _duplicate(engine: Engine, top: Hit | None, text: str) -> DuplicateCandidate
 async def run(engine: Engine, request: ScorerRequest) -> ScorerResponse:
     deadline = engine.deadline()
     text = idea_text(request.idea)
-    hits = await engine.retrieve(request, text)
+    # A long description matches short product cards poorly; the title finds them (UAT-11).
+    found = [await engine.retrieve(request, query) for query in (text, request.idea.title)]
+    best: dict[str, Hit] = {}
+    for hit in sorted(found[0] + found[1], key=lambda h: -(h.similarity or 0)):
+        best.setdefault(hit.card.id, hit)
+    hits = list(best.values())
     products = sorted(
         (h for h in hits if not f.is_complaint(h.card)), key=lambda h: -(h.similarity or 0)
     )

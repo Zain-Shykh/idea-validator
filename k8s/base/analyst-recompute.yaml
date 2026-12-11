@@ -11,7 +11,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 2
-      activeDeadlineSeconds: 240
+      activeDeadlineSeconds: 600
       template:
         metadata:
           labels:

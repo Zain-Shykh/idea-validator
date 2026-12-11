@@ -60,7 +60,7 @@ Use the shared Postgres KB database and existing chunk embeddings to derive name
   KB ASGI apps on Postgres. It entered IDEATE with grounded evidence
   and returned RESULT for an unmatched wish. M12 used its local scan
   fallback. No paid calls or full M8 generation were run.
-- [Captured real seeded smoke](../evidence/a6-seed-smoke.json) has the
+- Captured real seeded smoke has the
   exact resolved citations, match score, and twelve-month bins.
   [Setup](../setup.md#a6-analyst-and-discover) gives local and live Job commands.
 

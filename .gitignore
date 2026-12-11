@@ -48,3 +48,4 @@ traces/
 !.vscode/extensions.json
 .idea/
 .DS_Store
+release.yaml

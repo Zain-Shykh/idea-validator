@@ -38,6 +38,7 @@ from scouts.connectors import (
 MAX_PAGES = 20  # A2 uses the smallest configured workflow limit.
 DEADLINE_SECONDS = 100  # M3's peer timeout is 120s; leave room for one publish.
 RETRY_WAIT_MAX = 2
+BACKOFF_WAIT_MAX = 15  # a longer Stack Exchange backoff ends that source for now
 CIRCUIT_SECONDS = 300
 
 
@@ -239,13 +240,14 @@ class Collector:
         supplied = list(dict.fromkeys(request.sources))
         available: dict[str, Source] = {source: source for source in SOURCES}
         if set(supplied) - available.keys():
-            raise ApiError(422, "UNSUPPORTED_SOURCE", "Use hackernews, github or yc")
+            raise ApiError(422, "UNSUPPORTED_SOURCE", "Use hackernews, github, yc or stackexchange")
         selected = [available[source] for source in supplied]
         try:
             cursors = deque(
                 (source, deque(make_plan(
                     source, request.queries, self.policy, scheduled=scheduled,
-                    since=since, batches=batches,
+                    since=since, batches=batches, sites=request.sites,
+                    complaints_only=request.complaints_only,
                 )))
                 for source in selected
             )  # fmt: skip
@@ -306,15 +308,24 @@ class Collector:
 
                     report.fetched += 1
                     try:
-                        rows, more = page_items(
-                            page, json.loads(fetched.content), limit.records_per_page
-                        )
+                        data = json.loads(fetched.content)
+                        rows, more = page_items(page, data, limit.records_per_page)
                     except (ValueError, TypeError, RecursionError):
                         report.errors[f"{source}:invalid-page"] += 1
                         if self.technical_failure(source):
                             pages.clear()
                         continue
                     self.failures[source] = 0
+                    # Stack Exchange asks callers to wait; the next fetch of that host does
+                    backoff = data.get("backoff") if source == "stackexchange" else None
+                    if type(backoff) is int and backoff > 0:
+                        backoff = min(backoff, CIRCUIT_SECONDS)  # a source value: bounded
+                        if backoff > BACKOFF_WAIT_MAX:
+                            self.deferred_until[source] = monotonic() + backoff
+                            pages.clear()
+                        else:
+                            host = httpx.URL(page.url).host
+                            self.next_request[host] = monotonic() + backoff
                     if not more:
                         finished.add((source, page.series))
                     report.dropped += max(0, len(rows) - limit.records_per_page)

@@ -74,3 +74,6 @@
 | 2026-12-06 | Zain | Claude Code (Sonnet 5.5) | Report pass: branch protection, public images, retrieval baseline, nightly stage and conflict exercise statements corrected; PDF rebuilt (10 pages) | docs/report/report.html, report.pdf | Reviewed by Zain |
 | 2026-12-06 | Zain | Claude Code (Sonnet 5.5) | Built docs/report/screenshots.pdf (SS-1 to SS-18, one-line captions, real captures) and refreshed the caption table | docs/report/screenshots.*, captions.md, checklist | Reviewed by Zain |
 | 2026-12-06 | Zain | Claude Code (Sonnet 5.5) | Checklist cleanup: 40 rows ticked from cluster, CI and evidence facts; EVAL-4, GEN-3 and FT-3 closed with their evidence; JEN-1, JEN-2, GEN-1 and EVAL-1 left partial with honest notes | docs/checklist.md | Reviewed by Zain |
+| 2026-12-07 | Zain | Claude Code (Sonnet 5.5) | Ran the nightly evaluation on the cluster with the tuned scorer, saved its report and log, updated report section h and the PDFs | eval/results/eval-nightly-tuned-417d2cb.json, docs/report, checklist | Reviewed by Zain |
+
+- 2026-12-08: Claude Code ran the Z13 40-idea rerun and recorded the results in the Z13 spec; Zain approved the runs.

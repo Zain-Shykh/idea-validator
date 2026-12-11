@@ -452,6 +452,12 @@ class RunResult(ContractModel):
 
     verdicts: list[Verdict]
     reasons: dict[str, str] = Field(default_factory=dict, description="idea_id -> one-line reason")
+    gaps: dict[str, list[str]] = Field(
+        default_factory=dict,
+        # left out when empty, so a reader built before the field still accepts a Validate result
+        exclude_if=lambda value: not value,
+        description="idea_id -> complaints and missing features (Discover)",
+    )
 
 
 class RunStatus(ContractModel):

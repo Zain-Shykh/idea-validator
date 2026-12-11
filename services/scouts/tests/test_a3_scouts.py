@@ -167,6 +167,8 @@ async def test_real_caller_scouts_tools_chain_and_402_global_stop() -> None:
 
     def source(req: httpx.Request) -> httpx.Response:
         assert req.url.host == "8.8.8.8"
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
         calls.append(req.headers["Host"])
         return httpx.Response(200, json={"hits": [HN], "nbPages": 1})
 
