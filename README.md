@@ -126,7 +126,6 @@ data/snapshots/  card data snapshot                 scripts/            helper s
 | [Specs](docs/specs/) | One spec, plan and test report per phase |
 | [Setup](docs/setup.md) | Machine setup and running locally |
 | [Conventions](docs/conventions.md) | Code, test, Docker and Kubernetes conventions |
-| [AI-usage log](docs/ai-usage-log.md) | Where AI tools were used |
 
 The project was built spec-first with heavy use of Claude Code: a spec and plan per phase, then code, tests and a pull request.
 
